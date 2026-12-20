@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sílabas Mágicas — ROCKET.DEV</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:"Trebuchet MS","Comic Sans MS",Arial,sans-serif;background:linear-gradient(160deg,#7c3aed,#db2777 60%,#f59e0b);color:#1f1235;overflow-x:hidden}
+#app{max-width:900px;margin:0 auto;min-height:100%;padding:14px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;color:#fff}
+.top h1{flex:1;margin:0;font-size:22px;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.ib{border:0;border-radius:16px;background:rgba(255,255,255,.25);color:#fff;font-size:24px;min-width:54px;height:54px;cursor:pointer}
+.card{background:#fff;border-radius:26px;padding:22px;box-shadow:0 10px 0 rgba(0,0,0,.15);margin-top:14px}
+.big{display:block;width:100%;border:0;border-radius:22px;padding:20px;font-size:26px;font-weight:bold;color:#fff;background:#22c55e;box-shadow:0 7px 0 #15803d;margin:12px 0;cursor:pointer;font-family:inherit}
+.big.alt{background:#3b82f6;box-shadow:0 7px 0 #1d4ed8}.big.y{background:#f59e0b;box-shadow:0 7px 0 #b45309}
+.big:active,.opt:active,.syl:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.hero{text-align:center}.hero .e{font-size:90px}.hero h2{font-size:40px;margin:6px 0;color:#7c3aed}.hero p{font-size:19px;margin:0 0 6px}
+.worlds h3{margin:16px 0 8px;color:#fff;font-size:20px;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lb{border:0;border-radius:20px;background:#fff;padding:12px 4px;font-family:inherit;font-size:28px;font-weight:bold;color:#7c3aed;box-shadow:0 6px 0 rgba(0,0,0,.18);cursor:pointer;min-height:96px}
+.lb small{display:block;font-size:20px;color:#f59e0b;letter-spacing:2px}.lb.lock{background:#e5e7eb;color:#9ca3af;cursor:default}
+.q{text-align:center}.pic{font-size:110px;line-height:1.1;margin:4px 0}
+.prompt{font-size:22px;font-weight:bold;margin:6px 0 12px}
+.word{font-size:44px;font-weight:bold;letter-spacing:3px;color:#7c3aed;margin:6px 0;min-height:56px}
+.word .gap{display:inline-block;min-width:80px;border-bottom:6px solid #f59e0b;color:#f59e0b}
+.opts{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:10px}
+.opt,.syl{border:0;border-radius:22px;min-width:120px;min-height:96px;padding:10px 18px;font-size:40px;font-weight:bold;font-family:inherit;color:#fff;background:#8b5cf6;box-shadow:0 7px 0 #6d28d9;cursor:pointer}
+.syl{background:#ec4899;box-shadow:0 7px 0 #be185d}.syl.used{visibility:hidden}
+.opt.ok{background:#22c55e;box-shadow:0 7px 0 #15803d}.opt.bad{background:#ef4444;box-shadow:0 7px 0 #b91c1c;animation:sh .3s}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.bar{height:16px;background:rgba(255,255,255,.35);border-radius:10px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:#fde047;transition:width .3s}
+.stars{font-size:64px;text-align:center;letter-spacing:6px}
+.msg{font-size:24px;font-weight:bold;text-align:center;min-height:34px;color:#16a34a}
+.par h2{color:#7c3aed;margin-top:0}.par h3{color:#db2777;margin:16px 0 6px}.par p,.par li{font-size:16px;line-height:1.5}
+.buy{display:block;text-align:center;text-decoration:none}
+.hide{display:none}.tot{color:#fff;text-align:center;font-size:18px;margin-top:8px}
+@media(max-width:520px){.pic{font-size:84px}.word{font-size:34px}.opt,.syl{min-width:96px;font-size:32px;min-height:84px}.hero h2{font-size:32px}}
+.adv{list-style:none;padding:0;margin:12px 0;text-align:left;font-size:18px}.adv li{padding:5px 0 5px 32px;position:relative}.adv li:before{content:'✅';position:absolute;left:0}.lim{background:#fef3c7;border-radius:14px;padding:10px 14px;font-size:17px}
+</style></head><body><div id="app"></div>
+<script>
+var DEMO=true;var BUY="https://pay.hotmart.com/L108965151F";var PRICE="R$ 24,90";
+var KEY="silabas_magicas_demo";
+var S={snd:true,stars:{}};try{var sv=JSON.parse(localStorage.getItem(KEY));if(sv)S=Object.assign(S,sv)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var VOW={A:[["ABELHA","🐝"],["AVIÃO","✈️"],["ÁRVORE","🌳"],["ANEL","💍"],["ARANHA","🕷️"]],E:[["ESTRELA","⭐"],["ELEFANTE","🐘"],["ENVELOPE","✉️"],["ESQUILO","🐿️"]],I:[["IGREJA","⛪"],["ILHA","🏝️"],["ÍMÃ","🧲"],["IGLU","🏠"]],O:[["OVO","🥚"],["OLHO","👁️"],["ÔNIBUS","🚌"],["OVELHA","🐑"]],U:[["UVA","🍇"],["URSO","🐻"],["UNICÓRNIO","🦄"],["UM","1️⃣"]]};
+var W2=[["GA-TO","🐱"],["BO-LA","⚽"],["PA-TO","🦆"],["CA-SA","🏠"],["SA-PO","🐸"],["VA-CA","🐄"],["BO-LO","🎂"],["DA-DO","🎲"],["LU-A","🌙"],["PE-RA","🍐"],["U-VA","🍇"],["SO-PA","🍲"],["MO-TO","🏍️"],["RA-TO","🐭"],["LO-BO","🐺"],["CO-CO","🥥"],["BE-BÊ","👶"],["FA-DA","🧚"],["PI-PA","🪁"],["MA-LA","🧳"]];
+var W3=[["MA-CA-CO","🐒"],["SA-PA-TO","👞"],["CA-VA-LO","🐴"],["BA-NA-NA","🍌"],["TO-MA-TE","🍅"],["PI-PO-CA","🍿"],["CA-ME-LO","🐫"],["ME-NI-NA","👧"],["ME-NI-NO","👦"],["GI-RA-FA","🦒"],["BO-NE-CA","🪆"],["CA-BE-LO","💇"],["PE-TE-CA","🏸"],["CA-NE-TA","🖊️"],["TA-RE-FA","📝"],["FO-GUE-TE","🚀"],["CO-E-LHO","🐰"],["GA-LI-NHA","🐔"]];
+var POOL="BA BE BI BO BU CA CO CU DA DE DI DO DU FA FE FI FO GA GO LA LE LI LO LU MA ME MI MO MU NA NE NI NO PA PE PI PO PU RA RE RI RO SA SE SI SO TA TE TI TO VA VE VI VO".split(" ");
+var WORLDS=[["🌈 Mundo 1 — As vogais","Com que vogal começa?"],["🍎 Mundo 2 — Primeira sílaba","Qual é a primeira sílaba?"],["🧩 Mundo 3 — Monte palavras de 2 sílabas","Toque nas sílabas na ordem certa"],["🚀 Mundo 4 — Monte palavras de 3 sílabas","Toque nas sílabas na ordem certa"],["✨ Mundo 5 — Sílaba que falta","Qual sílaba completa a palavra?"]];
+var NLV=15,ROUNDS=6;
+function $(h){document.getElementById("app").innerHTML=h}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function pick(a,n){return shuf(a).slice(0,n)}
+var AC=null;function tone(f,d,t){if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(.18,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function good(){tone(660,.12);setTimeout(function(){tone(880,.18)},110)}function bad(){tone(200,.25,"square")}
+function say(t){if(!S.snd||!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.toLowerCase());u.lang="pt-BR";u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+function totalStars(){var t=0;for(var k in S.stars)t+=S.stars[k];return t}
+function unlocked(n){if(DEMO)return n===1;return n===1||(S.stars[n-1]||0)>0}
+function topbar(back){return '<div class="top">'+(back?'<button class="ib" onclick="'+back+'" aria-label="Voltar">⬅️</button>':'')+'<h1>Sílabas Mágicas</h1><button class="ib" onclick="tog()" aria-label="Som">'+(S.snd?'🔊':'🔇')+'</button></div>'}
+var cur="menu";function tog(){S.snd=!S.snd;save();if(!S.snd&&window.speechSynthesis)speechSynthesis.cancel();R[cur]()}
+var R={};
+R.menu=function(){cur="menu";$(topbar()+'<div class="card hero"><div class="e">🦉📚</div><h2>Sílabas Mágicas</h2><p>Aprenda a ler brincando com a Coruja Lia!</p><p>⭐ '+totalStars()+' de '+(NLV*3)+' estrelas</p>'+(DEMO?'<p><b>Versão grátis limitada:</b> fase 1. Depois dela, conheça a versão completa.</p>':'')+'<button class="big" onclick="R.map()">▶ Jogar</button><button class="big alt" onclick="R.pais()">👨‍👩‍👧 Para os pais</button>'+(DEMO&&BUY?'<a class="big y buy" href="'+BUY+'" target="_blank" rel="noopener">⭐ Versão completa — '+PRICE+'</a>':'')+'</div>')};
+R.map=function(){cur="map";var h=topbar("R.menu()")+'<div class="worlds">';for(var w=0;w<5;w++){h+='<h3>'+WORLDS[w][0]+'</h3><div class="lv">';for(var i=1;i<=3;i++){var n=w*3+i,st=S.stars[n]||0,u=unlocked(n);h+='<button class="lb'+(u?'':' lock')+'" '+(u?'onclick="start('+n+')"':(DEMO?'onclick="R.full()"':''))+'>'+(u?n:'🔒')+'<small>'+'★★★'.slice(0,st)+'<span style="color:#d1d5db">'+'★★★'.slice(0,3-st)+'</span></small></button>'}h+='</div>'}
+ h+='</div><div class="tot">⭐ '+totalStars()+' / '+(NLV*3)+'</div>';$(h)};
+R.full=function(){cur="full";$(topbar("R.map()")+'<div class="card hero"><div class="e">🔒</div><h2>Você chegou ao limite da versão grátis!</h2><p class="lim">A versão grátis é <b>limitada à fase 1</b>. Para continuar a aventura, libere a versão completa.</p><h3 style="margin:14px 0 4px">⭐ Vantagens da versão completa ('+PRICE+')</h3><ul class="adv"><li><b>15 fases em 5 mundos</b>, da fase 1 até montar palavras</li><li>Vogais, primeira sílaba, palavras de 2 e 3 sílabas e a sílaba que falta</li><li>Estrelas, voz que lê as palavras e página para os pais</li><li>Jogo HTML que funciona offline, sem anúncios, + manual PDF</li></ul>'+(BUY?'<a class="big y buy" href="'+BUY+'" target="_blank" rel="noopener">⭐ Quero a versão completa — '+PRICE+'</a>':'')+'<button class="big alt" onclick="R.map()">Voltar</button></div>')};
+var G=null;
+function mk(lv){var w=Math.floor((lv-1)/3),d=(lv-1)%3,qs=[];
+ if(w===0){var vs=d===0?["A","E","I"]:d===1?["O","U","A","E"]:["A","E","I","O","U"];for(var i=0;i<ROUNDS;i++){var v=vs[i%vs.length],it=VOW[v][Math.floor(Math.random()*VOW[v].length)];var o=pick(vs.filter(function(x){return x!==v}),2).concat(v);qs.push({t:"esc",pic:it[1],word:it[0],ans:v,opts:shuf(o),speak:it[0]})}}
+ else if(w===1){var ws=pick(W2.slice(d*5,d*5+10),ROUNDS);ws.forEach(function(x){var s=x[0].split("-"),a=s[0].replace("Ê","E");var o=[a];while(o.length<(d===0?3:4)){var p=POOL[Math.floor(Math.random()*POOL.length)];if(o.indexOf(p)<0&&(d<2||p[0]===a[0]||Math.random()<.4))o.push(p)}qs.push({t:"esc",pic:x[1],word:x[0].replace(/-/g,""),ans:a,opts:shuf(o),speak:x[0].replace(/-/g,"")})})}
+ else if(w===2||w===3){var src=w===2?W2:W3;pick(src,ROUNDS).forEach(function(x){var s=x[0].split("-");var ex=d===0?[]:pick(POOL.filter(function(p){return s.indexOf(p)<0}),d);qs.push({t:"mon",pic:x[1],parts:s,tiles:shuf(s.concat(ex)),speak:x[0].replace(/-/g,"")})})}
+ else{var src2=d===0?W2:W3;pick(src2,ROUNDS).forEach(function(x){var s=x[0].split("-"),k=d===2?Math.floor(Math.random()*s.length):s.length-1;var a=s[k];var o=[a];while(o.length<4){var p=POOL[Math.floor(Math.random()*POOL.length)];if(o.indexOf(p)<0)o.push(p)}qs.push({t:"fal",pic:x[1],parts:s,k:k,ans:a,opts:shuf(o),speak:x[0].replace(/-/g,"")})})}
+ return qs}
+function start(lv){G={lv:lv,qs:mk(lv),i:0,err:0,lock:false};show()}
+function show(){cur="play";var q=G.qs[G.i],w=Math.floor((G.lv-1)/3);var h=topbar("R.map()")+'<div class="bar"><i style="width:'+(G.i/ROUNDS*100)+'%"></i></div><div class="card q"><div class="prompt">'+WORLDS[w][1]+'</div><div class="pic" onclick="say(G.qs[G.i].speak)">'+q.pic+'</div>';
+ if(q.t==="esc"){h+='<div class="word">'+(w===0?'<span class="gap" id="gap">?</span>'+q.word.slice(1):'?')+'</div><div class="opts">'+q.opts.map(function(o){return '<button class="opt" onclick="ans(this,\''+o+'\')">'+o+'</button>'}).join("")+'</div>'}
+ else if(q.t==="mon"){G.built=[];h+='<div class="word" id="wd">&nbsp;</div><div class="opts">'+q.tiles.map(function(o,i){return '<button class="syl" id="t'+i+'" onclick="tap('+i+')">'+o+'</button>'}).join("")+'</div>'}
+ else{h+='<div class="word">'+q.parts.map(function(p,i){return i===q.k?'<span class="gap" id="gap">?</span>':p}).join("")+'</div><div class="opts">'+q.opts.map(function(o){return '<button class="opt" onclick="ans(this,\''+o+'\')">'+o+'</button>'}).join("")+'</div>'}
+ h+='<p style="font-size:15px;color:#6b7280;margin-top:16px">Toque na figura para ouvir a palavra 🔊</p><div class="msg" id="msg"></div></div>';$(h);G.lock=false;setTimeout(function(){say(q.speak)},250)}
+function ok(){good();G.lock=true;var q=G.qs[G.i];document.getElementById("msg").textContent=["Muito bem! 🎉","Isso aí! ⭐","Você é demais! 🦉","Perfeito! ✨"][Math.floor(Math.random()*4)];var g=document.getElementById("gap");if(g)g.textContent=q.ans;say(q.speak);setTimeout(next,1300)}
+function ans(b,o){if(G.lock)return;var q=G.qs[G.i];if(o===q.ans){b.className="opt ok";ok()}else{G.err++;bad();b.className="opt bad";document.getElementById("msg").innerHTML='<span style="color:#ef4444">Tente de novo! 💪</span>';say(o)}}
+function tap(i){if(G.lock)return;var q=G.qs[G.i],t=q.tiles[i],need=q.parts[G.built.length];say(t);if(t===need){G.built.push(t);document.getElementById("t"+i).className="syl used";document.getElementById("wd").textContent=G.built.join("-");if(G.built.length===q.parts.length){document.getElementById("wd").textContent=q.parts.join("");ok()}}else{G.err++;bad();var b=document.getElementById("t"+i);b.style.animation="sh .3s";setTimeout(function(){b.style.animation=""},300)}}
+function next(){G.i++;if(G.i<ROUNDS)show();else fin()}
+function fin(){cur="fin";var st=G.err===0?3:G.err<=3?2:1;var lv=G.lv;if(st>(S.stars[lv]||0))S.stars[lv]=st;save();tone(523,.15);setTimeout(function(){tone(659,.15)},150);setTimeout(function(){tone(784,.3)},300);
+ var nx=lv<NLV&&unlocked(lv+1);$(topbar("R.map()")+'<div class="card hero"><div class="e">🏆</div><h2>Fase '+lv+' completa!</h2><div class="stars">'+'⭐⭐⭐'.slice(0,st*2)+'<span style="opacity:.25">'+'⭐⭐⭐'.slice(0,(3-st)*2)+'</span></div><p>'+(st===3?'Sem nenhum erro! Incrível!':st===2?'Muito bem! Jogue de novo para ganhar 3 estrelas.':'Você conseguiu! Treine mais para ganhar mais estrelas.')+'</p>'+(DEMO&&lv===1?'<p class="lim">Você terminou a <b>fase 1</b>, o limite da versão grátis. Continue com a versão completa:</p><ul class="adv"><li><b>15 fases em 5 mundos</b>, da fase 1 até montar palavras</li><li>Vogais, primeira sílaba, palavras de 2 e 3 sílabas e a sílaba que falta</li><li>Estrelas, voz que lê as palavras e página para os pais</li><li>Jogo HTML que funciona offline, sem anúncios, + manual PDF</li></ul>':'')+(nx?'<button class="big" onclick="start('+(lv+1)+')">▶ Próxima fase</button>':'')+(DEMO&&lv===1?'<a class="big y buy" href="'+(BUY||'#')+'" target="_blank" rel="noopener">⭐ Versão completa — 15 fases ('+PRICE+')</a>':'')+'<button class="big alt" onclick="start('+lv+')">🔁 Jogar de novo</button><button class="big alt" onclick="R.map()">🗺️ Mapa das fases</button></div>')}
+R.pais=function(){cur="pais";$(topbar("R.menu()")+'<div class="card par"><h2>👨‍👩‍👧 Para os pais e professores</h2><p><b>Sílabas Mágicas</b> é um jogo de alfabetização para crianças de 4 a 8 anos. Ele trabalha a <b>consciência fonológica</b> — perceber que as palavras são formadas por sons e sílabas —, uma das bases para aprender a ler.</p><h3>O que a criança aprende</h3><ul><li><b>Mundo 1:</b> reconhecer as vogais A, E, I, O, U no início das palavras.</li><li><b>Mundo 2:</b> identificar a primeira sílaba de palavras simples (GA de GATO).</li><li><b>Mundo 3:</b> montar palavras de 2 sílabas na ordem certa (BO + LA = BOLA).</li><li><b>Mundo 4:</b> montar palavras de 3 sílabas, inclusive com NH, LH e GUE.</li><li><b>Mundo 5:</b> descobrir a sílaba que falta, treinando leitura e atenção.</li></ul><h3>Como usar</h3><ul><li>Sessões curtas de 10 a 15 minutos funcionam melhor.</li><li>Jogue junto nas primeiras vezes e leia as sílabas em voz alta.</li><li>Toque na figura para ouvir a palavra (quando o aparelho tem voz em português).</li><li>As estrelas mostram o progresso: 3 estrelas = nenhum erro; com 1 estrela a próxima fase já abre.</li><li>Elogie o esforço, não só o acerto. Errar faz parte!</li></ul><h3>Privacidade</h3><p>Funciona offline, sem anúncios, sem cadastro e sem coletar dados. O progresso fica salvo só neste aparelho.</p><button class="big" onclick="if(confirm(\'Apagar todo o progresso?\')){S.stars={};save();R.menu()}" style="background:#ef4444;box-shadow:0 7px 0 #b91c1c;font-size:18px">Zerar progresso</button><p style="font-size:13px;color:#6b7280">ROCKET.DEV · Sílabas Mágicas</p></div>')};
+R.play=show;R.fin=function(){R.map()};
+R.menu();
+</script></body></html>

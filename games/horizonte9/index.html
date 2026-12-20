@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>HORIZONTE 9 — O Último Sinal / The Last Signal</title>
+<meta name="description" content="Mundo aberto 3D no navegador: um piloto caído, uma vila isolada e um sinal misterioso que se repete há nove anos.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%A1%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="canvasHost"></div>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+  <div id="hurt"></div>
+  <div id="lbTop"></div><div id="lbBot"></div>
+  <div id="fade"></div>
+
+  <div id="hud" class="hidden">
+    <div id="questBox">
+      <div id="qTitle"></div>
+      <div id="qObj"></div>
+      <div id="qExtra"></div>
+    </div>
+    <div id="topRight">
+      <canvas id="minimap" width="150" height="150"></canvas>
+      <div id="stats"><span class="cr">◈ <b id="credits">0</b></span><span class="cy">✦ <b id="crys">0/12</b></span></div>
+    </div>
+    <div id="hudBtns">
+      <button id="pauseBtn" title="Pausa (Esc)">II</button>
+      <button id="muteBtn" title="Som (M)">♪</button>
+      <button id="fsBtn" title="Tela cheia">⛶</button>
+    </div>
+    <div id="marker"><div id="markerArrow">▲</div><div id="markerDist"></div></div>
+    <div id="bubbles"></div>
+    <div id="prompt"></div>
+    <div id="toast"></div>
+    <div id="speedo"><div><b id="spd">0</b><small>km/h</small></div><div id="alt"></div></div>
+    <div id="timer"></div>
+    <div id="crosshair"><i></i></div>
+    <div id="hitmark"></div>
+    <div id="hpBox"><div class="bar hp"><i id="hpFill"></i></div><div class="bar vhp" id="vhpWrap"><i id="vhpFill"></i></div></div>
+    <div id="weap"><b id="wName"></b><span id="wAmmo"></span><div class="bar heat"><i id="wFill"></i></div></div>
+    <div id="bossBar"><span id="bossName"></span><div class="bar"><i id="bossFill"></i></div></div>
+  </div>
+
+  <div id="dialog">
+    <div id="dlgName"></div>
+    <div id="dlgText"></div>
+    <div id="dlgChoices"></div>
+    <div id="dlgHint"></div>
+  </div>
+
+  <div id="touch">
+    <div id="joy"><div id="joyKnob"></div></div>
+    <button id="tE" class="tbtn big">E</button>
+    <button id="tUp" class="tbtn">▲</button>
+    <button id="tDown" class="tbtn">▼</button>
+    <button id="tFire" class="tbtn big fire">✸</button>
+    <button id="tSwap" class="tbtn">⇄</button>
+  </div>
+
+  <div id="menu" class="screen show">
+    <div class="panel menuPanel">
+      <div class="kicker" data-t="kicker"></div>
+      <h1 class="logo">HORIZONTE<span>9</span></h1>
+      <div class="sub" data-t="subtitle"></div>
+      <p class="pitch" data-t="pitch"></p>
+      <button id="playBtn" class="primary" data-t="play"></button>
+      <button id="newBtn" data-t="newgame"></button>
+      <div class="row">
+        <button id="langBtn"></button>
+        <button id="qualBtn"></button>
+        <button id="helpBtn" data-t="controls"></button>
+      </div>
+      <div class="foot">ROCKET.DEV · <span data-t="madeWith"></span></div>
+    </div>
+  </div>
+
+  <div id="pause" class="screen">
+    <div class="panel">
+      <h2 data-t="paused"></h2>
+      <button id="resumeBtn" class="primary" data-t="resume"></button>
+      <button id="pHelpBtn" data-t="controls"></button>
+      <div class="row">
+        <button id="pLangBtn"></button>
+        <button id="pQualBtn"></button>
+        <button id="pMuteBtn"></button>
+      </div>
+      <button id="toMenuBtn" data-t="toMenu"></button>
+    </div>
+  </div>
+
+  <div id="help" class="screen">
+    <div class="panel wide">
+      <h2 data-t="controls"></h2>
+      <div id="helpBody"></div>
+      <button id="helpClose" class="primary" data-t="ok"></button>
+    </div>
+  </div>
+
+  <div id="ending" class="screen">
+    <div class="panel wide">
+      <div class="kicker" data-t="endKicker"></div>
+      <h1 class="logo small">HORIZONTE<span>9</span></h1>
+      <p id="endText"></p>
+      <div id="endStats"></div>
+      <button id="endContinue" class="primary" data-t="keepExploring"></button>
+    </div>
+  </div>
+
+  <div id="loading"><div class="logo small">HORIZONTE<span>9</span></div><div id="loadMsg">…</div></div>
+</div>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

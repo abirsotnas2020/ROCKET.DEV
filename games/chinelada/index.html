@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CHINELADA! Roach Smash</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Tap the roaches before they eat the cake! A fast one-tap arcade game. / Toque nas baratas antes que comam o bolo!">
+<meta name="theme-color" content="#2b1d3a">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Game canvas"></canvas>
+
+<div id="hudbtns">
+  <button id="btnMute" class="iconbtn" aria-label="Mute / Unmute" title="Mute (M)">
+    <svg id="icoOn" viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+    <svg id="icoOff" viewBox="0 0 24 24" width="26" height="26" style="display:none"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M16 9l5 6M21 9l-5 6"/></svg>
+  </button>
+  <button id="btnPause" class="iconbtn" aria-label="Pause" title="Pause (P)">
+    <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+  </button>
+</div>
+
+<section id="title" class="screen">
+  <div class="card">
+    <h1 class="logo">CHINELADA!</h1>
+    <p class="subtitle" data-i18n="sub">Roach Smash</p>
+    <p class="howto" data-i18n="howto"></p>
+    <button id="btnPlay" class="big" data-i18n="play">PLAY</button>
+    <p class="bestline"><span data-i18n="best">Best</span>: <b id="titleBest">0</b></p>
+    <div class="row">
+      <button id="btnLang" class="small">PT / EN</button>
+      
+    </div>
+  </div>
+</section>
+
+<section id="pause" class="screen hidden">
+  <div class="card">
+    <h2 data-i18n="paused">PAUSED</h2>
+    <button id="btnResume" class="big" data-i18n="resume">RESUME</button>
+    <button id="btnQuit" class="small" data-i18n="menu">MENU</button>
+  </div>
+</section>
+
+<section id="over" class="screen hidden">
+  <div class="card">
+    <h2 data-i18n="gameover">THE CAKE IS GONE!</h2>
+    <p id="newBest" class="newbest hidden" data-i18n="newbest">NEW BEST!</p>
+    <p class="scoreline"><span data-i18n="score">Score</span><b id="finalScore">0</b></p>
+    <p class="bestline"><span data-i18n="best">Best</span>: <b id="finalBest">0</b></p>
+    <button id="btnAgain" class="big" data-i18n="again">PLAY AGAIN</button>
+    <div class="row">
+      <button id="btnShare" class="small" data-i18n="share">SHARE</button>
+      <button id="btnMenu" class="small" data-i18n="menu">MENU</button>
+    </div>
+    
+  </div>
+</section>
+
+<div id="toast" class="hidden"></div>
+<script src="game.js"></script>
+</body>
+</html>

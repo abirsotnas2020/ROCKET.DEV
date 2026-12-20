@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Relógio do Tico — jogo educativo para aprender a ler as horas no relógio analógico e digital. Para crianças de 5 a 9 anos.">
+<meta name="theme-color" content="#7cc6fe">
+<title>Relógio do Tico — Aprenda as Horas</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:"Baloo 2","Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#23395b;background:linear-gradient(180deg,#7cc6fe 0%,#bde4ff 45%,#fff4cf 100%);user-select:none;-webkit-user-select:none}
+button{font-family:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:4px solid #ffbe0b;outline-offset:3px}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#bar{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));min-height:62px}
+.ib{width:52px;height:52px;border-radius:16px;background:#fff;box-shadow:0 4px 0 #9cc3e6;font-size:26px;display:flex;align-items:center;justify-content:center;flex:none;transition:transform .1s}
+.ib:active{transform:translateY(3px);box-shadow:0 1px 0 #9cc3e6}
+.ib.off{opacity:.55}
+#barTitle{flex:1;font-weight:800;font-size:clamp(16px,2.6vw,24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1b3a63}
+#starCount{background:#fff;border-radius:16px;padding:8px 12px;font-weight:800;font-size:20px;box-shadow:0 4px 0 #9cc3e6;white-space:nowrap}
+.screen{flex:1;display:none;min-height:0;overflow:auto;padding:6px 12px 14px}
+.screen.on{display:flex}
+/* clouds */
+.sky{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.cloud{position:absolute;background:#fff;border-radius:60px;opacity:.75;animation:drift linear infinite}
+.cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud:before{width:55%;height:150%;left:15%;top:-60%}
+.cloud:after{width:40%;height:120%;right:12%;top:-40%}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+/* title */
+#s-title{flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.logo{font-size:clamp(34px,7vw,68px);font-weight:900;line-height:1;margin:0;color:#ff6b35;text-shadow:0 4px 0 #fff,0 7px 0 rgba(35,57,91,.18);letter-spacing:.5px}
+.logo small{display:block;font-size:.45em;color:#1b3a63;text-shadow:0 3px 0 #fff;margin-top:8px}
+.tico-big{width:min(48vw,30vh,260px);height:auto}
+.menu{display:flex;flex-direction:column;gap:12px;width:min(92vw,380px)}
+.btn{min-height:64px;border-radius:22px;font-size:clamp(20px,3.4vw,28px);font-weight:900;padding:10px 18px;background:#fff;box-shadow:0 6px 0 #9cc3e6;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #9cc3e6}
+.btn.go{background:#2ec4b6;color:#fff;box-shadow:0 6px 0 #1a8f84}
+.btn.sun{background:#ffbe0b;color:#5a3d00;box-shadow:0 6px 0 #c48f00}
+.btn.pink{background:#ff70a6;color:#fff;box-shadow:0 6px 0 #c4477a}
+.foot{font-size:13px;opacity:.7;margin-top:4px}
+/* map */
+#s-map{flex-direction:column;align-items:center}
+.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;width:min(100%,1100px)}
+.world{background:#fff;border-radius:26px;padding:14px;box-shadow:0 6px 0 rgba(35,57,91,.15);border-top:10px solid var(--c)}
+.world h3{margin:0;font-size:22px;display:flex;align-items:center;gap:8px}
+.world h3 .wi{font-size:32px}
+.world p{margin:2px 0 10px;font-size:16px;opacity:.8}
+.lvls{display:flex;gap:10px;flex-wrap:wrap}
+.lv{width:70px;height:82px;border-radius:20px;background:var(--c);color:#fff;font-size:28px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.lv .st{font-size:13px;letter-spacing:-1px;margin-top:2px}
+.lv.lock{background:#d5dde6;color:#8796a8}
+.lv:active{transform:translateY(3px)}
+.troph{margin-left:auto;font-size:26px}
+/* play */
+#s-play{flex-direction:column;gap:8px}
+.dots{display:flex;gap:6px;justify-content:center}
+.dot{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.7);border:2px solid #fff}
+.dot.done{background:#2ec4b6}
+.dot.now{background:#ffbe0b;transform:scale(1.25)}
+.pbody{flex:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:10px;min-height:0;align-items:start;justify-items:center}
+.left{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.tico-row{display:flex;align-items:center;gap:8px;width:min(100%,640px)}
+.tico-sm{width:clamp(64px,11vh,104px);flex:none}
+.bubble{position:relative;background:#fff;border-radius:22px;padding:10px 14px;font-size:clamp(15px,2.3vh,23px);min-width:0;font-weight:700;line-height:1.25;flex:1;box-shadow:0 4px 0 rgba(35,57,91,.12);min-height:58px}
+.bubble:before{content:"";position:absolute;left:-12px;top:22px;border:8px solid transparent;border-right:14px solid #fff}
+.bubble .tip{display:block;font-size:.82em;color:#1d70d6;margin-bottom:4px}
+.say{float:right;margin:0 0 4px 8px;width:46px;height:46px;border-radius:14px;background:#e8f4ff;font-size:22px}
+.visual{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.clockbox{width:var(--cs);height:var(--cs);position:relative}
+.clockbox svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 0 rgba(35,57,91,.18))}
+#s-play{--cs:min(68vw,31vh,420px);--oc:min(36vw,17vh,170px)}
+.clk .num{font:900 25px "Trebuchet MS",system-ui,sans-serif;fill:#23395b}
+.clk .ml{font:800 11px system-ui,sans-serif;fill:#fff}
+.clk.live{touch-action:none;cursor:grab}
+.grip{opacity:.28;transition:opacity .15s}
+.clk.live:hover .grip{opacity:.4}
+.answers{width:min(100%,640px);display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts.c1{grid-template-columns:minmax(0,1fr)}
+.opts.c3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{min-height:72px;border-radius:22px;background:#fff;box-shadow:0 6px 0 #9cc3e6;font-size:clamp(20px,3vh,30px);font-weight:900;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .1s,opacity .2s}
+.opt small{font-size:.62em;color:#1d70d6;font-weight:800}
+.opt:active{transform:translateY(4px);box-shadow:0 2px 0 #9cc3e6}
+.opt.ok{background:#b9f6ca;box-shadow:0 6px 0 #2ec4b6;animation:pop .4s}
+.opt.no{opacity:.45;animation:wig .4s}
+.opt.help{animation:glow 1s infinite}
+.opt .mini{width:100%;max-width:var(--oc);aspect-ratio:1/1}
+.opt .mini svg{width:100%;height:100%}
+.opt .em{font-size:1.5em;line-height:1}
+@keyframes pop{50%{transform:scale(1.08)}}
+@keyframes wig{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes glow{50%{box-shadow:0 0 0 6px #ffbe0b,0 6px 0 #9cc3e6}}
+.card{background:#fff;border-radius:24px;padding:12px 18px;text-align:center;box-shadow:0 6px 0 rgba(35,57,91,.15)}
+.digi{font-family:"Courier New",ui-monospace,monospace;font-weight:900;background:#23395b;color:#7CFFB2;border-radius:18px;padding:6px 18px;letter-spacing:2px;display:inline-block;text-shadow:0 0 10px rgba(124,255,178,.6)}
+.bigdigi{font-size:clamp(46px,9vh,84px)}
+.target{display:flex;align-items:center;justify-content:center;gap:8px 16px;flex-wrap:wrap;padding:10px 14px}
+.target .lbl{font-size:clamp(24px,4vh,38px);font-weight:900;color:#ff6b35}
+.target .digi{font-size:24px}
+.ctrls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ctrls .btn{min-height:56px;font-size:20px}
+.badge{display:inline-block;border-radius:30px;padding:6px 16px;font-weight:900;font-size:22px;color:#fff}
+.badge.manha{background:#ff9f1c}.badge.tarde{background:#e76f51}.badge.noite{background:#3d348b}
+.scene{width:min(88vw,var(--cs) * 1.5);height:var(--cs);max-height:300px;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;box-shadow:0 6px 0 rgba(35,57,91,.18);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.scene .se{font-size:clamp(56px,11vh,96px);line-height:1.1}
+.scene .sn{font-size:clamp(22px,3.4vh,32px);font-weight:900}
+.scene .sky-obj{position:absolute;top:10%;right:10%;font-size:clamp(34px,7vh,60px)}
+.scene.manha{background:linear-gradient(180deg,#ffb4a2,#ffd6a5 60%,#caffbf)}
+.scene.tarde{background:linear-gradient(180deg,#48cae4,#90e0ef 60%,#b5e48c)}
+.scene.noite{background:linear-gradient(180deg,#10002b,#3c096c 70%,#5a189a)}
+.hint24{font-size:18px;font-weight:800;color:#1d70d6;margin-top:6px}
+@media (orientation:landscape) and (min-width:700px){
+ #s-play{--cs:min(38vw,56vh,460px);--oc:min(15vw,24vh,170px)}
+ .pbody{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:1fr;align-items:center}
+ .left{height:100%;justify-content:center}
+ .answers{align-self:center}
+}
+/* result */
+#s-result{flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.stars{font-size:clamp(56px,10vh,90px);display:flex;gap:10px}
+.stars span{filter:grayscale(1);opacity:.35;transform:scale(.6);transition:all .35s cubic-bezier(.3,1.6,.6,1)}
+.stars span.on{filter:none;opacity:1;transform:scale(1)}
+.rmsg{font-size:clamp(24px,4vh,36px);font-weight:900;margin:0}
+.sticker{font-size:72px;background:#fff;border-radius:50%;width:120px;height:120px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 rgba(35,57,91,.15);border:5px dashed #ffbe0b;animation:pop .6s 2}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+/* album + parents */
+#s-album,#s-parents{flex-direction:column;align-items:center}
+.panel{background:#fff;border-radius:26px;padding:16px 20px;width:min(100%,900px);box-shadow:0 6px 0 rgba(35,57,91,.15);margin-bottom:14px}
+.panel h2{margin:0 0 8px;font-size:26px;color:#ff6b35}
+.panel h3{margin:14px 0 4px;font-size:20px}
+.panel p,.panel li{font-size:17px;line-height:1.45}
+.alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.stk{aspect-ratio:1;border-radius:22px;background:#fff7e0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:44px;border:3px dashed #ffd166}
+.stk small{font-size:12px;font-weight:800;opacity:.75}
+.stk.lock{filter:grayscale(1);opacity:.4}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+/* tico */
+.tico .wing{transform-origin:50% 20%;transform-box:fill-box}
+.tico .lid{transform-origin:center;transform-box:fill-box;animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.tico .bm{transform-origin:60px 92px;animation:spin 12s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tico{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.tico.cheer{animation:jump .5s 2}
+.tico.cheer .wl{animation:flapL .25s 4}.tico.cheer .wr{animation:flapR .25s 4}
+@keyframes jump{50%{transform:translateY(-14px)}}
+@keyframes flapL{50%{transform:rotate(30deg)}}@keyframes flapR{50%{transform:rotate(-30deg)}}
+.tico.think{animation:tilt 1s 1}
+@keyframes tilt{30%{transform:rotate(-8deg)}70%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><div class="cloud" style="width:160px;height:46px;top:12%;animation-duration:70s;animation-delay:-20s"></div><div class="cloud" style="width:110px;height:34px;top:30%;animation-duration:90s;animation-delay:-60s"></div><div class="cloud" style="width:200px;height:52px;top:62%;animation-duration:110s;animation-delay:-35s;opacity:.5"></div></div>
+<div id="app">
+ <header id="bar">
+  <button class="ib" id="bHome" aria-label="Início" title="Início">🏠</button>
+  <div id="barTitle">Relógio do Tico</div>
+  <div id="starCount" aria-label="Estrelas">⭐ 0</div>
+  <button class="ib" id="bVoice" aria-label="Ler em voz alta" title="Ler em voz alta">🗣️</button>
+  <button class="ib" id="bMute" aria-label="Som" title="Som">🔊</button>
+ </header>
+
+ <section class="screen" id="s-title">
+  <div id="titleTico"></div>
+  <h1 class="logo">Relógio do Tico<small>Aprenda as horas brincando!</small></h1>
+  <div class="menu">
+   <button class="btn go" id="bPlay">▶ Jogar</button>
+   <button class="btn sun" id="bAlbum">🌟 Minhas figurinhas</button>
+   <button class="btn" id="bParents">👨‍👩‍👧 Para os pais</button>
+  </div>
+  <div class="foot">ROCKET.DEV · sem anúncios · funciona offline</div>
+ </section>
+
+ <section class="screen" id="s-map"><div class="worlds" id="worlds"></div></section>
+
+ <section class="screen" id="s-play">
+  <div class="dots" id="dots"></div>
+  <div class="pbody">
+   <div class="left">
+    <div class="tico-row"><div id="playTico" class="tico-sm"></div><div class="bubble" id="bubble"><button class="say" id="bSay" aria-label="Ouvir de novo">🔈</button><span id="btext"></span></div></div>
+    <div class="visual" id="visual"></div>
+   </div>
+   <div class="answers" id="answers"></div>
+  </div>
+ </section>
+
+ <section class="screen" id="s-result">
+  <div id="resTico"></div>
+  <div class="stars" id="rstars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+  <p class="rmsg" id="rmsg"></p>
+  <div id="rstk"></div>
+  <div class="row" id="rbtns"></div>
+ </section>
+
+ <section class="screen" id="s-album"><div class="panel"><h2>🌟 Minhas figurinhas</h2><p>Cada fase completada dá uma figurinha. Complete um mundo inteiro para ganhar o troféu dele!</p><div class="alb" id="alb"></div><h3>🏆 Troféus</h3><div class="alb" id="troph"></div></div></section>
+
+ <section class="screen" id="s-parents">
+  <div class="panel">
+   <h2>👨‍👩‍👧 Para os pais e professores</h2>
+   <p><b>Relógio do Tico</b> é um jogo para crianças de <b>5 a 9 anos</b> aprenderem a <b>ler as horas</b> no <b>relógio analógico</b> (de ponteiros) e no <b>relógio digital</b>, relacionando os horários com a <b>rotina do dia</b> (manhã, tarde e noite).</p>
+   <h3>O que a criança aprende</h3>
+   <ul>
+    <li><b>Mundo 1 – Horas cheias:</b> o ponteiro pequeno indica a hora; quando o grande está no 12, é “hora em ponto”.</li>
+    <li><b>Mundo 2 – Meia hora e quartos:</b> “e meia”, “e quinze” e “quinze para as…”, com o ponteiro grande no 6, no 3 e no 9.</li>
+    <li><b>Mundo 3 – Acerte o relógio:</b> a criança arrasta os ponteiros para mostrar um horário (de 5 em 5 minutos), o que fortalece a compreensão de como os ponteiros se movem juntos.</li>
+    <li><b>Mundo 4 – Rotina do dia:</b> noções de tempo (manhã, tarde e noite), sequência de acontecimentos do dia e correspondência entre relógio digital e analógico, inclusive horários como 15:20 = 3 e 20 da tarde.</li>
+   </ul>
+   <h3>Alinhado à BNCC (Matemática – Grandezas e medidas)</h3>
+   <p>As atividades dialogam com habilidades de <b>leitura de horas</b>, uso de <b>relógio analógico e digital</b> e <b>noções de tempo e rotina</b> previstas para os anos iniciais do Ensino Fundamental (por exemplo, EF01MA16, EF01MA17, EF02MA19 e EF03MA22), e também com a Educação Infantil (campo “Espaços, tempos, quantidades, relações e transformações”).</p>
+   <h3>Dicas para aproveitar mais</h3>
+   <ul>
+    <li>Jogue junto nas primeiras vezes e leia as falas do Tico em voz alta (ou ligue o botão 🗣️).</li>
+    <li>Use um relógio de verdade em casa: “Que horas são agora? Onde está o ponteiro pequeno?”</li>
+    <li>Conecte com a rotina: “Às 7 e meia a gente toma café. Vamos ver no relógio?”</li>
+    <li>Erros fazem parte: o Tico dá dicas gentis e a criança sempre pode tentar de novo. As estrelas mostram o progresso, nunca punem.</li>
+    <li>Sessões curtas (10 a 15 minutos) funcionam melhor do que sessões longas.</li>
+   </ul>
+   <h3>Privacidade</h3>
+   <p>Sem anúncios, sem cadastro e sem coleta de dados. O progresso fica salvo apenas neste aparelho. Funciona offline.</p>
+   <div class="row" style="justify-content:flex-start;margin-top:10px">
+    <button class="btn sun" id="bUnlock">🔓 Liberar todas as fases</button>
+    <button class="btn pink" id="bReset">🗑️ Apagar progresso</button>
+   </div>
+   <p id="pmsg" style="font-weight:800;color:#1d70d6"></p>
+  </div>
+ </section>
+</div>
+<canvas id="confetti"></canvas>
+<script>
+(function(){
+"use strict";
+var KEY="relogio_do_tico_v1";
+var S={stars:{},muted:false,voice:true,unlockAll:false};
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&typeof d==="object"){for(var k in S){if(Object.prototype.hasOwnProperty.call(d,k))S[k]=d[k]}if(!S.stars||typeof S.stars!=="object")S.stars={}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+load();
+
+/* ---------- helpers ---------- */
+function $(id){return document.getElementById(id)}
+function rnd(n){return Math.floor(Math.random()*n)}
+function pick(a){return a[rnd(a.length)]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pad(n){return (n<10?"0":"")+n}
+function norm(v){return ((v%720)+720)%720}
+function hm(v){v=norm(v);var h=Math.floor(v/60);return {h:h===0?12:h,m:v%60}}
+function val(h,m){return norm((((h%12)+12)%12)*60+m)}
+function label(v){var t=hm(v),h=t.h,m=t.m,nh=h===12?1:h+1;
+ if(m===0)return h+" em ponto";if(m===30)return h+" e meia";if(m===15)return h+" e quinze";
+ if(m===45)return "quinze para "+(nh===1?"a 1":"as "+nh);return h+" e "+m}
+function labelH(v){var t=hm(v);if(t.m===0)return t.h+(t.h===1?" hora":" horas");return label(v)}
+function dig(v){var t=hm(v);return t.h+":"+pad(t.m)}
+function spk(s){return String(s).replace(/(^|[\s(])1(?=[\s.,!?)]|$)/g,"$1uma").replace(/(^|[\s(])2(?=[\s.,!?)]|$)/g,"$1duas").replace(/[⭐🌟☀️🌤️🌙🏆]/g,"")}
+
+/* ---------- audio ---------- */
+var AC=null;
+function unlockAudio(){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==="suspended")AC.resume().catch(function(){})}catch(e){AC=null}}
+document.addEventListener("pointerdown",unlockAudio,{passive:true});
+document.addEventListener("keydown",unlockAudio);
+function tone(f,t0,dur,type,vol){if(S.muted||!AC||AC.state!=="running")return;try{var t=AC.currentTime+t0,o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.16,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.05)}catch(e){}}
+var sfx={
+ click:function(){tone(700,0,0.08,"triangle",0.1)},
+ tick:function(){tone(1500,0,0.03,"square",0.04)},
+ ok:function(){[523,659,784,1047].forEach(function(f,i){tone(f,i*0.08,0.25,"triangle",0.15)})},
+ no:function(){tone(392,0,0.18,"sine",0.12);tone(330,0.15,0.25,"sine",0.1)},
+ star:function(i){tone(880+i*220,0,0.3,"triangle",0.15);tone(1320+i*220,0.08,0.3,"sine",0.08)},
+ win:function(){[523,659,784,659,784,1047].forEach(function(f,i){tone(f,i*0.12,0.3,"triangle",0.14)})}
+};
+
+/* ---------- speech ---------- */
+var hasTTS=("speechSynthesis" in window)&&typeof window.SpeechSynthesisUtterance!=="undefined";
+var lastSay="";
+function say(t,force){lastSay=t;if(!hasTTS||(!S.voice&&!force))return;try{window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(spk(t));u.lang="pt-BR";u.rate=0.92;u.pitch=1.15;var vs=window.speechSynthesis.getVoices()||[];var v=vs.filter(function(x){return /^pt[-_]BR/i.test(x.lang)})[0]||vs.filter(function(x){return /^pt/i.test(x.lang)})[0];if(v)u.voice=v;window.speechSynthesis.speak(u)}catch(e){}}
+function hush(){if(hasTTS){try{window.speechSynthesis.cancel()}catch(e){}}}
+
+/* ---------- drawings ---------- */
+function ticoSVG(){return '<svg class="tico" viewBox="0 0 120 135" role="img" aria-label="Tico, a coruja-relógio">'+
+ '<polygon points="22,30 30,2 46,22" fill="#b5651d"/><polygon points="98,30 90,2 74,22" fill="#b5651d"/>'+
+ '<ellipse cx="60" cy="74" rx="47" ry="54" fill="#d98a3d"/>'+
+ '<ellipse class="wing wl" cx="16" cy="82" rx="12" ry="28" fill="#b5651d"/><ellipse class="wing wr" cx="104" cy="82" rx="12" ry="28" fill="#b5651d"/>'+
+ '<circle cx="60" cy="92" r="27" fill="#fff8e6" stroke="#ffbe0b" stroke-width="4"/>'+
+ '<g fill="#23395b"><circle cx="60" cy="70" r="2"/><circle cx="82" cy="92" r="2"/><circle cx="60" cy="114" r="2"/><circle cx="38" cy="92" r="2"/></g>'+
+ '<line x1="60" y1="92" x2="72" y2="86" stroke="#e63946" stroke-width="4" stroke-linecap="round"/>'+
+ '<g class="bm"><line x1="60" y1="92" x2="60" y2="72" stroke="#1d70d6" stroke-width="3" stroke-linecap="round"/></g><circle cx="60" cy="92" r="3" fill="#23395b"/>'+
+ '<circle cx="41" cy="46" r="17" fill="#fff" stroke="#8a4b12" stroke-width="3"/><circle cx="79" cy="46" r="17" fill="#fff" stroke="#8a4b12" stroke-width="3"/>'+
+ '<circle cx="44" cy="47" r="8" fill="#23395b"/><circle cx="76" cy="47" r="8" fill="#23395b"/><circle cx="46.5" cy="44" r="3" fill="#fff"/><circle cx="78.5" cy="44" r="3" fill="#fff"/>'+
+ '<ellipse class="lid" cx="41" cy="46" rx="18" ry="18" fill="#d98a3d"/><ellipse class="lid" cx="79" cy="46" rx="18" ry="18" fill="#d98a3d"/>'+
+ '<polygon points="54,58 66,58 60,70" fill="#ff9f1c" stroke="#c46a00" stroke-width="1.5"/>'+
+ '<circle cx="28" cy="62" r="5" fill="#ff8fab" opacity=".7"/><circle cx="92" cy="62" r="5" fill="#ff8fab" opacity=".7"/>'+
+ '<g fill="#ff9f1c"><ellipse cx="46" cy="128" rx="9" ry="5"/><ellipse cx="74" cy="128" rx="9" ry="5"/></g></svg>'}
+function clockSVG(v,o){o=o||{};var t=hm(v),ha=((t.h%12)+t.m/60)*30,ma=t.m*6,i,a,s;
+ s='<svg class="clk'+(o.live?' live':'')+'" viewBox="-125 -125 250 250" role="img" aria-label="Relógio'+(o.live?'':' marcando '+label(v))+'">';
+ s+='<circle r="120" fill="'+(o.rim||"#ff9f1c")+'"/><circle r="104" fill="#fffdf5"/>';
+ for(i=0;i<60;i++){a=i*6*Math.PI/180;var big=i%5===0,r1=big?90:96,r2=101;
+  s+='<line x1="'+(Math.sin(a)*r1).toFixed(1)+'" y1="'+(-Math.cos(a)*r1).toFixed(1)+'" x2="'+(Math.sin(a)*r2).toFixed(1)+'" y2="'+(-Math.cos(a)*r2).toFixed(1)+'" stroke="'+(big?"#23395b":"#a3b1bd")+'" stroke-width="'+(big?3.5:1.5)+'" stroke-linecap="round"/>'}
+ for(i=1;i<=12;i++){a=i*30*Math.PI/180;s+='<text class="num" x="'+(Math.sin(a)*74).toFixed(1)+'" y="'+(-Math.cos(a)*74+9).toFixed(1)+'" text-anchor="middle">'+i+'</text>'}
+ if(o.ml){for(i=1;i<=12;i++){a=i*30*Math.PI/180;s+='<text class="ml" x="'+(Math.sin(a)*112).toFixed(1)+'" y="'+(-Math.cos(a)*112+4).toFixed(1)+'" text-anchor="middle">'+((i*5)%60)+'</text>'}}
+ s+='<g class="hh" transform="rotate('+ha.toFixed(2)+')"><line y1="12" y2="-52" stroke="#e63946" stroke-width="12" stroke-linecap="round"/>'+(o.live?'<circle class="grip" cy="-50" r="19" fill="#e63946"/>':'')+'</g>';
+ s+='<g class="mh" transform="rotate('+ma+')"><line y1="16" y2="-86" stroke="#1d70d6" stroke-width="7" stroke-linecap="round"/>'+(o.live?'<circle class="grip" cy="-82" r="19" fill="#1d70d6"/>':'')+'</g>';
+ return s+'<circle r="9" fill="#23395b"/><circle r="3.5" fill="#ffd166"/></svg>'}
+
+/* ---------- content ---------- */
+var FIVE=[5,10,20,25,35,40,50,55];
+var WORLDS=[
+ {t:"Horas Cheias",sub:"“3 em ponto”",ic:"🕒",c:"#f4a300",lv:[
+  {k:"read",mins:[0],o:3,tip:"O ponteiro pequeno (vermelho) mostra a hora. Quando o grande (azul) está no 12, é hora em ponto!"},
+  {k:"pick",mins:[0],o:3,tip:"Procure o relógio com o ponteiro grande no 12 e o pequeno no número da hora."},
+  {k:["read","pick"],mins:[0],o:4,fmt:"both",tip:"Agora com 4 respostas. Você consegue!"}]},
+ {t:"Meia Hora e Quartos",sub:"“e meia”, “e quinze”, “quinze para”",ic:"🌗",c:"#2ec4b6",lv:[
+  {k:"read",mins:[30,30,0],o:3,tip:"Quando o ponteiro grande está no 6, é “e meia”: passou meia hora!"},
+  {k:"read",mins:[15,15,30],o:3,tip:"Ponteiro grande no 3 é “e quinze”: passaram 15 minutos."},
+  {k:"read",mins:[45,45,15,30],o:4,tip:"Ponteiro grande no 9: faltam 15 minutos para a próxima hora. É “quinze para as…”!"},
+  {k:["pick","read"],mins:[0,15,30,45],o:4,tip:"Desafio! Em ponto, e quinze, e meia e quinze para."}]},
+ {t:"Acerte o Relógio",sub:"Arraste os ponteiros",ic:"✋",c:"#ff70a6",lv:[
+  {k:"set",mins:[0],n:4,tip:"Arraste o ponteiro pequeno (vermelho) até a hora. O grande (azul) fica no 12."},
+  {k:"set",mins:[15,30,45],n:4,tip:"Arraste o ponteiro grande para o 3, o 6 ou o 9, e o pequeno para a hora certa."},
+  {k:"set",mins:FIVE,n:4,ml:true,tip:"Cada número vale 5 minutos para o ponteiro grande: no 1 são 5, no 2 são 10…"}]},
+ {t:"Rotina do Dia",sub:"Manhã, tarde, noite e digital",ic:"🌞",c:"#7b61ff",lv:[
+  {k:"period",n:5,tip:"Olhe o céu! Sol nascendo é de manhã, sol forte é de tarde e lua é de noite."},
+  {k:"routine",n:5,tip:"O mesmo relógio pode ser de manhã ou de noite. Veja o sinal ☀️ ou 🌙!"},
+  {k:"a2d",mins:FIVE.concat([0,15,30,45]),o:4,ml:true,tip:"No relógio digital, o primeiro número é a hora e depois vêm os minutos."},
+  {k:"d2a",mins:FIVE.concat([0,15,30,45]),o:3,ml:true,h24:true,tip:"Depois do meio-dia o relógio digital continua contando: 13 é 1 da tarde, 14 é 2 da tarde…"}]}
+];
+var ALL=[];WORLDS.forEach(function(w,wi){w.lv.forEach(function(l,li){ALL.push({wi:wi,li:li,id:"w"+(wi+1)+"l"+(li+1)})})});
+var STICKERS=["🦉","🌞","🌙","⭐","🚀","🌈","🍎","🎈","🐢","🦊","🐝","🌻","🐠","🎨"];
+var TROPHIES=[{e:"🥉",n:"Horas Cheias"},{e:"🥈",n:"Meia e Quartos"},{e:"🥇",n:"Acerte o Relógio"},{e:"🏆",n:"Rotina do Dia"},{e:"👑",n:"Mestre do Tempo (todas as estrelas)"}];
+var EVENTS=[
+ {k:"acordar",e:"⏰",n:"Acordar",f:"acorda",v:val(7,0),p:"manha"},
+ {k:"cafe",e:"🥣",n:"Tomar café",f:"toma café da manhã",v:val(7,30),p:"manha"},
+ {k:"escola",e:"🎒",n:"Ir à escola",f:"vai para a escola",v:val(8,0),p:"manha"},
+ {k:"almoco",e:"🍲",n:"Almoçar",f:"almoça",v:val(12,0),p:"meio"},
+ {k:"lanche",e:"🍎",n:"Lanchar",f:"faz o lanche",v:val(3,30),p:"tarde"},
+ {k:"parque",e:"⚽",n:"Brincar no parque",f:"brinca no parque",v:val(4,30),p:"tarde"},
+ {k:"jantar",e:"🍽️",n:"Jantar",f:"janta",v:val(7,0),p:"noite"},
+ {k:"historia",e:"📖",n:"Ouvir história",f:"ouve uma história",v:val(8,0),p:"noite"},
+ {k:"dormir",e:"😴",n:"Dormir",f:"vai dormir",v:val(8,30),p:"noite"}];
+var SCENES=[
+ {e:"🐓",n:"O galo canta e o Tico acorda",p:"manha"},{e:"🥣",n:"Café da manhã",p:"manha"},{e:"🌅",n:"O sol está nascendo",p:"manha"},{e:"🪥",n:"Escovar os dentes ao acordar",p:"manha"},
+ {e:"🍎",n:"Lanche depois do almoço",p:"tarde"},{e:"🪁",n:"Soltar pipa com sol forte",p:"tarde"},{e:"🏖️",n:"Brincar ao sol depois do almoço",p:"tarde"},
+ {e:"😴",n:"Hora de dormir",p:"noite"},{e:"🌙",n:"A lua e as estrelas no céu",p:"noite"},{e:"📖",n:"História antes de dormir",p:"noite"},{e:"🍽️",n:"Jantar com a família",p:"noite"}];
+var PER={manha:{n:"Manhã",e:"🌅",ph:"da manhã"},tarde:{n:"Tarde",e:"🌤️",ph:"da tarde"},noite:{n:"Noite",e:"🌙",ph:"da noite"},meio:{n:"Meio-dia",e:"☀️",ph:"do meio-dia"}};
+var PRAISE=["Muito bem!","Isso aí!","Uhuu, acertou!","Você é demais!","Perfeito!","Que legal!","Mandou bem!"];
+
+/* ---------- question generation ---------- */
+function randTime(mins,used){for(var tries=0;tries<60;tries++){var v=val(1+rnd(12),pick(mins));if(used.indexOf(v)<0){used.push(v);return v}}var v2=val(1+rnd(12),pick(mins));used.push(v2);return v2}
+function distract(v,mins,count){var t=hm(v),c=[],uniq=[];
+ c.push(v+60,v-60);
+ mins.forEach(function(m){if(m!==t.m)c.push(val(t.h,m))});
+ if(t.m%5===0){var sh=t.m===0?12:t.m/5,sm=(t.h%12)*5;c.push(val(sh,sm))}
+ if(t.m!==0&&mins.length>3){c.push(v+5,v-5)}
+ c=shuffle(c.map(norm));
+ for(var i=0;i<c.length&&uniq.length<count-1;i++){if(c[i]!==v&&uniq.indexOf(c[i])<0)uniq.push(c[i])}
+ var g=0;while(uniq.length<count-1&&g++<200){var r=val(1+rnd(12),pick(mins));if(r!==v&&uniq.indexOf(r)<0)uniq.push(r)}
+ return shuffle(uniq.concat([v]))}
+function genLevel(L){var n=L.n||5,qs=[],used=[],i,kind;
+ var scenes=shuffle(SCENES),evs=shuffle(EVENTS);
+ for(i=0;i<n;i++){kind=Array.isArray(L.k)?L.k[i%L.k.length]:L.k;var q={kind:kind,wrong:0};
+  if(kind==="read"||kind==="pick"||kind==="a2d"||kind==="d2a"){q.v=randTime(L.mins,used);q.ans=String(q.v);q.vals=distract(q.v,L.mins,L.o||3)}
+  else if(kind==="set"){q.v=randTime(L.mins,used);q.ans=String(q.v)}
+  else if(kind==="period"){q.sc=scenes[i%scenes.length];q.ans=q.sc.p}
+  else if(kind==="routine"){var ev=evs[i%evs.length];q.ev=ev;q.v=ev.v;q.ans=ev.k;
+   var twin=EVENTS.filter(function(x){return x.v===ev.v&&x.k!==ev.k});var others=shuffle(EVENTS.filter(function(x){return x.v!==ev.v}));
+   q.evs=shuffle([ev].concat(twin.slice(0,1),others).slice(0,3))}
+  if(kind==="d2a"&&L.h24){var t=hm(q.v);q.pm=(t.h<=9&&Math.random()<0.6);}
+  qs.push(q)}
+ return qs}
+
+/* ---------- state & screens ---------- */
+var cur=null,screen="title";
+var titles={title:"Relógio do Tico",map:"Escolha uma fase",album:"Minhas figurinhas",parents:"Para os pais",result:"Fase completa!"};
+function totalStars(){var s=0;for(var k in S.stars)s+=S.stars[k]||0;return s}
+function show(name){screen=name;var ss=document.querySelectorAll(".screen");for(var i=0;i<ss.length;i++)ss[i].classList.toggle("on",ss[i].id==="s-"+name);
+ $("bHome").style.visibility=name==="title"?"hidden":"visible";
+ if(titles[name])$("barTitle").textContent=titles[name];
+ $("starCount").textContent="⭐ "+totalStars()+"/"+(ALL.length*3);
+ if(name==="map")renderMap();if(name==="album")renderAlbum();if(name!=="play"&&name!=="result")hush()}
+function unlocked(wi,li){if(S.unlockAll)return true;var idx=-1;for(var i=0;i<ALL.length;i++)if(ALL[i].wi===wi&&ALL[i].li===li)idx=i;return idx===0||(idx>0&&(S.stars[ALL[idx-1].id]||0)>0)}
+function worldDone(wi){return WORLDS[wi].lv.every(function(l,li){return (S.stars["w"+(wi+1)+"l"+(li+1)]||0)>0})}
+function stars(n){return "★★★".slice(0,n)+"☆☆☆".slice(0,3-n)}
+function renderMap(){var h="";WORLDS.forEach(function(w,wi){h+='<div class="world" style="--c:'+w.c+'"><h3><span class="wi">'+w.ic+'</span>'+(wi+1)+'. '+w.t+(worldDone(wi)?'<span class="troph" title="Troféu">'+TROPHIES[wi].e+'</span>':'')+'</h3><p>'+w.sub+'</p><div class="lvls">';
+  w.lv.forEach(function(l,li){var id="w"+(wi+1)+"l"+(li+1),u=unlocked(wi,li),st=S.stars[id]||0;
+   h+='<button class="lv'+(u?'':' lock')+'" data-w="'+wi+'" data-l="'+li+'" aria-label="Mundo '+(wi+1)+' fase '+(li+1)+(u?', '+st+' estrelas':', bloqueada')+'">'+(u?(li+1):'🔒')+'<span class="st">'+(u?stars(st):'')+'</span></button>'});
+  h+='</div></div>'});$("worlds").innerHTML=h}
+$("worlds").addEventListener("click",function(e){var b=e.target.closest(".lv");if(!b)return;var wi=+b.dataset.w,li=+b.dataset.l;
+ if(!unlocked(wi,li)){sfx.no();b.animate&&b.animate([{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"none"}],{duration:300});return}
+ sfx.click();startLevel(wi,li)});
+function renderAlbum(){var h="";ALL.forEach(function(a,i){var got=(S.stars[a.id]||0)>0;h+='<div class="stk'+(got?'':' lock')+'">'+(got?STICKERS[i]:'❔')+'<small>'+(a.wi+1)+'-'+(a.li+1)+'</small></div>'});$("alb").innerHTML=h;
+ var t="";TROPHIES.forEach(function(tr,i){var got=i<4?worldDone(i):totalStars()===ALL.length*3;t+='<div class="stk'+(got?'':' lock')+'">'+tr.e+'<small>'+tr.n+'</small></div>'});$("troph").innerHTML=t}
+
+/* ---------- play ---------- */
+function setTico(id,mood){var e=$(id).querySelector(".tico");if(!e)return;e.classList.remove("cheer","think");void e.getBoundingClientRect();if(mood)e.classList.add(mood)}
+function bubble(txt,tip){$("btext").innerHTML=(tip?'<span class="tip">💡 '+tip+'</span>':'')+txt}
+function startLevel(wi,li){var L=WORLDS[wi].lv[li];cur={wi:wi,li:li,L:L,id:"w"+(wi+1)+"l"+(li+1),qs:genLevel(L),qi:0,mist:0,busy:false,setV:0};
+ parts=[];show("play");$("barTitle").textContent=(innerWidth<520?"Fase ":"Mundo "+(wi+1)+" · Fase ")+(innerWidth<520?(wi+1)+"-"+(li+1):(li+1));renderQ()}
+function q(){return cur&&cur.qs[cur.qi]}
+function optBtn(key,inner,aria){return '<button class="opt" data-key="'+key+'" aria-label="'+aria+'">'+inner+'</button>'}
+function renderQ(){var Q=q(),L=cur.L,vis="",ans="",prompt="",speech="",cols="";cur.busy=false;
+ var d="";for(var i=0;i<cur.qs.length;i++)d+='<span class="dot'+(i<cur.qi?' done':i===cur.qi?' now':'')+'"></span>';$("dots").innerHTML=d;
+ if(Q.kind==="read"||Q.kind==="a2d"){vis='<div class="clockbox">'+clockSVG(Q.v,{ml:L.ml})+'</div>';
+  prompt=Q.kind==="read"?"Que horas o relógio está marcando?":"Qual relógio digital mostra a mesma hora?";
+  ans='<div class="opts'+(Q.vals.length===3?' c1':'')+'">'+Q.vals.map(function(v){var inner=Q.kind==="a2d"?'<span class="digi">'+dig(v)+'</span>':(label(v)+(L.fmt==="both"||cur.wi>0?'<small>'+dig(v)+'</small>':''));return optBtn(v,inner,Q.kind==="a2d"?dig(v):label(v))}).join("")+'</div>'}
+ else if(Q.kind==="pick"||Q.kind==="d2a"){
+  if(Q.kind==="pick"){vis='<div class="card target"><div class="lbl">'+label(Q.v)+'</div><div class="digi">'+dig(Q.v)+'</div></div>';prompt="Toque no relógio que marca "+label(Q.v)+".";}
+  else{var t=hm(Q.v),dtxt=Q.pm?(t.h+12)+":"+pad(t.m):pad(t.h)+":"+pad(t.m);
+   vis='<div class="card"><div class="digi bigdigi">'+dtxt+'</div>'+(Q.pm?'<div class="hint24">'+(t.h+12)+' horas = '+t.h+' da tarde</div>':'')+'</div>';
+   prompt="O relógio digital mostra "+dtxt+". Qual relógio de ponteiros mostra a mesma hora?";speech="O relógio digital mostra "+(Q.pm?(t.h+12):t.h)+" horas e "+t.m+" minutos. Qual relógio de ponteiros mostra a mesma hora?"}
+  cols=Q.vals.length===3?' c3':'';
+  ans='<div class="opts'+cols+'">'+Q.vals.map(function(v){return optBtn(v,'<div class="mini">'+clockSVG(v,{ml:L.ml,rim:"#8ecae6"})+'</div>',"Relógio "+(Q.vals.indexOf(v)+1))}).join("")+'</div>'}
+ else if(Q.kind==="set"){cur.setV=Q.v===0?val(3,0):0;
+  vis='<div class="clockbox" id="liveBox">'+clockSVG(cur.setV,{live:true,ml:L.ml})+'</div>';
+  prompt="Arraste os ponteiros para mostrar "+label(Q.v)+".";
+  ans='<div class="card target"><div class="lbl">'+label(Q.v)+'</div><div class="digi">'+dig(Q.v)+'</div></div>'+
+   '<div class="ctrls"><button class="btn" data-adj="-60" aria-label="Voltar uma hora">⟲ 1 hora</button><button class="btn" data-adj="60" aria-label="Avançar uma hora">1 hora ⟳</button>'+
+   '<button class="btn" data-adj="-5" aria-label="Voltar 5 minutos">⟲ 5 min</button><button class="btn" data-adj="5" aria-label="Avançar 5 minutos">5 min ⟳</button></div>'+
+   '<button class="btn go" id="bCheck">✔ Pronto!</button>'}
+ else if(Q.kind==="period"){var sc=Q.sc;vis='<div class="scene '+sc.p+'"><span class="sky-obj">'+(sc.p==="manha"?"🌅":sc.p==="tarde"?"☀️":"🌙")+'</span><span class="se">'+sc.e+'</span><span class="sn">'+sc.n+'</span></div>';
+  prompt="“"+sc.n+"”. Isso acontece de manhã, de tarde ou de noite?";
+  ans='<div class="opts c1">'+["manha","tarde","noite"].map(function(p){return optBtn(p,'<span><span class="em">'+PER[p].e+'</span> '+PER[p].n+'</span>',PER[p].n)}).join("")+'</div>'}
+ else if(Q.kind==="routine"){var ev=Q.ev,P=PER[ev.p];
+  vis='<div class="clockbox">'+clockSVG(ev.v)+'</div><div><span class="badge '+(ev.p==="meio"?"manha":ev.p)+'">'+P.e+' '+P.n+'</span></div>';
+  var when=ev.p==="meio"?"ao meio-dia":"às "+labelH(ev.v)+" "+P.ph;
+  prompt="O que o Tico faz "+when+"?";
+  ans='<div class="opts c1">'+Q.evs.map(function(x){return optBtn(x.k,'<span><span class="em">'+x.e+'</span> '+x.n+'</span>',x.n)}).join("")+'</div>'}
+ $("visual").innerHTML=vis;$("answers").innerHTML=ans;
+ var tip=cur.qi===0?L.tip:"";bubble(prompt,tip);say((tip?tip+" ":"")+(speech||prompt));
+ setTico("playTico",null);
+ if(Q.kind==="set")bindLive()}
+$("answers").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!cur)return;
+ if(b.dataset.key!=null){answer(b.dataset.key,b);return}
+ if(b.dataset.adj!=null){if(cur.busy)return;setHands(norm(cur.setV+(+b.dataset.adj)));sfx.click();return}
+ if(b.id==="bCheck")checkSet()});
+function hintFor(Q,key){
+ if(Q.kind==="period")return "Hmm, olhe o céu e pense: isso acontece quando? Sol nascendo é manhã, sol forte é tarde e lua é noite.";
+ if(Q.kind==="routine")return "Quase! Olhe bem o relógio e o sinal "+PER[Q.ev.p].e+" "+PER[Q.ev.p].n+". Tente outra vez!";
+ var a=hm(Q.v),p=hm(+key);
+ if(a.h===p.h&&a.m!==p.m)return "A hora está certa! Agora olhe o ponteiro grande (azul): ele mostra os minutos.";
+ if(a.m===p.m&&a.h!==p.h){if(a.m===45)return "Os minutos estão certos! Lembre: “quinze para as "+(a.h===12?1:a.h+1)+"” quer dizer que faltam 15 minutos para as "+(a.h===12?1:a.h+1)+". O ponteiro pequeno fica quase chegando lá.";
+  return "Os minutos estão certos! Agora olhe o ponteiro pequeno (vermelho): ele mostra a hora."}
+ if(Q.kind==="set"&&a.m===0)return "Quase! Deixe o ponteiro grande no 12 e leve o pequeno até o "+a.h+".";
+ return "Quase! O ponteiro pequeno mostra a hora e o grande mostra os minutos. Tente de novo, sem pressa!"}
+function good(after){cur.busy=true;sfx.ok();setTico("playTico","cheer");var p=pick(PRAISE);bubble(p+" "+after);say(p+" "+after);burst(30);setTimeout(next,1500)}
+function answer(key,btn){var Q=q();if(cur.busy||!Q||btn&&btn.disabled)return;
+ if(key===Q.ans){if(btn)btn.classList.add("ok");
+  var after=Q.kind==="period"?"Isso acontece "+(Q.ans==="manha"?"de manhã":Q.ans==="tarde"?"de tarde":"de noite")+".":Q.kind==="routine"?"O Tico "+Q.ev.f+(Q.ev.p==="meio"?" ao meio-dia.":" às "+labelH(Q.ev.v)+" "+PER[Q.ev.p].ph+"."):"O relógio marca "+label(Q.v)+".";
+  good(after)}
+ else{cur.mist++;Q.wrong++;if(btn){btn.classList.add("no");btn.disabled=true}sfx.no();setTico("playTico","think");var h=hintFor(Q,key);bubble(h);say(h);
+  if(Q.wrong>=2){var c=$("answers").querySelector('[data-key="'+Q.ans+'"]');if(c)c.classList.add("help")}}}
+function checkSet(){var Q=q();if(cur.busy||!Q||Q.kind!=="set")return;
+ if(cur.setV===Q.v){good("O relógio marca "+label(Q.v)+".")}
+ else{cur.mist++;Q.wrong++;sfx.no();setTico("playTico","think");var h=hintFor(Q,String(cur.setV));if(Q.wrong>=2){h+=" Dica: o ponteiro grande vai no "+(Q.v%60===0?12:(Q.v%60)/5)+".";}bubble(h);say(h)}}
+function setHands(v){v=norm(v);var changed=v!==cur.setV;cur.setV=v;var box=$("liveBox");if(!box)return;var t=hm(v);
+ box.querySelector(".hh").setAttribute("transform","rotate("+(((t.h%12)+t.m/60)*30).toFixed(2)+")");box.querySelector(".mh").setAttribute("transform","rotate("+t.m*6+")");if(changed)sfx.tick()}
+function bindLive(){var svg=$("liveBox").querySelector("svg"),hand=null,pid=null;
+ function pt(e){var r=svg.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*250-125,y:(e.clientY-r.top)/r.height*250-125}}
+ function ang(p){return (Math.atan2(p.x,-p.y)*180/Math.PI+360)%360}
+ function move(e){if(!hand||cur.busy)return;var p=pt(e);if(Math.hypot(p.x,p.y)<12)return;var a=ang(p),t=hm(cur.setV);
+  if(hand==="m"){var nm=Math.round(a/30)*5%60,hh=t.h%12;if(t.m>=40&&nm<=20&&nm<t.m)hh++;else if(t.m<=20&&nm>=40&&nm>t.m)hh--;setHands(val(hh,nm))}
+  else{var nh=Math.round((a-t.m*0.5)/30);setHands(val(nh,t.m))}}
+ svg.addEventListener("pointerdown",function(e){if(cur.busy)return;var p=pt(e),t=hm(cur.setV),ha=((t.h%12)+t.m/60)*30*Math.PI/180,ma=t.m*6*Math.PI/180;
+  var dh=Math.hypot(p.x-Math.sin(ha)*50,p.y+Math.cos(ha)*50),dm=Math.hypot(p.x-Math.sin(ma)*82,p.y+Math.cos(ma)*82);hand=dh<dm?"h":"m";pid=e.pointerId;try{svg.setPointerCapture(pid)}catch(x){}e.preventDefault();move(e)});
+ svg.addEventListener("pointermove",function(e){if(hand)move(e)});
+ function up(){hand=null;if(pid!=null){try{svg.releasePointerCapture(pid)}catch(x){}pid=null}}
+ svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up)}
+function next(){if(!cur)return;cur.qi++;if(cur.qi>=cur.qs.length)finish();else renderQ()}
+function finish(){var st=cur.mist===0?3:cur.mist<=2?2:1,prev=S.stars[cur.id]||0,idx=0;for(var i=0;i<ALL.length;i++)if(ALL[i].id===cur.id)idx=i;
+ var wasWorld=worldDone(cur.wi);if(st>prev)S.stars[cur.id]=st;save();cur.lastStars=st;
+ show("result");var sp=$("rstars").children;for(var j=0;j<3;j++)sp[j].classList.remove("on");
+ for(var k=0;k<st;k++)(function(k){setTimeout(function(){sp[k].classList.add("on");sfx.star(k)},350+k*380)})(k);
+ var msg=st===3?"Incrível! 3 estrelas!":st===2?"Muito bom! Você está aprendendo!":"Você conseguiu! Pratique de novo para ganhar mais estrelas.";
+ $("rmsg").textContent=msg;var extra="";
+ if(prev===0)extra+='<p class="rmsg" style="font-size:22px">Nova figurinha!</p><div class="sticker" style="margin:auto">'+STICKERS[idx]+'</div>';
+ if(!wasWorld&&worldDone(cur.wi))extra+='<p class="rmsg" style="font-size:22px">Troféu do mundo '+WORLDS[cur.wi].t+'! '+TROPHIES[cur.wi].e+'</p>';
+ $("rstk").innerHTML=extra;
+ var nx=idx+1<ALL.length?ALL[idx+1]:null;
+ $("rbtns").innerHTML=(nx?'<button class="btn go" id="bNext">Próxima fase ▶</button>':'')+'<button class="btn sun" id="bAgain">↻ Jogar de novo</button><button class="btn" id="bMap">🗺️ Mapa</button>';
+ $("resTico").innerHTML=ticoSVG();$("resTico").querySelector("svg").style.width="min(30vw,16vh,150px)";setTimeout(function(){setTico("resTico","cheer")},50);
+ sfx.win();burst(120);say(msg+(prev===0?" Você ganhou uma nova figurinha!":""));
+ var nb=$("bNext");if(nb)nb.onclick=function(){sfx.click();startLevel(nx.wi,nx.li)};
+ $("bAgain").onclick=function(){sfx.click();startLevel(cur.wi,cur.li)};$("bMap").onclick=function(){sfx.click();show("map")}}
+
+/* ---------- confetti ---------- */
+var cv=$("confetti"),cx=cv.getContext("2d"),parts=[],raf=0;
+function burst(n){var w=cv.width=innerWidth,h=cv.height=innerHeight;for(var i=0;i<n;i++)parts.push({x:w/2+(Math.random()-.5)*w*.4,y:h*.45,vx:(Math.random()-.5)*12,vy:-Math.random()*13-3,c:pick(["#ff6b35","#ffbe0b","#2ec4b6","#ff70a6","#7b61ff","#1d70d6"]),s:6+Math.random()*7,r:Math.random()*6,life:90+rnd(40)});if(!raf)raf=requestAnimationFrame(tickC)}
+function tickC(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(function(p){return p.life-->0&&p.y<cv.height+30});parts.forEach(function(p){p.vy+=0.35;p.x+=p.vx;p.y+=p.vy;p.r+=0.15;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});raf=parts.length?requestAnimationFrame(tickC):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+
+/* ---------- top bar & menu ---------- */
+function paintToggles(){$("bMute").textContent=S.muted?"🔇":"🔊";$("bMute").classList.toggle("off",S.muted);$("bMute").setAttribute("aria-pressed",String(!S.muted));
+ $("bVoice").classList.toggle("off",!S.voice||!hasTTS);$("bVoice").title=hasTTS?(S.voice?"Leitura em voz alta: ligada":"Leitura em voz alta: desligada"):"Leitura em voz alta indisponível neste navegador";$("bVoice").setAttribute("aria-pressed",String(S.voice&&hasTTS))}
+$("bMute").onclick=function(){S.muted=!S.muted;save();paintToggles();sfx.click()};
+$("bVoice").onclick=function(){S.voice=!S.voice;save();paintToggles();sfx.click();if(S.voice)say("Leitura em voz alta ligada!");else hush()};
+$("bSay").onclick=function(){say(lastSay,true)};
+$("bHome").onclick=function(){sfx.click();if(screen==="play"||screen==="result")show("map");else show("title")};
+$("bPlay").onclick=function(){sfx.click();show("map")};
+$("bAlbum").onclick=function(){sfx.click();show("album")};
+$("bParents").onclick=function(){sfx.click();show("parents")};
+$("bUnlock").onclick=function(){S.unlockAll=true;save();$("pmsg").textContent="Pronto! Todas as fases estão liberadas.";sfx.ok()};
+var resetArm=false;$("bReset").onclick=function(){if(!resetArm){resetArm=true;$("pmsg").textContent="Toque de novo em “Apagar progresso” para confirmar.";setTimeout(function(){resetArm=false},4000);return}
+ resetArm=false;S.stars={};S.unlockAll=false;save();$("pmsg").textContent="Progresso apagado.";show("parents")};
+document.addEventListener("keydown",function(e){if(screen!=="play"||!cur)return;var n=parseInt(e.key,10);if(n>=1&&n<=4){var bs=$("answers").querySelectorAll(".opt");if(bs[n-1])bs[n-1].click()}
+ if(e.key==="Enter"&&$("bCheck"))checkSet()});
+$("titleTico").innerHTML=ticoSVG();$("titleTico").querySelector("svg").classList.add("tico-big");
+$("playTico").innerHTML=ticoSVG();
+paintToggles();show("title");
+if(hasTTS){try{window.speechSynthesis.getVoices()}catch(e){}}
+
+/* ---------- test hooks ---------- */
+window.__tico={
+ get screen(){return screen},
+ get state(){return JSON.parse(JSON.stringify(S))},
+ get current(){var Q=q();return cur&&Q?{world:cur.wi+1,level:cur.li+1,q:cur.qi,total:cur.qs.length,kind:Q.kind,answer:Q.ans,mistakes:cur.mist,setV:cur.setV,busy:cur.busy}:null},
+ worlds:WORLDS.map(function(w){return {title:w.t,levels:w.lv.length}}),
+ levelCount:ALL.length,
+ startLevel:function(w,l){startLevel(w-1,l-1)},
+ answer:function(k){var b=$("answers").querySelector('[data-key="'+k+'"]');answer(String(k),b)},
+ answerCorrect:function(){var Q=q();if(!Q)return;if(Q.kind==="set"){setHands(Q.v);checkSet()}else this.answer(Q.ans)},
+ setHands:function(h,m){if(cur)setHands(val(h,m))},
+ check:checkSet,
+ label:label,digital:dig,toValue:val,
+ unlockAll:function(){S.unlockAll=true;save()},
+ reset:function(){S.stars={};S.unlockAll=false;save();show("title")},
+ show:show,storageKey:KEY
+};
+})();
+</script>
+</body>
+</html>
