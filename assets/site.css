@@ -86,3 +86,7 @@ footer.foot{border-top:1px solid var(--line);margin-top:50px;padding:26px 0 40px
 .card .bd .btn.block+.btn.block{margin-top:8px}
 .limit-note{display:block;flex-basis:100%;color:var(--muted);font-size:13px;margin-top:4px}
 .actions{flex-wrap:wrap}
+.pf-skills{margin-top:22px}
+.pf-skills .it{background:var(--ink2);border:1px solid var(--line);color:var(--cream)}
+.pf-skills .it h3{font-size:19px;color:var(--amber);margin:0 0 6px}
+.pf-skills .it p{color:#d9cfc0}

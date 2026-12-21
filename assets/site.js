@@ -5,7 +5,7 @@ var DISC={pt:"Link de afiliado: podemos receber comissão, sem custo extra para 
 var lang="pt"; try{lang=localStorage.getItem("rd_lang")||"pt";}catch(e){lang="pt";}
 if(lang!=="pt"&&lang!=="en")lang="pt";
 var UI={
- nav:{home:["Início","Home"],games:["Jogos","Games"],shop:["Loja","Shop"],tools:["Ferramentas","Tools"],about:["Sobre","About"],contact:["Contato","Contact"],support:["Apoiar","Support"]},
+ nav:{home:["Início","Home"],games:["Jogos","Games"],shop:["Loja","Shop"],tools:["Ferramentas","Tools"],about:["Sobre","About"],portfolio:["Portfólio","Portfolio"],contact:["Contato","Contact"],support:["Apoiar","Support"]},
  s:{
   eyebrow:["Estúdio indie de jogos HTML5 · Brasil","Indie HTML5 game studio · Brazil"],
   h1:["Jogos de navegador, feitos no Brasil.","Browser games, made in Brazil."],
@@ -38,12 +38,23 @@ var UI={
   rights:["© 2026 ROCKET.DEV. Todos os direitos reservados.","© 2026 ROCKET.DEV. All rights reserved."],
   footDisc:["Alguns links desta página são de afiliado (Hotmart): podemos receber comissão, sem custo extra para você. Produtos próprios são vendidos e entregues pela Hotmart.","Some links on this page are affiliate links (Hotmart): we may earn a commission at no extra cost to you. Our own products are sold and delivered by Hotmart."],
   yt:["Canal no YouTube","YouTube channel"],
+  pfH:["Templates & Portfólio de Desenvolvimento","Templates & Development Portfolio"],
+  pfLead:["Projetos prontos da ROCKET.DEV que mostram engenharia front-end na prática: jogos HTML5/Canvas que funcionam offline, interfaces responsivas para computador e celular, jogos educativos interativos e produtos digitais prontos. Abra qualquer projeto e teste aqui mesmo.","Ready-made ROCKET.DEV projects that show front-end engineering in practice: offline HTML5/Canvas games, responsive interfaces for desktop and mobile, interactive educational games and ready-made digital products. Open any project and try it right here."],
+  pfSkills:["Competências demonstradas","Skills demonstrated"],
+  pfEdu:["Projetos educacionais","Educational projects"],pfEduSub:["Jogos de aprendizagem com fases, estrelas, voz e páginas para os pais.","Learning games with levels, stars, voice and parents pages."],
+  pfGames:["Jogos e produtos interativos","Interactive games and products"],pfGamesSub:["Arcade, ação, 3D leve, puzzles e simulação, todos em JavaScript puro no navegador.","Arcade, action, light 3D, puzzles and simulation, all in plain JavaScript in the browser."],
+  pfProd:["Produtos digitais prontos","Ready-made digital products"],
+  pfSee:["Ver o portfólio","See the portfolio"],
  }
 };
 function T(k){var v=UI.s[k];return v?v[lang==="pt"?0:1]:k}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 /* ---------- data ---------- */
 var GAMES=[
+ {id:"ilha-do-ingles",slug:"ilha-do-ingles",title:"Ilha do Inglês",tags:["Novo","Educativo","4–9 anos"],r:"16/10",
+  pt:"Aprenda 45 palavras em inglês com o tucano Tuco: cores, números, animais, frutas, casa e família.",en:"Learn 45 English words with Tuco the toucan (for Portuguese-speaking kids): colors, numbers, animals, food, home and family.",
+  longpt:"Jogo educativo de vocabulário em inglês para crianças de 4 a 9 anos. São 4 mundos e 16 fases com 4 mecânicas: ouvir e tocar, combinar pares, montar palavras com letras e desafio final. Inclui guia de pronúncia, leitura em voz alta, álbum com 16 figurinhas falantes, modo Palavras Falantes e seção Para os pais. Sem anúncios, funciona offline.",longen:"Educational English vocabulary game for Brazilian kids aged 4 to 9. 4 worlds and 16 levels across 4 modes: listen & tap, match pairs, build words with letters and world challenge. Includes pronunciation guide, read-aloud voice, 16-sticker talking album, Word Board and a parents section. No ads, works offline.",
+  ctl:{pt:"Toque/clique nas figuras, pares e letras · 🔊 som · 🗣️ voz · 📖 Palavras Falantes",en:"Tap/click pictures, pairs and letters · 🔊 sound · 🗣️ voice · 📖 Word Board"}},
  {id:"starlance",slug:"starlance",title:"STARLANCE: Orion Rift",tags:["Novo","Ação","On-rails"],r:"16/9",
   pt:"Rail shooter espacial em 8 setores: rolamento, tiro carregado com lock-on, chefes gigantes e rotas alternativas.",en:"Space rail shooter across 8 sectors: barrel roll, charged lock-on shots, giant bosses and branching routes.",
   longpt:"Você é Kael, piloto do Esquadrão Lança, e o vilão Vortan, o Rei Oco, engoliu o Rift de Órion em silêncio. Voe por corredores e planetas, enfrente ondas de inimigos, mini-chefes e 8 chefes, e escolha sua rota no mapa de setores: uma medalha em cada fase libera o caminho difícil. Leve, em Canvas puro, no teclado, mouse ou toque.",longen:"You are Kael of Lance Squadron, and the villain Vortan, the Hollow King, is swallowing the Orion Rift into silence. Fly through corridors and planets, face enemy waves, mini-bosses and 8 bosses, and pick your route on the sector map: earn a medal to unlock the hard path. Light, pure Canvas, keyboard, mouse or touch.",
@@ -145,14 +156,24 @@ function gameCard(g){var free=g.buy?'<div class="tags"><span class="tag">'+T("fr
 function prodCard(p){var a=ADS[p.k];return '<article class="card prod"><a class="banner" style="border-radius:0;border:0;box-shadow:none" '+ext(a.href)+'><img class="sq" src="assets/img/banners/'+p.k+'-sq.jpg" alt="'+esc(L(p.t))+'" width="640" height="640"></a><div class="bd"><span class="tag" style="align-self:flex-start">'+esc(L(p.tag))+'</span><h3>'+esc(L(p.t))+'</h3><p>'+esc(L(p.d))+'</p><div class="price">'+p.price+'</div><a class="btn block" '+ext(a.href)+'>'+T("buy")+' →</a>'+(p.free?'<a class="btn ghost sm block" href="#/jogo/'+p.free+'">'+T("tryFree")+'</a>':'')+'</div></article>'}
 function courseCard(c){var a=ADS[c.k];return '<article class="card prod"><a class="banner" style="border-radius:0;border:0;box-shadow:none" '+ext(a.href,1)+'><img class="tile" src="assets/img/banners/'+c.k+'-tile.jpg" alt="'+esc(L(c.t))+'" width="640" height="360"></a><div class="bd"><span class="tag" style="align-self:flex-start">'+esc(c.by)+'</span><h3>'+esc(L(c.t))+'</h3><p>'+esc(L(c.d))+'</p><a class="btn ghost block" '+ext(a.href,1)+'>'+T("seeCourse")+' →</a><div class="ad-note"><span>'+DISC[lang]+'</span></div></div></article>'}
 /* ---------- views ---------- */
+var PFSKILLS=[
+ [["JavaScript puro + HTML5 Canvas","Vanilla JavaScript + HTML5 Canvas"],["Jogos sem frameworks nem dependências externas, leves e rápidos de carregar.","Games with no frameworks or external dependencies, light and fast to load."]],
+ [["Funciona offline","Works offline"],["Cada projeto é um único arquivo HTML autocontido, sem servidor e sem instalação.","Each project is a single self-contained HTML file, with no server and no installation."]],
+ [["UX responsiva e toque","Responsive and touch UX"],["Layout adaptável a celular, tablet e computador, com controles por teclado, mouse e toque.","Layouts that adapt to phone, tablet and desktop, with keyboard, mouse and touch controls."]],
+ [["Jogos educativos","Educational games"],["Progressão por mundos e fases, estrelas, leitura em voz alta, seção para os pais e modelo grátis limitado + versão completa.","Worlds and levels progression, stars, read-aloud voice, a parents section and a free limited + full version model."]],
+ [["Internacionalização PT/EN","PT/EN internationalization"],["Textos do site e de vários jogos em português e inglês, com troca de idioma.","Site and several games available in Portuguese and English, with language switching."]],
+ [["Produtos digitais e loja","Digital products and shop"],["Catálogo, loja e páginas de produto integradas à Hotmart, com banners e links de afiliado.","Catalog, shop and product pages integrated with Hotmart, with banners and affiliate links."]]
+];
+var PFEDU=["ilha-do-ingles","silabas-magicas","relogio-magico","relogio-do-tico"];
 var V={};
 V.home=function(){var feat=FEATURED.map(function(id){return GAMES.filter(function(g){return g.id===id})[0]});
- return '<section class="hero"><div class="wrap"><p class="eyebrow">'+T("eyebrow")+'</p><h1>'+T("h1")+'</h1><p class="lead">'+T("lead")+'</p><div class="cta-row"><a class="btn" href="#/jogos">'+T("seeGames")+'</a><a class="btn ghost" href="#/loja">'+T("visitShop")+'</a></div>'
+ return '<section class="hero"><div class="wrap"><p class="eyebrow">'+T("eyebrow")+'</p><h1>'+T("h1")+'</h1><p class="lead">'+T("lead")+'</p><div class="cta-row"><a class="btn" href="#/jogos">'+T("seeGames")+'</a><a class="btn ghost" href="#/loja">'+T("visitShop")+'</a><a class="btn ghost" href="#/portfolio">'+T("pfSee")+'</a></div>'
  +'<div class="stats"><div class="stat"><b>'+GAMES.length+'</b><span>'+T("st1")+'</span></div><div class="stat"><b>HTML5</b><span>'+T("st2")+'</span></div><div class="stat"><b>Brasil</b><span>'+T("st3")+'</span></div></div></div></section>'
  +'<div class="wrap strip">'+rotator(ROT)+'</div>'
  +'<section class="blk"><div class="wrap"><div class="sec-h"><div><h2>'+T("featured")+'</h2><p>'+T("featuredSub")+'</p></div><a class="btn ghost sm" href="#/jogos">'+T("catalog")+'</a></div><div class="grid g-games">'+feat.map(gameCard).join("")+'</div></div></section>'
  +'<section class="blk" style="padding-top:8px"><div class="wrap"><div class="sec-h"><div><h2>'+T("shop")+'</h2><p>'+T("shopSub")+'</p></div><a class="btn ghost sm" href="#/loja">'+T("seeAll")+'</a></div><div class="prod-grid">'+PRODUCTS.map(prodCard).join("")+'</div></div></section>'
  +'<div class="wrap">'+ad("kit-volta","wide")+'</div>'
+ +'<section class="blk" style="padding-top:8px"><div class="wrap"><div class="studio"><p class="eyebrow">ROCKET.DEV</p><h2 style="font-size:26px;margin-bottom:8px">'+T("pfH")+'</h2><p style="max-width:680px;color:#e2d8c8">'+T("pfLead")+'</p><div class="grid g-games" style="margin:18px 0">'+PFEDU.map(function(id){return GAMES.filter(function(g){return g.id===id})[0]}).filter(Boolean).map(gameCard).join("")+'</div><div class="cta-row"><a class="btn" href="#/portfolio">'+T("pfSee")+'</a></div></div></div></section>'
  +'<section class="blk"><div class="wrap"><div class="studio"><p class="eyebrow">'+T("about")+'</p><h2 style="font-size:26px;margin-bottom:8px">'+T("aboutH")+'</h2><p style="max-width:680px;color:#e2d8c8">'+T("aboutP")+'</p><div class="cta-row"><a class="btn ghost sm" href="#/sobre">'+T("about")+'</a><a class="btn sm" href="#/loja">'+T("visitShop")+'</a></div></div></div></section>'
  +'<div class="wrap">'+ad("curso-excel","wide")+'</div>'};
 V.jogos=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+T("games")+'</h1><p>'+T("gamesSub")+'</p></div><div class="grid g-games">'+GAMES.map(gameCard).join("")+'</div><div style="margin:34px 0 0">'+ad("guia-ir","wide")+'</div></div>'};
@@ -174,11 +195,18 @@ V.loja=function(){return '<div class="wrap"><div class="page-h"><p class="eyebro
  +'<div class="disc" style="margin-top:22px"><b>'+(lang==="pt"?"Transparência: ":"Transparency: ")+'</b>'+T("footDisc")+'</div></div>'};
 V.ferramentas=function(){var tools=PRODUCTS.filter(function(p){return p.k==="orcamento-recibo-facil"});var edu=GAMES.filter(function(g){return g.buy});
  return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+T("toolsH")+'</h1><p>'+T("toolsLead")+'</p></div>'+'<div class="sec-h"><h2>'+T("toolsTitle")+'</h2></div><div class="prod-grid">'+tools.map(prodCard).join("")+'</div>'+'<div class="sec-h" style="margin-top:36px"><h2>'+T("freeTitle")+'</h2></div><div class="grid g-games">'+edu.map(gameCard).join("")+'</div>'+'<div class="sec-h" style="margin-top:36px"><h2>'+T("prodTitle")+'</h2></div><div class="grid g-3">'+COURSES.map(courseCard).join("")+'</div><div style="margin-top:30px">'+ad("guia-ir","wide")+'</div></div>'};
-V.sobre=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">'+T("about")+'</p><h1>'+T("aboutH")+'</h1><p>'+T("aboutP")+'</p></div><div class="cta-row" style="margin-bottom:30px"><a class="btn" href="#/jogos">'+T("seeGames")+'</a><a class="btn ghost" href="#/loja">'+T("visitShop")+'</a><a class="btn ghost" '+ext(IG)+'>Instagram @rocke.tdev</a></div>'+ad("curso-canva","wide")+'</div>'};
+V.portfolio=function(){
+ var edu=PFEDU.map(function(id){return GAMES.filter(function(g){return g.id===id})[0]}).filter(Boolean);var rest=GAMES.filter(function(g){return PFEDU.indexOf(g.id)<0});
+ return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV · '+T("pfSkills")+'</p><h1>'+T("pfH")+'</h1><p>'+T("pfLead")+'</p></div>'
+ +'<div class="svc pf-skills">'+PFSKILLS.map(function(k){return '<div class="it"><h3>'+esc(L(k[0]))+'</h3><p>'+esc(L(k[1]))+'</p></div>'}).join("")+'</div>'
+ +'<div class="sec-h" style="margin-top:40px"><div><h2>'+T("pfEdu")+'</h2><p>'+T("pfEduSub")+'</p></div></div><div class="grid g-games">'+edu.map(gameCard).join("")+'</div>'
+ +'<div class="sec-h" style="margin-top:40px"><div><h2>'+T("pfGames")+'</h2><p>'+T("pfGamesSub")+'</p></div></div><div class="grid g-games">'+rest.map(gameCard).join("")+'</div>'
+ +'<div class="sec-h" style="margin-top:40px"><h2>'+T("pfProd")+'</h2></div><div class="prod-grid">'+PRODUCTS.map(prodCard).join("")+'</div></div>'};
+V.sobre=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">'+T("about")+'</p><h1>'+T("aboutH")+'</h1><p>'+T("aboutP")+'</p></div><div class="cta-row" style="margin-bottom:30px"><a class="btn" href="#/jogos">'+T("seeGames")+'</a><a class="btn ghost" href="#/loja">'+T("visitShop")+'</a><a class="btn ghost" href="#/portfolio">'+T("pfSee")+'</a><a class="btn ghost" '+ext(IG)+'>Instagram @rocke.tdev</a></div>'+ad("curso-canva","wide")+'</div>'};
 V.contato=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+T("contactH")+'</h1><p>'+T("contactLead")+'</p></div><div class="cta-row" style="margin-bottom:30px"><a class="btn" '+ext(IG)+'>Instagram @rocke.tdev</a><a class="btn ghost" '+ext(YT)+'>'+T("yt")+'</a><a class="btn ghost" href="#/loja">'+T("visitShop")+'</a></div><div style="margin:30px 0">'+ad("kit-curriculo","wide")+'</div></div>'};
 V.apoiar=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+T("supportH")+'</h1><p>'+T("supportLead")+'</p></div><div class="cta-row" style="margin-bottom:30px"><a class="btn" href="#/loja">'+T("visitShop")+'</a></div>'+ad("kit-volta","wide")+'</div>'};
 /* ---------- shell ---------- */
-var NAV=[["home","#/","/"],["games","#/jogos","jogos"],["shop","#/loja","loja"],["tools","#/ferramentas","ferramentas"],["about","#/sobre","sobre"],["contact","#/contato","contato"],["support","#/apoiar","apoiar"]];
+var NAV=[["home","#/","/"],["games","#/jogos","jogos"],["shop","#/loja","loja"],["tools","#/ferramentas","ferramentas"],["about","#/sobre","sobre"],["portfolio","#/portfolio","portfolio"],["contact","#/contato","contato"],["support","#/apoiar","apoiar"]];
 Object.keys(UI.nav).forEach(function(k){UI.s["nav_"+k]=UI.nav[k]});
 function route(){var h=(location.hash||"#/").replace(/^#\/?/,"");var p=h.split("/");return {name:p[0]||"",arg:p[1]||""}}
 function paintNav(r){var cur=r.name==="jogo"?"jogos":r.name;document.getElementById("nav").innerHTML=NAV.map(function(n){var on=(n[2]==="/"?cur==="":n[2]===cur);return '<li'+(n[0]==="shop"?' class="shop"':'')+'><a href="'+n[1]+'"'+(on?' class="on"':'')+'>'+T("nav_"+n[0])+'</a></li>'}).join("")+'<li><button class="lang" id="lang" aria-label="language">'+(lang==="pt"?"EN":"PT")+'</button></li>';
@@ -191,7 +219,7 @@ function bind(r){
   document.getElementById("fsbtn").onclick=function(){load();var el=pl.requestFullscreen?pl:null;if(el)el.requestFullscreen().catch(function(){});else{var f=pl.querySelector("iframe");if(f&&f.webkitRequestFullscreen)f.webkitRequestFullscreen()}}}
  startRot()}
 function render(keep){if(/^#\/?(servicos|atendimento|preview|chat)(\/|\?|$)/.test(location.hash||"")){location.replace("#/loja");return}var r=route();if(rotTimer){clearInterval(rotTimer);rotTimer=null}
- var map={"":"home",jogos:"jogos",jogo:"jogo",loja:"loja",ferramentas:"ferramentas",sobre:"sobre",contato:"contato",apoiar:"apoiar"};var v=V[map[r.name]||"home"];
+ var map={"":"home",jogos:"jogos",jogo:"jogo",loja:"loja",ferramentas:"ferramentas",sobre:"sobre",portfolio:"portfolio",contato:"contato",apoiar:"apoiar"};var v=V[map[r.name]||"home"];
  document.documentElement.lang=lang==="pt"?"pt-BR":"en";
  document.getElementById("app").innerHTML=v(r.arg);paintNav(r);paintFoot();bind(r);
  var g=GAMES.filter(function(x){return x.slug===r.arg})[0];document.title=(r.name==="jogo"&&g?g.title+" — ":"")+"ROCKET.DEV — "+(lang==="pt"?"Jogos de navegador e produtos digitais prontos":"Browser games and ready-made digital products");
