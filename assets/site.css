@@ -90,3 +90,10 @@ footer.foot{border-top:1px solid var(--line);margin-top:50px;padding:26px 0 40px
 .pf-skills .it{background:var(--ink2);border:1px solid var(--line);color:var(--cream)}
 .pf-skills .it h3{font-size:19px;color:var(--amber);margin:0 0 6px}
 .pf-skills .it p{color:#d9cfc0}
+.sa-box{background:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.sa-box b{color:var(--amber);font-size:14px}
+.sa-box.pro{border-color:rgba(245,166,35,.45)}
+.btn.soon{cursor:default;opacity:.85;border-style:dashed}
+.btn.soon:hover{background:transparent;color:var(--amber);transform:none}
+.sa-pf{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.sa-pf{grid-template-columns:1fr}}

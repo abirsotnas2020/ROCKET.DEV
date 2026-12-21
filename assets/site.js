@@ -45,6 +45,19 @@ var UI={
   pfGames:["Jogos e produtos interativos","Interactive games and products"],pfGamesSub:["Arcade, ação, 3D leve, puzzles e simulação, todos em JavaScript puro no navegador.","Arcade, action, light 3D, puzzles and simulation, all in plain JavaScript in the browser."],
   pfProd:["Produtos digitais prontos","Ready-made digital products"],
   pfSee:["Ver o portfólio","See the portfolio"],
+  saTag:["Novo · Segurança · Windows","New · Security · Windows"],
+  saTitle:["ROCKET.DEV SecAudit Pro — Auditoria de Segurança e Hardening para Windows","ROCKET.DEV SecAudit Pro — Security Audit & Hardening for Windows"],
+  saDesc:["Executável nativo Windows x64, sem dependências e sem instalação. Avalia configurações de segurança em modo somente leitura, calcula uma pontuação de 0 a 100 e gera relatório.","Native Windows x64 executable, no dependencies and no installation. Checks security settings in read-only mode, calculates a 0–100 score and generates a report."],
+  saFreeH:["Amostra gratuita","Free sample"],
+  saFree:["4 verificações essenciais (Firewall, Defender, SMBv1 e conta Convidado) + pontuação + relatório HTML básico.","4 essential checks (Firewall, Defender, SMBv1 and Guest account) + score + basic HTML report."],
+  saDl:["⬇ Baixar amostra gratuita (.zip)","⬇ Download free sample (.zip)"],
+  saProH:["Versão Pro completa — R$ 49,90 (Hotmart)","Full Pro version — R$ 49,90 (Hotmart)"],
+  saPro:["12 verificações empresariais, relatório executivo HTML/PDF com referências CIS/LGPD, exportação JSON/CSV, script PowerShell de hardening revisável com -WhatIf e dashboard local em 127.0.0.1:8787.","12 business-grade checks, executive HTML/PDF report with CIS/LGPD references, JSON/CSV export, reviewable PowerShell hardening script with -WhatIf and local dashboard at 127.0.0.1:8787."],
+  saSoon:["Em breve na Hotmart","Coming soon on Hotmart"],
+  saBuy:["Comprar a versão Pro na Hotmart","Buy the Pro version on Hotmart"],
+  saPfH:["Destaque técnico: segurança para Windows","Technical highlight: Windows security"],
+  saPfSub:["Ferramenta desktop de auditoria de segurança e hardening, em duas edições.","Desktop security audit and hardening tool, in two editions."],
+  saTech:["Go (somente biblioteca padrão) · compilação cruzada para .exe nativo Windows x64 · edições Free/Pro por build tags · 19 testes automatizados (101 PASS) · validado em Windows 11 real","Go (standard library only) · cross-compiled to a native Windows x64 .exe · Free/Pro editions via build tags · 19 automated tests (101 PASS) · validated on real Windows 11"],
   seeTools:["Ver ferramentas e loja","See tools & shop"],
   st2:["multiplataforma","multi-platform"],st3:["Prontos p/ uso","Ready to use"],st3b:["amostra grátis + Hotmart","free sample + Hotmart"],st4:["projetos no portfólio","portfolio projects"],
  }
@@ -166,13 +179,18 @@ var PFSKILLS=[
  [["Internacionalização PT/EN","PT/EN internationalization"],["Textos do site e de vários jogos em português e inglês, com troca de idioma.","Site and several games available in Portuguese and English, with language switching."]],
  [["Produtos digitais e loja","Digital products and shop"],["Catálogo, loja e páginas de produto integradas à Hotmart, com banners e links de afiliado.","Catalog, shop and product pages integrated with Hotmart, with banners and affiliate links."]]
 ];
+var SECAUDIT={free:"downloads/ROKET-SecAudit-Free.zip",cover:"assets/img/covers/secaudit-pro.png",buy:"",price:"R$ 49,90"};
+function secCard(){var pro=SECAUDIT.buy?'<a class="btn ghost block" '+ext(SECAUDIT.buy)+'>'+T("saBuy")+' — '+SECAUDIT.price+'</a>':'<span class="btn ghost block soon" aria-disabled="true">'+T("saSoon")+' — '+SECAUDIT.price+'</span>';
+ return '<article class="card prod sec"><img class="sq" src="'+SECAUDIT.cover+'" alt="'+esc(T("saTitle"))+'" width="1080" height="1080"><div class="bd"><span class="tag" style="align-self:flex-start">'+T("saTag")+'</span><h3>'+esc(T("saTitle"))+'</h3><p>'+T("saDesc")+'</p>'
+ +'<div class="sa-box"><b>'+T("saFreeH")+'</b><p>'+T("saFree")+'</p><a class="btn block" href="'+SECAUDIT.free+'" download>'+T("saDl")+'</a></div>'
+ +'<div class="sa-box pro"><b>'+T("saProH")+'</b><p>'+T("saPro")+'</p><div class="price">'+SECAUDIT.price+'</div>'+pro+'</div></div></article>'}
 var PFEDU=["ilha-do-ingles","silabas-magicas","relogio-magico","relogio-do-tico"];
 var V={};
 V.home=function(){var feat=FEATURED.map(function(id){return GAMES.filter(function(g){return g.id===id})[0]});
  return '<section class="hero"><div class="wrap"><p class="eyebrow">'+T("eyebrow")+'</p><h1>'+T("h1")+'</h1><p class="lead">'+T("lead")+'</p><div class="cta-row"><a class="btn" href="#/loja">'+T("seeTools")+'</a><a class="btn ghost" href="#/portfolio">'+T("pfSee")+'</a><a class="btn ghost" href="#/jogos">'+T("seeGames")+'</a></div>'
- +'<div class="stats"><div class="stat"><b>'+PRODUCTS.length+'</b><span>'+T("st1")+'</span></div><div class="stat"><b>'+GAMES.length+'</b><span>'+T("st4")+'</span></div><div class="stat"><b>Windows · Android · Web</b><span>'+T("st2")+'</span></div><div class="stat"><b>'+T("st3")+'</b><span>'+T("st3b")+'</span></div></div></div></section>'
+ +'<div class="stats"><div class="stat"><b>'+(PRODUCTS.length+1)+'</b><span>'+T("st1")+'</span></div><div class="stat"><b>'+GAMES.length+'</b><span>'+T("st4")+'</span></div><div class="stat"><b>Windows · Android · Web</b><span>'+T("st2")+'</span></div><div class="stat"><b>'+T("st3")+'</b><span>'+T("st3b")+'</span></div></div></div></section>'
  +'<div class="wrap strip">'+rotator(ROT)+'</div>'
- +'<section class="blk" style="padding-top:8px"><div class="wrap"><div class="sec-h"><div><h2>'+T("shop")+'</h2><p>'+T("shopSub")+'</p></div><a class="btn ghost sm" href="#/loja">'+T("seeAll")+'</a></div><div class="prod-grid">'+PRODUCTS.map(prodCard).join("")+'</div></div></section>'
+ +'<section class="blk" style="padding-top:8px"><div class="wrap"><div class="sec-h"><div><h2>'+T("shop")+'</h2><p>'+T("shopSub")+'</p></div><a class="btn ghost sm" href="#/loja">'+T("seeAll")+'</a></div><div class="prod-grid">'+secCard()+PRODUCTS.map(prodCard).join("")+'</div></div></section>'
  +'<section class="blk" style="padding-top:8px"><div class="wrap"><div class="studio"><p class="eyebrow">ROCKET.DEV</p><h2 style="font-size:26px;margin-bottom:8px">'+T("pfH")+'</h2><p style="max-width:680px;color:#e2d8c8">'+T("pfLead")+'</p><div class="grid g-games" style="margin:18px 0">'+PFEDU.map(function(id){return GAMES.filter(function(g){return g.id===id})[0]}).filter(Boolean).map(gameCard).join("")+'</div><div class="cta-row"><a class="btn" href="#/portfolio">'+T("pfSee")+'</a></div></div></div></section>'
  +'<div class="wrap">'+ad("kit-volta","wide")+'</div>'
  +'<section class="blk"><div class="wrap"><div class="sec-h"><div><h2>'+T("featured")+'</h2><p>'+T("featuredSub")+'</p></div><a class="btn ghost sm" href="#/jogos">'+T("catalog")+'</a></div><div class="grid g-games">'+feat.map(gameCard).join("")+'</div></div></section>'
@@ -191,19 +209,20 @@ V.jogo=function(slug){var g=GAMES.filter(function(x){return x.slug===slug})[0];i
  +'<div style="margin:30px 0 8px">'+ad(foot,"wide")+'</div>'
  +'<div class="sec-h" style="margin-top:30px"><h2>'+T("other")+'</h2></div><div class="grid g-games">'+others.map(gameCard).join("")+'</div></div>'};
 V.loja=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+T("shop")+'</h1><p>'+T("shopSub")+'</p></div>'+ad("kit-curriculo","wide")
- +'<div class="sec-h" style="margin-top:34px"><h2>'+T("own")+'</h2></div><div class="prod-grid">'+PRODUCTS.map(prodCard).join("")+'</div>'
+ +'<div class="sec-h" style="margin-top:34px"><h2>'+T("own")+'</h2></div><div class="prod-grid">'+secCard()+PRODUCTS.map(prodCard).join("")+'</div>'
  
  +'<div class="sec-h"><div><h2>'+T("recTitle")+'</h2><p>'+T("recSub")+'</p></div></div><div class="prod-grid">'+COURSES.map(courseCard).join("")+'</div>'
  +'<div class="disc" style="margin-top:22px"><b>'+(lang==="pt"?"Transparência: ":"Transparency: ")+'</b>'+T("footDisc")+'</div></div>'};
 V.ferramentas=function(){var tools=PRODUCTS.filter(function(p){return p.k==="orcamento-recibo-facil"});var edu=GAMES.filter(function(g){return g.buy});
- return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+T("toolsH")+'</h1><p>'+T("toolsLead")+'</p></div>'+'<div class="sec-h"><h2>'+T("toolsTitle")+'</h2></div><div class="prod-grid">'+tools.map(prodCard).join("")+'</div>'+'<div class="sec-h" style="margin-top:36px"><h2>'+T("freeTitle")+'</h2></div><div class="grid g-games">'+edu.map(gameCard).join("")+'</div>'+'<div class="sec-h" style="margin-top:36px"><h2>'+T("prodTitle")+'</h2></div><div class="grid g-3">'+COURSES.map(courseCard).join("")+'</div><div style="margin-top:30px">'+ad("guia-ir","wide")+'</div></div>'};
+ return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+T("toolsH")+'</h1><p>'+T("toolsLead")+'</p></div>'+'<div class="sec-h"><h2>'+T("toolsTitle")+'</h2></div><div class="prod-grid">'+secCard()+tools.map(prodCard).join("")+'</div>'+'<div class="sec-h" style="margin-top:36px"><h2>'+T("freeTitle")+'</h2></div><div class="grid g-games">'+edu.map(gameCard).join("")+'</div>'+'<div class="sec-h" style="margin-top:36px"><h2>'+T("prodTitle")+'</h2></div><div class="grid g-3">'+COURSES.map(courseCard).join("")+'</div><div style="margin-top:30px">'+ad("guia-ir","wide")+'</div></div>'};
 V.portfolio=function(){
  var edu=PFEDU.map(function(id){return GAMES.filter(function(g){return g.id===id})[0]}).filter(Boolean);var rest=GAMES.filter(function(g){return PFEDU.indexOf(g.id)<0});
  return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV · '+T("pfSkills")+'</p><h1>'+T("pfH")+'</h1><p>'+T("pfLead")+'</p></div>'
  +'<div class="svc pf-skills">'+PFSKILLS.map(function(k){return '<div class="it"><h3>'+esc(L(k[0]))+'</h3><p>'+esc(L(k[1]))+'</p></div>'}).join("")+'</div>'
+ +'<div class="sec-h" style="margin-top:40px"><div><h2>'+T("saPfH")+'</h2><p>'+T("saPfSub")+'</p></div></div><div class="sa-pf"><div class="prod-grid">'+secCard()+'</div><div class="panel"><h3 style="font-size:20px;margin-bottom:8px">'+esc(T("saTitle"))+'</h3><p class="kv" style="margin:0">'+T("saTech")+'</p><ul class="kv" style="margin:10px 0 0;padding-left:20px"><li>Go stdlib · GOOS=windows GOARCH=amd64 · .exe PE32+ x86-64</li><li>Build tags: <code>-tags free</code> · edition_free.go / edition_pro.go</li><li>HTML · JSON · CSV · PowerShell (-WhatIf) · 127.0.0.1:8787</li></ul></div></div>'
  +'<div class="sec-h" style="margin-top:40px"><div><h2>'+T("pfEdu")+'</h2><p>'+T("pfEduSub")+'</p></div></div><div class="grid g-games">'+edu.map(gameCard).join("")+'</div>'
  +'<div class="sec-h" style="margin-top:40px"><div><h2>'+T("pfGames")+'</h2><p>'+T("pfGamesSub")+'</p></div></div><div class="grid g-games">'+rest.map(gameCard).join("")+'</div>'
- +'<div class="sec-h" style="margin-top:40px"><h2>'+T("pfProd")+'</h2></div><div class="prod-grid">'+PRODUCTS.map(prodCard).join("")+'</div></div>'};
+ +'<div class="sec-h" style="margin-top:40px"><h2>'+T("pfProd")+'</h2></div><div class="prod-grid">'+secCard()+PRODUCTS.map(prodCard).join("")+'</div></div>'};
 V.sobre=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">'+T("about")+'</p><h1>'+T("aboutH")+'</h1><p>'+T("aboutP")+'</p></div><div class="cta-row" style="margin-bottom:30px"><a class="btn" href="#/loja">'+T("seeTools")+'</a><a class="btn ghost" href="#/portfolio">'+T("pfSee")+'</a><a class="btn ghost" href="#/jogos">'+T("seeGames")+'</a><a class="btn ghost" '+ext(IG)+'>Instagram @rocke.tdev</a></div>'+ad("curso-canva","wide")+'</div>'};
 V.contato=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+T("contactH")+'</h1><p>'+T("contactLead")+'</p></div><div class="cta-row" style="margin-bottom:30px"><a class="btn" '+ext(IG)+'>Instagram @rocke.tdev</a><a class="btn ghost" '+ext(YT)+'>'+T("yt")+'</a><a class="btn ghost" href="#/loja">'+T("visitShop")+'</a></div><div style="margin:30px 0">'+ad("kit-curriculo","wide")+'</div></div>'};
 V.apoiar=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+T("supportH")+'</h1><p>'+T("supportLead")+'</p></div><div class="cta-row" style="margin-bottom:30px"><a class="btn" href="#/loja">'+T("visitShop")+'</a></div>'+ad("kit-volta","wide")+'</div>'};
