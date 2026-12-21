@@ -7,36 +7,36 @@ if(lang!=="pt"&&lang!=="en")lang="pt";
 var UI={
  nav:{home:["Início","Home"],games:["Jogos","Games"],shop:["Loja","Shop"],tools:["Ferramentas","Tools"],about:["Sobre","About"],portfolio:["Portfólio","Portfolio"],contact:["Contato","Contact"],support:["Apoiar","Support"]},
  s:{
-  eyebrow:["Tecnologia, Cibersegurança & Produtos Digitais · Brasil","Technology, Cybersecurity & Digital Products · Brazil"],
-  h1:["Soluções digitais e ferramentas prontas para empresas e profissionais.","Ready-made digital solutions and tools for businesses and professionals."],
-  lead:["A ROCKET.DEV reúne ferramentas de gestão e cibersegurança, aplicações para Windows, Android e Web, templates educacionais e um portfólio de desenvolvimento, além de produtos digitais prontos para usar: teste a amostra gratuita e leve a versão completa pela Hotmart. Os jogos HTML5 completam o catálogo.","ROCKET.DEV brings together management and cybersecurity tools, applications for Windows, Android and Web, educational templates and a development portfolio, plus ready-to-use digital products: try the free sample and get the full version via Hotmart. HTML5 games round out the catalog."],
+  eyebrow:["Software & ferramentas empresariais · Brasil","Business software & tools · Brazil"],
+  h1:["Soluções digitais e ferramentas para empresas","Digital solutions and software tools for businesses"],
+  lead:["Ferramentas de gestão e TI, aplicações para Windows, Android e Web e produtos digitais prontos para usar. Teste a amostra gratuita e adquira a versão completa.","Management and IT tools, applications for Windows, Android and Web, and ready-to-use digital products. Try the free sample and get the full version."],
   seeGames:["Ver os jogos","Play the games"],askProject:["Ver ferramentas","See tools"],visitShop:["Ir para a Loja","Go to the Shop"],
   st1:["produtos na loja","products in the shop"],st2:["jogam no navegador","play in the browser"],st3:["estúdio indie","indie studio"],
   featured:["Em destaque","Featured"],featuredSub:["Abre aqui mesmo. Sem download.","Opens right here. No download."],catalog:["Ver o catálogo","See the catalog"],
   play:["Jogar","Play"],full:["Versão completa","Full version"],games:["Jogos","Games"],gamesSub:["Todos jogam no navegador, nesta página, sem baixar nada. Jogos educativos com versão completa mostram a versão grátis limitada e a oferta da versão completa.","All of them play in the browser, right on this page, with no download. Educational games with a full version show the free limited version and the full-version offer."],
-  shop:["Loja","Shop"],shopSub:["Produtos prontos: guias, kits, jogos educativos e ferramentas — pagamento seguro e entrega pela Hotmart.","Ready-made products: guides, kits, educational games and tools — secure checkout and delivery via Hotmart."],
-  own:["Produtos ROCKET.DEV","ROCKET.DEV products"],buy:["Comprar na Hotmart","Buy on Hotmart"],
-  recTitle:["Cursos recomendados","Recommended courses"],recSub:["Seleção de cursos de produtividade na Hotmart. Os links abaixo são de afiliado.","A selection of productivity courses on Hotmart. The links below are affiliate links."],
+  shop:["Loja","Shop"],shopSub:["Produtos prontos: guias, kits, jogos educativos e ferramentas — pagamento seguro e entrega digital imediata.","Ready-made products: guides, kits, educational games and tools — secure payment and instant digital delivery."],
+  own:["Produtos ROCKET.DEV","ROCKET.DEV products"],buy:["Adquirir versão completa","Get full version"],
+  recTitle:["Cursos recomendados","Recommended courses"],recSub:["Seleção de cursos de produtividade. Os links abaixo são de afiliado.","A selection of productivity courses. The links below are affiliate links."],
   seeCourse:["Ver o curso","See the course"],seeAll:["Ver a loja completa","See the full shop"],
   
   
   
   about:["Sobre a ROCKET.DEV","About ROCKET.DEV"],
-  aboutH:["ROCKET.DEV: tecnologia, cibersegurança e produtos digitais prontos para empresas e profissionais.","ROCKET.DEV: technology, cybersecurity and ready-made digital products for businesses and professionals."],
-  aboutP:["Ferramentas de gestão e cibersegurança, aplicações para Windows, Android e Web, templates educacionais e portfólio de desenvolvimento, além de guias e produtos digitais prontos para usar, no modelo amostra gratuita + versão completa pela Hotmart. Os jogos HTML5 são um braço complementar.","Management and cybersecurity tools, applications for Windows, Android and Web, educational templates and a development portfolio, plus guides and ready-to-use digital products, with a free sample + full version via Hotmart. HTML5 games are a complementary branch."],
-  toolsH:["Ferramentas","Tools"],toolsLead:["Ferramentas e apps prontos para usar, sem instalação complicada. Escolha o produto, compre pela Hotmart e receba na hora.","Ready-to-use tools and apps, with no complicated setup. Pick a product, buy via Hotmart and get it instantly."],
+  aboutH:["ROCKET.DEV: soluções digitais e ferramentas para empresas e profissionais.","ROCKET.DEV: digital solutions and software tools for businesses and professionals."],
+  aboutP:["A ROCKET.DEV desenvolve e distribui ferramentas de gestão e TI empresarial, aplicações para Windows, Android e Web, templates e produtos digitais prontos para usar, no modelo amostra gratuita + versão completa. Cada produto é entregue digitalmente, pronto para uso, sem instalação complicada.","ROCKET.DEV develops and distributes business management and IT tools, applications for Windows, Android and Web, templates and ready-to-use digital products, with a free sample + full version model. Every product is delivered digitally, ready to use, with no complicated setup."],
+  toolsH:["Ferramentas","Tools"],toolsLead:["Ferramentas e apps prontos para usar, sem instalação complicada. Escolha o produto, adquira a licença e receba na hora.","Ready-to-use tools and apps, with no complicated setup. Pick a product, get the license and receive it instantly."],
   toolsTitle:["Ferramentas prontas","Ready-made tools"],freeTitle:["Jogos educativos: grátis limitado + versão completa","Educational games: free limited + full version"],
   prodTitle:["Para trabalhar e estudar melhor","To work and study better"],
-  contactH:["Contato","Contact"],contactLead:["Fale com a ROCKET.DEV pelo Instagram ou acompanhe os lançamentos no YouTube. Todos os produtos estão disponíveis aqui no site, com compra e entrega pela Hotmart.","Reach ROCKET.DEV on Instagram or follow new releases on YouTube. All products are available here on the site, with purchase and delivery via Hotmart."],
+  contactH:["Contato","Contact"],contactLead:["Fale com a ROCKET.DEV pelo Instagram ou acompanhe os lançamentos no YouTube. Todos os produtos estão disponíveis aqui no site, com pagamento seguro e entrega digital.","Reach ROCKET.DEV on Instagram or follow new releases on YouTube. All products are available here on the site, with secure payment and digital delivery."],
   supportH:["Apoiar","Support"],supportLead:["A maioria dos jogos é grátis. Se algum te fez sorrir, você pode apoiar o estúdio comprando um dos nossos produtos prontos na Loja.","Most games are free. If one made you smile, you can support the studio by buying one of our ready-made products in the Shop."],
   adLabel:["Publicidade","Advertisement"],
   tryFree:["▶ Testar grátis (limitado)","▶ Try free (limited)"],buyFull:["⭐ Comprar versão completa","⭐ Buy full version"],freeTag:["Grátis limitado","Free limited"],fullTag:["Versão completa","Full version"],limitNote:["Grátis limitado: fase 1. Ao terminar, o jogo mostra as vantagens da versão completa.","Free limited: level 1. When you finish it, the game shows the full version benefits."],
   other:["Outros jogos","More games"],about_game:["Sobre o jogo","About the game"],controls:["Controles","Controls"],
   fs:["Tela cheia","Fullscreen"],direct:["Abrir jogo direto","Open game directly"],back:["Todos os jogos","All games"],
   hint:["O jogo roda nesta página. O áudio começa depois do primeiro clique ou toque.","The game runs on this page. Audio starts after the first click or tap."],
-  foot:["Tecnologia, cibersegurança e produtos digitais prontos.","Technology, cybersecurity and ready-made digital products."],
+  foot:["Soluções digitais e ferramentas para empresas.","Digital solutions and software tools for businesses."],
   rights:["© 2026 ROCKET.DEV. Todos os direitos reservados.","© 2026 ROCKET.DEV. All rights reserved."],
-  footDisc:["Alguns links desta página são de afiliado (Hotmart): podemos receber comissão, sem custo extra para você. Produtos próprios são vendidos e entregues pela Hotmart.","Some links on this page are affiliate links (Hotmart): we may earn a commission at no extra cost to you. Our own products are sold and delivered by Hotmart."],
+  footDisc:["Alguns links desta página são de afiliado: podemos receber comissão, sem custo extra para você. Produtos próprios têm pagamento seguro e entrega digital.","Some links on this page are affiliate links: we may earn a commission at no extra cost to you. Our own products have secure payment and digital delivery."],
   yt:["Canal no YouTube","YouTube channel"],
   pfH:["Templates & Portfólio de Desenvolvimento","Templates & Development Portfolio"],
   pfLead:["Projetos prontos da ROCKET.DEV que mostram engenharia front-end na prática: jogos HTML5/Canvas que funcionam offline, interfaces responsivas para computador e celular, jogos educativos interativos e produtos digitais prontos. Abra qualquer projeto e teste aqui mesmo.","Ready-made ROCKET.DEV projects that show front-end engineering in practice: offline HTML5/Canvas games, responsive interfaces for desktop and mobile, interactive educational games and ready-made digital products. Open any project and try it right here."],
@@ -51,15 +51,15 @@ var UI={
   saFreeH:["Amostra gratuita","Free sample"],
   saFree:["4 verificações essenciais (Firewall, Defender, SMBv1 e conta Convidado) + pontuação + relatório HTML básico.","4 essential checks (Firewall, Defender, SMBv1 and Guest account) + score + basic HTML report."],
   saDl:["⬇ Baixar amostra gratuita (.zip)","⬇ Download free sample (.zip)"],
-  saProH:["Versão Pro completa — R$ 49,90 (Hotmart)","Full Pro version — R$ 49,90 (Hotmart)"],
+  saProH:["Versão Pro completa — R$ 49,90","Full Pro version — R$ 49,90"],
   saPro:["12 verificações empresariais, relatório executivo HTML/PDF com referências CIS/LGPD, exportação JSON/CSV, script PowerShell de hardening revisável com -WhatIf e dashboard local em 127.0.0.1:8787.","12 business-grade checks, executive HTML/PDF report with CIS/LGPD references, JSON/CSV export, reviewable PowerShell hardening script with -WhatIf and local dashboard at 127.0.0.1:8787."],
-  saSoon:["Em breve na Hotmart","Coming soon on Hotmart"],
-  saBuy:["Comprar a versão Pro na Hotmart","Buy the Pro version on Hotmart"],
+  saSoon:["Licença completa em breve","Full license coming soon"],
+  saBuy:["Comprar licença Pro","Buy Pro license"],
   saPfH:["Destaque técnico: segurança para Windows","Technical highlight: Windows security"],
   saPfSub:["Ferramenta desktop de auditoria de segurança e hardening, em duas edições.","Desktop security audit and hardening tool, in two editions."],
   saTech:["Go (somente biblioteca padrão) · compilação cruzada para .exe nativo Windows x64 · edições Free/Pro por build tags · 19 testes automatizados (101 PASS) · validado em Windows 11 real","Go (standard library only) · cross-compiled to a native Windows x64 .exe · Free/Pro editions via build tags · 19 automated tests (101 PASS) · validated on real Windows 11"],
-  seeTools:["Ver ferramentas e loja","See tools & shop"],
-  st2:["multiplataforma","multi-platform"],st3:["Prontos p/ uso","Ready to use"],st3b:["amostra grátis + Hotmart","free sample + Hotmart"],st4:["projetos no portfólio","portfolio projects"],
+  seeTools:["Ver ferramentas e loja","See tools & shop"],seeProducts:["Ver produtos","View products"],
+  st2:["multiplataforma","multi-platform"],st3:["Prontos p/ uso","Ready to use"],st3b:["amostra grátis + versão completa","free sample + full version"],st4:["projetos no portfólio","portfolio projects"],
  }
 };
 function T(k){var v=UI.s[k];return v?v[lang==="pt"?0:1]:k}
@@ -80,11 +80,11 @@ var GAMES=[
   ctl:{pt:"Toque/clique nas respostas · Arraste os ponteiros no Mundo 3 · 🔊 som · 🗣️ leitura em voz alta",en:"Tap/click the answers · Drag the clock hands in World 3 · 🔊 sound · 🗣️ read-aloud"}},
  {id:"silabas-magicas",slug:"silabas-magicas",title:"Sílabas Mágicas",tags:["Novo","Educativo","4–8 anos"],buy:"https://pay.hotmart.com/L108965151F",price:"R$ 24,90",r:"16/10",
   pt:"Jogo de alfabetização: vogais, sílabas e palavras com a Coruja Lia. Versão grátis limitada: fase 1.",en:"Literacy game for kids (in Portuguese): vowels, syllables and words with Lia the Owl. Free limited version: level 1.",
-  longpt:"Para crianças de 4 a 8 anos. Na versão completa são 15 fases em 5 mundos: vogais, primeira sílaba, montar palavras de 2 e 3 sílabas e completar a sílaba que falta, com estrelas, voz que lê as palavras, botões grandes e página para os pais. Funciona offline, sem anúncios. A versão grátis é limitada à fase 1; a versão completa custa R$ 24,90 na Hotmart.",longen:"For kids aged 4 to 8 (content in Brazilian Portuguese). The full version has 15 levels in 5 worlds: vowels, first syllable, building 2- and 3-syllable words and finding the missing syllable, with stars, read-aloud voice, big buttons and a parents page. Works offline, no ads. The free version is limited to level 1; the full version costs R$ 24.90 on Hotmart.",
+  longpt:"Para crianças de 4 a 8 anos. Na versão completa são 15 fases em 5 mundos: vogais, primeira sílaba, montar palavras de 2 e 3 sílabas e completar a sílaba que falta, com estrelas, voz que lê as palavras, botões grandes e página para os pais. Funciona offline, sem anúncios. A versão grátis é limitada à fase 1; a versão completa custa R$ 24,90.",longen:"For kids aged 4 to 8 (content in Brazilian Portuguese). The full version has 15 levels in 5 worlds: vowels, first syllable, building 2- and 3-syllable words and finding the missing syllable, with stars, read-aloud voice, big buttons and a parents page. Works offline, no ads. The free version is limited to level 1; the full version costs R$ 24.90.",
   ctl:{pt:"Toque/clique nas respostas · Toque na figura para ouvir a palavra · 🔊 liga/desliga o som",en:"Tap/click the answers · Tap the picture to hear the word · 🔊 toggles sound"}},
  {id:"relogio-magico",slug:"relogio-magico",title:"Relógio Mágico",tags:["Novo","Educativo","4–10 anos"],buy:"https://pay.hotmart.com/X108979838X",price:"R$ 24,90",r:"16/10",
   pt:"Jogo para aprender as horas com a Raposa Tic-Tac: arraste os ponteiros e leia o relógio. Versão grátis limitada: fase 1.",en:"Learn-to-tell-time game for kids (in Portuguese) with Tic-Tac the Fox: drag the clock hands and read the clock. Free limited version: level 1.",
-  longpt:"Para crianças de cerca de 4 a 10 anos. Na versão completa são 15 fases em 5 mundos: horas cheias, meias horas, quartos de hora, minutos de 5 em 5, relógio digital e horários da rotina, com estrelas, botões grandes e página para os pais. Funciona offline, sem anúncios. A versão grátis é limitada à fase 1; a versão completa custa R$ 24,90 na Hotmart.",longen:"For kids aged about 4 to 10 (content in Brazilian Portuguese). The full version has 15 levels in 5 worlds: full hours, half hours, quarter hours, 5-minute steps, digital clock and daily-routine times, with stars, big buttons and a parents page. Works offline, no ads. The free version is limited to level 1; the full version costs R$ 24.90 on Hotmart.",
+  longpt:"Para crianças de cerca de 4 a 10 anos. Na versão completa são 15 fases em 5 mundos: horas cheias, meias horas, quartos de hora, minutos de 5 em 5, relógio digital e horários da rotina, com estrelas, botões grandes e página para os pais. Funciona offline, sem anúncios. A versão grátis é limitada à fase 1; a versão completa custa R$ 24,90.",longen:"For kids aged about 4 to 10 (content in Brazilian Portuguese). The full version has 15 levels in 5 worlds: full hours, half hours, quarter hours, 5-minute steps, digital clock and daily-routine times, with stars, big buttons and a parents page. Works offline, no ads. The free version is limited to level 1; the full version costs R$ 24.90.",
   ctl:{pt:"Toque/clique nas respostas · Arraste os ponteiros para marcar a hora · 🔊 liga/desliga o som",en:"Tap/click the answers · Drag the hands to set the time · 🔊 toggles sound"}},
  {id:"curupira",slug:"curupira",title:"Curupira Survivors",tags:["Ação"],
   pt:"Sobreviva à noite e salve a Amazônia! Roguelite bullet heaven de 10 min do folclore brasileiro.",en:"Survive the night and save the Amazon! A 10-minute roguelite bullet heaven from Brazilian folklore.",
@@ -147,9 +147,9 @@ var PRODUCTS=[
  {k:"venda-mais-whatsapp",price:"R$ 27,00",t:["Venda Mais pelo WhatsApp: Guia para Pequenos Negócios","Sell More on WhatsApp: A Guide for Small Businesses"],tag:["E-book · Vendas","E-book · Sales"],d:["Guia prático em PDF (20 páginas) para vender mais pelo WhatsApp Business gratuito: perfil comercial, catálogo e etiquetas, roteiro de atendimento em 5 passos, como passar preço, respostas para objeções, follow-up, Status, pós-venda e plano de 30 dias, com fichas para imprimir.","Practical 20-page PDF guide (in Portuguese) to sell more with the free WhatsApp Business app: business profile, catalog and labels, a 5-step service script, how to present prices, objection replies, follow-up, Status, after-sales and a 30-day plan, with printable sheets."]}
 ];
 var COURSES=[
- {k:"curso-excel",t:["Curso de Excel","Excel Course"],by:"Expert Cursos · Hotmart",d:["Planilhas aparecem em vagas, estudos e no trabalho. Veja o conteúdo, a garantia e as condições na página oficial.","Spreadsheets show up in job listings, studies and work. See the content, guarantee and terms on the official page."]},
- {k:"curso-canva",t:["Canva Completo com Certificado","Complete Canva Course"],by:"Hotmart",d:["Para criar artes, currículos, apresentações e posts sem travar. Veja o conteúdo e as condições na página oficial.","To create graphics, resumes, presentations and posts. See the content and terms on the official page."]},
- {k:"pacote-office",t:["Formação Pacote Office","Office Suite Training"],by:"Word · Excel · PowerPoint · Hotmart",d:["Word, Excel e PowerPoint em uma formação só. Veja o conteúdo e as condições na página oficial.","Word, Excel and PowerPoint in one training. See the content and terms on the official page."]}
+ {k:"curso-excel",t:["Curso de Excel","Excel Course"],by:"Expert Cursos",d:["Planilhas aparecem em vagas, estudos e no trabalho. Veja o conteúdo, a garantia e as condições na página oficial.","Spreadsheets show up in job listings, studies and work. See the content, guarantee and terms on the official page."]},
+ {k:"curso-canva",t:["Canva Completo com Certificado","Complete Canva Course"],by:"Curso online",d:["Para criar artes, currículos, apresentações e posts sem travar. Veja o conteúdo e as condições na página oficial.","To create graphics, resumes, presentations and posts. See the content and terms on the official page."]},
+ {k:"pacote-office",t:["Formação Pacote Office","Office Suite Training"],by:"Word · Excel · PowerPoint",d:["Word, Excel e PowerPoint em uma formação só. Veja o conteúdo e as condições na página oficial.","Word, Excel and PowerPoint in one training. See the content and terms on the official page."]}
 ];
 var ROT=["kit-curriculo","curso-excel","kit-volta","pacote-office","guia-ir","curso-canva"];
 /* ---------- helpers ---------- */
@@ -177,7 +177,7 @@ var PFSKILLS=[
  [["UX responsiva e toque","Responsive and touch UX"],["Layout adaptável a celular, tablet e computador, com controles por teclado, mouse e toque.","Layouts that adapt to phone, tablet and desktop, with keyboard, mouse and touch controls."]],
  [["Jogos educativos","Educational games"],["Progressão por mundos e fases, estrelas, leitura em voz alta, seção para os pais e modelo grátis limitado + versão completa.","Worlds and levels progression, stars, read-aloud voice, a parents section and a free limited + full version model."]],
  [["Internacionalização PT/EN","PT/EN internationalization"],["Textos do site e de vários jogos em português e inglês, com troca de idioma.","Site and several games available in Portuguese and English, with language switching."]],
- [["Produtos digitais e loja","Digital products and shop"],["Catálogo, loja e páginas de produto integradas à Hotmart, com banners e links de afiliado.","Catalog, shop and product pages integrated with Hotmart, with banners and affiliate links."]]
+ [["Produtos digitais e loja","Digital products and shop"],["Catálogo, loja e páginas de produto com checkout seguro, banners e links de afiliado.","Catalog, shop and product pages with secure checkout, banners and affiliate links."]]
 ];
 var SECAUDIT={free:"downloads/ROKET-SecAudit-Free.zip",cover:"assets/img/covers/secaudit-pro.png",buy:"",price:"R$ 49,90"};
 function secCard(){var pro=SECAUDIT.buy?'<a class="btn ghost block" '+ext(SECAUDIT.buy)+'>'+T("saBuy")+' — '+SECAUDIT.price+'</a>':'<span class="btn ghost block soon" aria-disabled="true">'+T("saSoon")+' — '+SECAUDIT.price+'</span>';
@@ -187,7 +187,7 @@ function secCard(){var pro=SECAUDIT.buy?'<a class="btn ghost block" '+ext(SECAUD
 var PFEDU=["ilha-do-ingles","silabas-magicas","relogio-magico","relogio-do-tico"];
 var V={};
 V.home=function(){var feat=FEATURED.map(function(id){return GAMES.filter(function(g){return g.id===id})[0]});
- return '<section class="hero"><div class="wrap"><p class="eyebrow">'+T("eyebrow")+'</p><h1>'+T("h1")+'</h1><p class="lead">'+T("lead")+'</p><div class="cta-row"><a class="btn" href="#/loja">'+T("seeTools")+'</a><a class="btn ghost" href="#/portfolio">'+T("pfSee")+'</a><a class="btn ghost" href="#/jogos">'+T("seeGames")+'</a></div>'
+ return '<section class="hero"><div class="wrap"><p class="eyebrow">'+T("eyebrow")+'</p><h1>'+T("h1")+'</h1><p class="lead">'+T("lead")+'</p><div class="cta-row"><a class="btn" href="#/loja">'+T("seeProducts")+'</a><a class="btn ghost" href="#/ferramentas">'+T("askProject")+'</a><a class="btn ghost" href="#/portfolio">'+T("pfSee")+'</a></div>'
  +'<div class="stats"><div class="stat"><b>'+(PRODUCTS.length+1)+'</b><span>'+T("st1")+'</span></div><div class="stat"><b>'+GAMES.length+'</b><span>'+T("st4")+'</span></div><div class="stat"><b>Windows · Android · Web</b><span>'+T("st2")+'</span></div><div class="stat"><b>'+T("st3")+'</b><span>'+T("st3b")+'</span></div></div></div></section>'
  +'<div class="wrap strip">'+rotator(ROT)+'</div>'
  +'<section class="blk" style="padding-top:8px"><div class="wrap"><div class="sec-h"><div><h2>'+T("shop")+'</h2><p>'+T("shopSub")+'</p></div><a class="btn ghost sm" href="#/loja">'+T("seeAll")+'</a></div><div class="prod-grid">'+secCard()+PRODUCTS.map(prodCard).join("")+'</div></div></section>'
@@ -232,7 +232,7 @@ Object.keys(UI.nav).forEach(function(k){UI.s["nav_"+k]=UI.nav[k]});
 function route(){var h=(location.hash||"#/").replace(/^#\/?/,"");var p=h.split("/");return {name:p[0]||"",arg:p[1]||""}}
 function paintNav(r){var cur=r.name==="jogo"?"jogos":r.name;document.getElementById("nav").innerHTML=NAV.map(function(n){var on=(n[2]==="/"?cur==="":n[2]===cur);return '<li'+(n[0]==="shop"?' class="shop"':'')+'><a href="'+n[1]+'"'+(on?' class="on"':'')+'>'+T("nav_"+n[0])+'</a></li>'}).join("")+'<li><button class="lang" id="lang" aria-label="language">'+(lang==="pt"?"EN":"PT")+'</button></li>';
  document.getElementById("lang").onclick=function(){lang=lang==="pt"?"en":"pt";try{localStorage.setItem("rd_lang",lang)}catch(e){}render(true)}}
-function paintFoot(){document.getElementById("foot").innerHTML='<div class="foot-grid"><div><b class="brand-font" style="font-size:18px">ROCKET.DEV</b><br>'+T("foot")+'<small>'+T("rights")+'</small><small>'+T("footDisc")+'</small></div><div><a '+ext(IG)+'>Instagram @rocke.tdev</a><a '+ext(YT)+'>YouTube</a><br><a href="#/apoiar">'+T("nav_support")+'</a><a href="#/contato">'+T("nav_contact")+'</a><a href="#/loja">'+T("nav_shop")+'</a></div></div>'}
+function paintFoot(){document.getElementById("foot").innerHTML='<div class="foot-grid"><div><b class="brand-font wordmark" style="font-size:18px" aria-label="ROCKET.DEV"><span aria-hidden="true"><i>R</i><i>O</i><i>C</i><i>K</i><i>E</i><i>T</i><i>.</i><i>D</i><i>E</i><i>V</i></span></b><br>'+T("foot")+'<small>'+T("rights")+'</small><small>'+T("footDisc")+'</small></div><div><a '+ext(IG)+'>Instagram @rocke.tdev</a><a '+ext(YT)+'>YouTube</a><br><a href="#/apoiar">'+T("nav_support")+'</a><a href="#/contato">'+T("nav_contact")+'</a><a href="#/loja">'+T("nav_shop")+'</a></div></div>'}
 function bind(r){
  if(r.name==="jogo"){var pl=document.getElementById("player"),g=GAMES.filter(function(x){return x.slug===r.arg})[0];
   var load=function(){if(!g||pl.querySelector("iframe"))return;pl.innerHTML='<iframe src="'+g.src+'" title="'+esc(g.title)+'" allow="fullscreen; autoplay; gamepad; accelerometer" allowfullscreen></iframe>';};
@@ -243,7 +243,7 @@ function render(keep){if(/^#\/?(servicos|atendimento|preview|chat)(\/|\?|$)/.tes
  var map={"":"home",jogos:"jogos",jogo:"jogo",loja:"loja",ferramentas:"ferramentas",sobre:"sobre",portfolio:"portfolio",contato:"contato",apoiar:"apoiar"};var v=V[map[r.name]||"home"];
  document.documentElement.lang=lang==="pt"?"pt-BR":"en";
  document.getElementById("app").innerHTML=v(r.arg);paintNav(r);paintFoot();bind(r);
- var g=GAMES.filter(function(x){return x.slug===r.arg})[0];document.title=(r.name==="jogo"&&g?g.title+" — ":"")+"ROCKET.DEV — "+(lang==="pt"?"Tecnologia, Cibersegurança & Produtos Digitais":"Technology, Cybersecurity & Digital Products");
+ var g=GAMES.filter(function(x){return x.slug===r.arg})[0];document.title=(r.name==="jogo"&&g?g.title+" — ":"")+"ROCKET.DEV — "+(lang==="pt"?"Soluções digitais e ferramentas para empresas":"Digital solutions and software tools for businesses");
  if(!keep)window.scrollTo(0,0)}
 window.addEventListener("hashchange",function(){render(false)});
 render(true);
