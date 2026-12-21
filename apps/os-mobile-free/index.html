@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F172A">
+<meta name="description" content="ROKET OS Mobile — Ordens de Serviço e Checklists de Campo. Funciona 100% offline no Android. ROCKET.DEV.">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ROKET OS Mobile Amostra Gratuita · ROCKET.DEV</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-edition="free">
+<header class="app">
+  <div class="logo">OS</div>
+  <div><h1>ROKET OS Mobile</h1><small>Ordens de Serviço e Checklists de Campo<br>ROCKET.DEV</small></div>
+  <span class="badge free" id="edBadge">Amostra Gratuita</span>
+</header>
+<main>
+  <!-- LISTA -->
+  <section class="view on" id="view-list" data-testid="view-list">
+    <h2>Ordens de Serviço</h2>
+    <input id="q" type="search" placeholder="Buscar por cliente, OS, equipamento..." data-testid="search">
+    <div class="chips mt" id="chips"></div>
+    <div id="list"></div>
+    <p class="muted" id="freeCount"></p>
+  </section>
+
+  <!-- FORM -->
+  <section class="view" id="view-form" data-testid="view-form">
+    <h2 id="formTitle">Nova Ordem de Serviço</h2>
+    <div class="card">
+      <h3>Dados do atendimento</h3>
+      <label for="f_client">Cliente *</label><input id="f_client" data-testid="f-client" autocomplete="name">
+      <div class="row"><div><label for="f_phone">Telefone / WhatsApp</label><input id="f_phone" type="tel" inputmode="tel" data-testid="f-phone"></div>
+      <div><label for="f_status">Status</label><select id="f_status" data-testid="f-status"></select></div></div>
+      <label for="f_address">Endereço / local</label><input id="f_address" data-testid="f-address">
+    </div>
+    <div class="card">
+      <h3>Equipamento e serviço</h3>
+      <label for="f_equipment">Equipamento</label><input id="f_equipment" data-testid="f-equipment">
+      <div class="row"><div><label for="f_model">Modelo</label><input id="f_model"></div><div><label for="f_serial">Nº de série</label><input id="f_serial"></div></div>
+      <label for="f_defect">Defeito relatado</label><textarea id="f_defect" data-testid="f-defect"></textarea>
+      <label for="f_diagnosis">Diagnóstico / serviço executado</label><textarea id="f_diagnosis" data-testid="f-diagnosis"></textarea>
+    </div>
+
+    <div class="card" id="secChecklist">
+      <h3>Checklist de campo <span class="muted" id="ckSummary"></span></h3>
+      <div id="tplBox"></div>
+      <div id="ckList"></div>
+      <div class="row mt"><input id="ckNew" placeholder="Novo item do checklist" data-testid="ck-new"><button type="button" id="ckAdd" data-testid="ck-add" style="flex:0 0 auto">Adicionar</button></div>
+    </div>
+
+    <div class="card" id="secCosts">
+      <h3>Orçamento e custos</h3>
+      <div id="costsBody"></div>
+    </div>
+
+    <div class="card" id="secPhotos">
+      <h3>Fotos antes / depois</h3>
+      <div id="photosBody"></div>
+    </div>
+
+    <div class="card" id="secSig">
+      <h3>Assinatura digital do cliente</h3>
+      <div id="sigBody"></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="ghost" id="btnCancel">Voltar</button>
+      <button type="button" class="primary" id="btnSave" data-testid="save">Salvar OS</button>
+    </div>
+    <div id="afterSave"></div>
+  </section>
+
+  <!-- COMPROVANTE -->
+  <section class="view" id="view-receipt" data-testid="view-receipt">
+    <div class="actions no-print" style="margin:0 0 10px">
+      <button type="button" class="ghost" id="rcBack">Voltar</button>
+      <button type="button" class="sky" id="rcPrint" data-testid="print">Imprimir / Salvar PDF</button>
+    </div>
+    <div id="receiptBox"></div>
+  </section>
+
+  <!-- PAINEL -->
+  <section class="view" id="view-panel" data-testid="view-panel">
+    <h2>Painel de resumo</h2>
+    <div id="panelBody"></div>
+  </section>
+
+  <!-- MAIS -->
+  <section class="view" id="view-more" data-testid="view-more">
+    <h2>Mais</h2>
+    <div id="moreBody"></div>
+  </section>
+</main>
+
+<nav class="bottom" aria-label="Navegação principal">
+  <button type="button" data-go="list" class="on" data-testid="nav-list"><span class="i">📋</span>Ordens</button>
+  <button type="button" data-go="new" data-testid="nav-new"><span class="i">➕</span>Nova OS</button>
+  <button type="button" data-go="panel" data-testid="nav-panel"><span class="i">📊</span>Painel</button>
+  <button type="button" data-go="more" data-testid="nav-more"><span class="i">⚙️</span>Mais</button>
+</nav>
+<div id="toast" role="status"></div>
+<div class="modal" id="upgradeModal" data-testid="upgrade-modal"><div class="box">
+  <h3>🔒 Recurso da versão completa</h3>
+  <p id="upgradeMsg"></p>
+  <ul><li>OS e itens de checklist ilimitados</li><li>Modelos prontos de checklist (TI &amp; Redes, CFTV, Elétrica &amp; Ar-Condicionado, Manutenção Geral)</li><li>Assinatura digital do cliente e fotos antes/depois</li><li>Peças + mão de obra com total automático em R$</li><li>Comprovante profissional para imprimir/PDF</li><li>Exportação CSV e backup/restauração JSON</li></ul>
+  <p><b>ROCKET.DEV — Versão Completa</b><br><a class="sky" style="word-break:break-all" href="https://abirsotnas2020.github.io/ROCKET.DEV/" target="_blank" rel="noopener">https://abirsotnas2020.github.io/ROCKET.DEV/</a></p>
+  <button type="button" class="primary full" id="upgradeClose" data-testid="upgrade-close">Entendi</button>
+</div></div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
