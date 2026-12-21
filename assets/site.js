@@ -7,11 +7,11 @@ if(lang!=="pt"&&lang!=="en")lang="pt";
 var UI={
  nav:{home:["Início","Home"],games:["Jogos","Games"],shop:["Loja","Shop"],tools:["Ferramentas","Tools"],about:["Sobre","About"],portfolio:["Portfólio","Portfolio"],contact:["Contato","Contact"],support:["Apoiar","Support"]},
  s:{
-  eyebrow:["Estúdio indie de jogos HTML5 · Brasil","Indie HTML5 game studio · Brazil"],
-  h1:["Jogos de navegador, feitos no Brasil.","Browser games, made in Brazil."],
-  lead:["A ROCKET.DEV cria jogos HTML5 e produtos digitais prontos: jogos educativos, ferramentas e guias que você usa na hora, no computador e no celular. Sem espera: escolha, compre pela Hotmart e receba na hora.","ROCKET.DEV makes HTML5 games and ready-made digital products: educational games, tools and guides you can use right away, on desktop and mobile. Pick one, buy via Hotmart and get it instantly."],
+  eyebrow:["Tecnologia, Cibersegurança & Produtos Digitais · Brasil","Technology, Cybersecurity & Digital Products · Brazil"],
+  h1:["Soluções digitais e ferramentas prontas para empresas e profissionais.","Ready-made digital solutions and tools for businesses and professionals."],
+  lead:["A ROCKET.DEV reúne ferramentas de gestão e cibersegurança, aplicações para Windows, Android e Web, templates educacionais e um portfólio de desenvolvimento, além de produtos digitais prontos para usar: teste a amostra gratuita e leve a versão completa pela Hotmart. Os jogos HTML5 completam o catálogo.","ROCKET.DEV brings together management and cybersecurity tools, applications for Windows, Android and Web, educational templates and a development portfolio, plus ready-to-use digital products: try the free sample and get the full version via Hotmart. HTML5 games round out the catalog."],
   seeGames:["Ver os jogos","Play the games"],askProject:["Ver ferramentas","See tools"],visitShop:["Ir para a Loja","Go to the Shop"],
-  st1:["no catálogo","in the catalog"],st2:["jogam no navegador","play in the browser"],st3:["estúdio indie","indie studio"],
+  st1:["produtos na loja","products in the shop"],st2:["jogam no navegador","play in the browser"],st3:["estúdio indie","indie studio"],
   featured:["Em destaque","Featured"],featuredSub:["Abre aqui mesmo. Sem download.","Opens right here. No download."],catalog:["Ver o catálogo","See the catalog"],
   play:["Jogar","Play"],full:["Versão completa","Full version"],games:["Jogos","Games"],gamesSub:["Todos jogam no navegador, nesta página, sem baixar nada. Jogos educativos com versão completa mostram a versão grátis limitada e a oferta da versão completa.","All of them play in the browser, right on this page, with no download. Educational games with a full version show the free limited version and the full-version offer."],
   shop:["Loja","Shop"],shopSub:["Produtos prontos: guias, kits, jogos educativos e ferramentas — pagamento seguro e entrega pela Hotmart.","Ready-made products: guides, kits, educational games and tools — secure checkout and delivery via Hotmart."],
@@ -21,9 +21,9 @@ var UI={
   
   
   
-  about:["Sobre o estúdio","About the studio"],
-  aboutH:["ROCKET.DEV: estúdio indie brasileiro de jogos e produtos digitais prontos.","ROCKET.DEV: an indie Brazilian studio for games and ready-made digital products."],
-  aboutP:["Jogos curtos de navegador, do folclore brasileiro ao arcade e ao 3D leve, além de jogos educativos, ferramentas e guias digitais prontos para usar.","Short browser games, from Brazilian folklore to arcade and light 3D, plus educational games, tools and digital guides ready to use."],
+  about:["Sobre a ROCKET.DEV","About ROCKET.DEV"],
+  aboutH:["ROCKET.DEV: tecnologia, cibersegurança e produtos digitais prontos para empresas e profissionais.","ROCKET.DEV: technology, cybersecurity and ready-made digital products for businesses and professionals."],
+  aboutP:["Ferramentas de gestão e cibersegurança, aplicações para Windows, Android e Web, templates educacionais e portfólio de desenvolvimento, além de guias e produtos digitais prontos para usar, no modelo amostra gratuita + versão completa pela Hotmart. Os jogos HTML5 são um braço complementar.","Management and cybersecurity tools, applications for Windows, Android and Web, educational templates and a development portfolio, plus guides and ready-to-use digital products, with a free sample + full version via Hotmart. HTML5 games are a complementary branch."],
   toolsH:["Ferramentas","Tools"],toolsLead:["Ferramentas e apps prontos para usar, sem instalação complicada. Escolha o produto, compre pela Hotmart e receba na hora.","Ready-to-use tools and apps, with no complicated setup. Pick a product, buy via Hotmart and get it instantly."],
   toolsTitle:["Ferramentas prontas","Ready-made tools"],freeTitle:["Jogos educativos: grátis limitado + versão completa","Educational games: free limited + full version"],
   prodTitle:["Para trabalhar e estudar melhor","To work and study better"],
@@ -34,7 +34,7 @@ var UI={
   other:["Outros jogos","More games"],about_game:["Sobre o jogo","About the game"],controls:["Controles","Controls"],
   fs:["Tela cheia","Fullscreen"],direct:["Abrir jogo direto","Open game directly"],back:["Todos os jogos","All games"],
   hint:["O jogo roda nesta página. O áudio começa depois do primeiro clique ou toque.","The game runs on this page. Audio starts after the first click or tap."],
-  foot:["Jogos HTML5 e produtos digitais prontos.","HTML5 games and ready-made digital products."],
+  foot:["Tecnologia, cibersegurança e produtos digitais prontos.","Technology, cybersecurity and ready-made digital products."],
   rights:["© 2026 ROCKET.DEV. Todos os direitos reservados.","© 2026 ROCKET.DEV. All rights reserved."],
   footDisc:["Alguns links desta página são de afiliado (Hotmart): podemos receber comissão, sem custo extra para você. Produtos próprios são vendidos e entregues pela Hotmart.","Some links on this page are affiliate links (Hotmart): we may earn a commission at no extra cost to you. Our own products are sold and delivered by Hotmart."],
   yt:["Canal no YouTube","YouTube channel"],
@@ -45,6 +45,8 @@ var UI={
   pfGames:["Jogos e produtos interativos","Interactive games and products"],pfGamesSub:["Arcade, ação, 3D leve, puzzles e simulação, todos em JavaScript puro no navegador.","Arcade, action, light 3D, puzzles and simulation, all in plain JavaScript in the browser."],
   pfProd:["Produtos digitais prontos","Ready-made digital products"],
   pfSee:["Ver o portfólio","See the portfolio"],
+  seeTools:["Ver ferramentas e loja","See tools & shop"],
+  st2:["multiplataforma","multi-platform"],st3:["Prontos p/ uso","Ready to use"],st3b:["amostra grátis + Hotmart","free sample + Hotmart"],st4:["projetos no portfólio","portfolio projects"],
  }
 };
 function T(k){var v=UI.s[k];return v?v[lang==="pt"?0:1]:k}
@@ -167,13 +169,13 @@ var PFSKILLS=[
 var PFEDU=["ilha-do-ingles","silabas-magicas","relogio-magico","relogio-do-tico"];
 var V={};
 V.home=function(){var feat=FEATURED.map(function(id){return GAMES.filter(function(g){return g.id===id})[0]});
- return '<section class="hero"><div class="wrap"><p class="eyebrow">'+T("eyebrow")+'</p><h1>'+T("h1")+'</h1><p class="lead">'+T("lead")+'</p><div class="cta-row"><a class="btn" href="#/jogos">'+T("seeGames")+'</a><a class="btn ghost" href="#/loja">'+T("visitShop")+'</a><a class="btn ghost" href="#/portfolio">'+T("pfSee")+'</a></div>'
- +'<div class="stats"><div class="stat"><b>'+GAMES.length+'</b><span>'+T("st1")+'</span></div><div class="stat"><b>HTML5</b><span>'+T("st2")+'</span></div><div class="stat"><b>Brasil</b><span>'+T("st3")+'</span></div></div></div></section>'
+ return '<section class="hero"><div class="wrap"><p class="eyebrow">'+T("eyebrow")+'</p><h1>'+T("h1")+'</h1><p class="lead">'+T("lead")+'</p><div class="cta-row"><a class="btn" href="#/loja">'+T("seeTools")+'</a><a class="btn ghost" href="#/portfolio">'+T("pfSee")+'</a><a class="btn ghost" href="#/jogos">'+T("seeGames")+'</a></div>'
+ +'<div class="stats"><div class="stat"><b>'+PRODUCTS.length+'</b><span>'+T("st1")+'</span></div><div class="stat"><b>'+GAMES.length+'</b><span>'+T("st4")+'</span></div><div class="stat"><b>Windows · Android · Web</b><span>'+T("st2")+'</span></div><div class="stat"><b>'+T("st3")+'</b><span>'+T("st3b")+'</span></div></div></div></section>'
  +'<div class="wrap strip">'+rotator(ROT)+'</div>'
- +'<section class="blk"><div class="wrap"><div class="sec-h"><div><h2>'+T("featured")+'</h2><p>'+T("featuredSub")+'</p></div><a class="btn ghost sm" href="#/jogos">'+T("catalog")+'</a></div><div class="grid g-games">'+feat.map(gameCard).join("")+'</div></div></section>'
  +'<section class="blk" style="padding-top:8px"><div class="wrap"><div class="sec-h"><div><h2>'+T("shop")+'</h2><p>'+T("shopSub")+'</p></div><a class="btn ghost sm" href="#/loja">'+T("seeAll")+'</a></div><div class="prod-grid">'+PRODUCTS.map(prodCard).join("")+'</div></div></section>'
- +'<div class="wrap">'+ad("kit-volta","wide")+'</div>'
  +'<section class="blk" style="padding-top:8px"><div class="wrap"><div class="studio"><p class="eyebrow">ROCKET.DEV</p><h2 style="font-size:26px;margin-bottom:8px">'+T("pfH")+'</h2><p style="max-width:680px;color:#e2d8c8">'+T("pfLead")+'</p><div class="grid g-games" style="margin:18px 0">'+PFEDU.map(function(id){return GAMES.filter(function(g){return g.id===id})[0]}).filter(Boolean).map(gameCard).join("")+'</div><div class="cta-row"><a class="btn" href="#/portfolio">'+T("pfSee")+'</a></div></div></div></section>'
+ +'<div class="wrap">'+ad("kit-volta","wide")+'</div>'
+ +'<section class="blk"><div class="wrap"><div class="sec-h"><div><h2>'+T("featured")+'</h2><p>'+T("featuredSub")+'</p></div><a class="btn ghost sm" href="#/jogos">'+T("catalog")+'</a></div><div class="grid g-games">'+feat.map(gameCard).join("")+'</div></div></section>'
  +'<section class="blk"><div class="wrap"><div class="studio"><p class="eyebrow">'+T("about")+'</p><h2 style="font-size:26px;margin-bottom:8px">'+T("aboutH")+'</h2><p style="max-width:680px;color:#e2d8c8">'+T("aboutP")+'</p><div class="cta-row"><a class="btn ghost sm" href="#/sobre">'+T("about")+'</a><a class="btn sm" href="#/loja">'+T("visitShop")+'</a></div></div></div></section>'
  +'<div class="wrap">'+ad("curso-excel","wide")+'</div>'};
 V.jogos=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+T("games")+'</h1><p>'+T("gamesSub")+'</p></div><div class="grid g-games">'+GAMES.map(gameCard).join("")+'</div><div style="margin:34px 0 0">'+ad("guia-ir","wide")+'</div></div>'};
@@ -202,11 +204,11 @@ V.portfolio=function(){
  +'<div class="sec-h" style="margin-top:40px"><div><h2>'+T("pfEdu")+'</h2><p>'+T("pfEduSub")+'</p></div></div><div class="grid g-games">'+edu.map(gameCard).join("")+'</div>'
  +'<div class="sec-h" style="margin-top:40px"><div><h2>'+T("pfGames")+'</h2><p>'+T("pfGamesSub")+'</p></div></div><div class="grid g-games">'+rest.map(gameCard).join("")+'</div>'
  +'<div class="sec-h" style="margin-top:40px"><h2>'+T("pfProd")+'</h2></div><div class="prod-grid">'+PRODUCTS.map(prodCard).join("")+'</div></div>'};
-V.sobre=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">'+T("about")+'</p><h1>'+T("aboutH")+'</h1><p>'+T("aboutP")+'</p></div><div class="cta-row" style="margin-bottom:30px"><a class="btn" href="#/jogos">'+T("seeGames")+'</a><a class="btn ghost" href="#/loja">'+T("visitShop")+'</a><a class="btn ghost" href="#/portfolio">'+T("pfSee")+'</a><a class="btn ghost" '+ext(IG)+'>Instagram @rocke.tdev</a></div>'+ad("curso-canva","wide")+'</div>'};
+V.sobre=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">'+T("about")+'</p><h1>'+T("aboutH")+'</h1><p>'+T("aboutP")+'</p></div><div class="cta-row" style="margin-bottom:30px"><a class="btn" href="#/loja">'+T("seeTools")+'</a><a class="btn ghost" href="#/portfolio">'+T("pfSee")+'</a><a class="btn ghost" href="#/jogos">'+T("seeGames")+'</a><a class="btn ghost" '+ext(IG)+'>Instagram @rocke.tdev</a></div>'+ad("curso-canva","wide")+'</div>'};
 V.contato=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+T("contactH")+'</h1><p>'+T("contactLead")+'</p></div><div class="cta-row" style="margin-bottom:30px"><a class="btn" '+ext(IG)+'>Instagram @rocke.tdev</a><a class="btn ghost" '+ext(YT)+'>'+T("yt")+'</a><a class="btn ghost" href="#/loja">'+T("visitShop")+'</a></div><div style="margin:30px 0">'+ad("kit-curriculo","wide")+'</div></div>'};
 V.apoiar=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+T("supportH")+'</h1><p>'+T("supportLead")+'</p></div><div class="cta-row" style="margin-bottom:30px"><a class="btn" href="#/loja">'+T("visitShop")+'</a></div>'+ad("kit-volta","wide")+'</div>'};
 /* ---------- shell ---------- */
-var NAV=[["home","#/","/"],["games","#/jogos","jogos"],["shop","#/loja","loja"],["tools","#/ferramentas","ferramentas"],["about","#/sobre","sobre"],["portfolio","#/portfolio","portfolio"],["contact","#/contato","contato"],["support","#/apoiar","apoiar"]];
+var NAV=[["home","#/","/"],["tools","#/ferramentas","ferramentas"],["shop","#/loja","loja"],["portfolio","#/portfolio","portfolio"],["games","#/jogos","jogos"],["about","#/sobre","sobre"],["contact","#/contato","contato"],["support","#/apoiar","apoiar"]];
 Object.keys(UI.nav).forEach(function(k){UI.s["nav_"+k]=UI.nav[k]});
 function route(){var h=(location.hash||"#/").replace(/^#\/?/,"");var p=h.split("/");return {name:p[0]||"",arg:p[1]||""}}
 function paintNav(r){var cur=r.name==="jogo"?"jogos":r.name;document.getElementById("nav").innerHTML=NAV.map(function(n){var on=(n[2]==="/"?cur==="":n[2]===cur);return '<li'+(n[0]==="shop"?' class="shop"':'')+'><a href="'+n[1]+'"'+(on?' class="on"':'')+'>'+T("nav_"+n[0])+'</a></li>'}).join("")+'<li><button class="lang" id="lang" aria-label="language">'+(lang==="pt"?"EN":"PT")+'</button></li>';
@@ -222,7 +224,7 @@ function render(keep){if(/^#\/?(servicos|atendimento|preview|chat)(\/|\?|$)/.tes
  var map={"":"home",jogos:"jogos",jogo:"jogo",loja:"loja",ferramentas:"ferramentas",sobre:"sobre",portfolio:"portfolio",contato:"contato",apoiar:"apoiar"};var v=V[map[r.name]||"home"];
  document.documentElement.lang=lang==="pt"?"pt-BR":"en";
  document.getElementById("app").innerHTML=v(r.arg);paintNav(r);paintFoot();bind(r);
- var g=GAMES.filter(function(x){return x.slug===r.arg})[0];document.title=(r.name==="jogo"&&g?g.title+" — ":"")+"ROCKET.DEV — "+(lang==="pt"?"Jogos de navegador e produtos digitais prontos":"Browser games and ready-made digital products");
+ var g=GAMES.filter(function(x){return x.slug===r.arg})[0];document.title=(r.name==="jogo"&&g?g.title+" — ":"")+"ROCKET.DEV — "+(lang==="pt"?"Tecnologia, Cibersegurança & Produtos Digitais":"Technology, Cybersecurity & Digital Products");
  if(!keep)window.scrollTo(0,0)}
 window.addEventListener("hashchange",function(){render(false)});
 render(true);
