@@ -205,3 +205,135 @@ footer.foot::before{content:"";position:absolute;left:0;right:0;top:0;height:2px
 .crumbs,.crumbs a,.limit-note,.ad-note{color:var(--muted)}
 @media(max-width:560px){.nav .logo.wordmark{font-size:26px}.hero h1{font-size:32px}.hero p.lead{font-size:16.5px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* ===== ROCKET.VERSO — comunidade, relíquias, portal, mapa estelar & cofre ===== */
+.nav .nav-support a{background:var(--brand-c6);color:#0F1420!important;border-radius:99px;padding:6px 14px;border:0;font-weight:900}
+.nav .nav-support a:hover,.nav .nav-support a.on{background:#FCD34D;color:#0F1420!important}
+.rv-muted{color:var(--muted);font-size:14.5px}
+.rv-err{color:var(--brand-c8);font-size:13.5px;font-weight:700;min-height:20px;margin:4px 0 8px}
+
+/* Footer columns */
+.foot-brand{max-width:420px}
+.foot-cols{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:20px}
+.foot-cols div{display:flex;flex-direction:column;gap:6px}
+.foot-h{font-family:"Chakra Petch",sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-c2);margin-bottom:4px}
+.foot-cols a{margin:0;font-size:14px;font-weight:700;color:#DCE3EF}
+
+/* Quem está por trás */
+.rv-behind{display:grid;grid-template-columns:130px minmax(0,1fr);gap:24px;align-items:center;background:var(--ink2);border:1px solid var(--line);border-top:3px solid var(--brand-c9);border-radius:var(--r);padding:24px}
+.rv-behind-avatar{display:flex;flex-direction:column;align-items:center;gap:8px}
+.rv-badge-gold{font:800 11px Nunito;letter-spacing:.06em;text-transform:uppercase;color:#FBBF24;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.4);padding:3px 10px;border-radius:99px;white-space:nowrap}
+.rv-behind-body h2{font-size:clamp(22px,3vw,28px);margin-bottom:8px}
+.rv-behind-body p{margin:0 0 8px;color:#DCE3EF}
+
+/* Newsletter */
+.rv-news{background:var(--ink2);border:1px solid var(--line);border-left:3px solid var(--brand-c2);border-radius:var(--r);padding:22px;display:grid;gap:14px}
+.rv-news h3{font-size:21px;margin:0 0 4px}
+.rv-news-form{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rv-news-form input{flex:1 1 240px;min-width:0;background:var(--ink);color:var(--cream);border:1.5px solid rgba(255,255,255,.18);border-radius:99px;padding:10px 16px;font:600 15px Nunito}
+.rv-news-msg{font-size:13.5px;color:var(--brand-c4);min-height:18px}
+.rv-news-msg a{color:var(--brand-c2)}
+
+/* Home ROCKET.VERSO teaser */
+.rv-teaser{background:radial-gradient(600px 260px at 90% 20%,rgba(244,114,182,.14),transparent 70%),var(--ink2);border:1px solid var(--line);border-top:3px solid var(--brand-c6);border-radius:var(--r);padding:24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center}
+.rv-teaser-text h2{font-size:clamp(22px,3vw,30px);margin-bottom:8px}
+.rv-teaser-text p{color:#DCE3EF;max-width:620px;margin:0 0 16px}
+.rv-teaser-art,.rv-svg-pair{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.rv-svg{max-width:100%;height:auto;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+
+/* Apoiar / Tiers */
+.rv-transparency{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:18px}
+.rv-tr-item{background:var(--ink2);border:1px solid var(--line);border-top:3px solid var(--brand-c3);border-radius:12px;padding:16px}
+.rv-tr-item:nth-child(2){border-top-color:var(--brand-c6)}
+.rv-tr-item:nth-child(3){border-top-color:var(--brand-c9)}
+.rv-tr-item b{display:block;font-family:"Chakra Petch",sans-serif;font-size:16px;color:var(--cream);margin-bottom:6px}
+.rv-tr-item p{margin:0;font-size:14px;color:#C9D2E3}
+.rv-tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:18px}
+.rv-tier .price small{font-size:14px;color:var(--muted);font-weight:700}
+.rv-tier-pop{border-top-color:var(--brand-c2)!important;box-shadow:0 12px 32px rgba(34,211,238,.12)}
+.rv-tier-gold{border-top-color:#FBBF24!important;box-shadow:0 12px 32px rgba(251,191,36,.14)}
+.rv-ul{margin:6px 0 14px;padding-left:18px;color:#DCE3EF;font-size:14px}
+.rv-ul li{margin:4px 0}
+.rv-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--ink2)}
+.rv-table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+.rv-table th,.rv-table td{padding:11px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)}
+.rv-table th{font-family:"Chakra Petch",sans-serif;color:var(--brand-c2);background:rgba(255,255,255,.03)}
+.rv-table tr:last-child td{border-bottom:0}
+
+/* Star Map (#/mural) */
+.rv-map-stats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.rv-filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;align-items:center}
+.rv-chip{display:inline-flex;align-items:center;gap:6px;background:var(--ink2);color:#DCE3EF;border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:6px 12px;font:700 13px Nunito;cursor:pointer;transition:border-color .15s,background .15s}
+.rv-chip.on,.rv-chip:hover{border-color:var(--ec,var(--brand-c2));background:rgba(34,211,238,.12);color:var(--cream)}
+.rv-dot{display:inline-block;width:9px;height:9px;border-radius:50%}
+.rv-map-grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}
+.rv-map-box{background:#090D18;border:1px solid var(--line);border-radius:var(--r);padding:10px;overflow:hidden}
+.rv-map-box svg{width:100%;height:auto;display:block}
+.rv-star{cursor:pointer;transition:opacity .15s}
+.rv-star:hover circle:nth-child(2){filter:brightness(1.3)}
+.rv-legend{display:flex;gap:14px;flex-wrap:wrap;padding:8px 6px 2px;font-size:12.5px;color:var(--muted)}
+.rv-legend span{display:inline-flex;align-items:center;gap:6px}
+.rv-legend i{display:inline-block;border-radius:50%}
+.rv-inspector{position:sticky;top:76px}
+.rv-score-list{margin:8px 0 0;padding-left:18px;font-size:14px;color:#DCE3EF}
+.rv-score-list li{margin:4px 0}
+
+/* Portal (#/portal) */
+.rv-portal-bg{padding-bottom:30px;background:radial-gradient(2px 2px at 14% 22%,#EEF2F8 50%,transparent 100%),radial-gradient(2px 2px at 78% 18%,#60A5FA 50%,transparent 100%),radial-gradient(1.5px 1.5px at 42% 65%,#F472B6 50%,transparent 100%),radial-gradient(2px 2px at 88% 72%,#FBBF24 50%,transparent 100%),radial-gradient(800px 360px at 50% 0%,rgba(167,139,250,.14),transparent 70%)}
+.rv-ritual{max-width:880px}
+.rv-steps-ind{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.rv-steps-ind span{font:800 12px Nunito;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.05);color:var(--muted);border:1px solid rgba(255,255,255,.08)}
+.rv-steps-ind span.on{color:var(--brand-c2);border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.12)}
+.rv-step{display:none}.rv-step.on{display:block}
+.rv-step2-grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;align-items:start}
+.rv-el-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.rv-el-btn{text-align:left;background:var(--ink);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:10px;color:var(--cream);cursor:pointer;display:flex;flex-direction:column;gap:3px;font-family:Nunito,sans-serif}
+.rv-el-btn b{font-size:14px}.rv-el-btn small{font-size:12px;color:var(--muted);line-height:1.3}
+.rv-el-btn.on,.rv-el-btn:hover{border-color:var(--ec,var(--brand-c2));background:rgba(255,255,255,.04)}
+.rv-live-preview{background:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+.rv-live-preview .rv-svg-pair{justify-content:center}
+.rv-forging{text-align:center;padding:34px 12px}
+.rv-forge-ring{display:inline-flex;padding:12px;border-radius:50%;animation:rvPulse 1.3s ease-in-out infinite}
+@keyframes rvPulse{0%,100%{transform:scale(.96);filter:drop-shadow(0 0 8px rgba(34,211,238,.35))}50%{transform:scale(1.05);filter:drop-shadow(0 0 22px rgba(251,191,36,.65))}}
+
+/* Cofre (#/cofre) */
+.rv-id-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;border-top:3px solid var(--brand-c2)}
+.rv-cert-frame{background:linear-gradient(135deg,#0B0F19,#171D2C);border:2px solid rgba(251,191,36,.45);border-radius:18px;padding:24px;max-width:780px;margin:0 auto;position:relative;overflow:hidden}
+.rv-cert-bar{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--brand-c1),var(--brand-c4),var(--brand-c6),var(--brand-c8),var(--brand-c10))}
+.rv-cert-name{text-align:center;font-family:"Chakra Petch",sans-serif;font-size:clamp(26px,4vw,38px);font-weight:700;color:var(--cream);margin:8px 0 4px}
+.rv-cert-meta{text-align:center;font-size:14.5px;font-weight:800;color:var(--tc,#FBBF24);margin-bottom:16px}
+.rv-cert-svgs{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin:12px 0 18px}
+.rv-cert-sig{text-align:center;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
+.rv-cert-sig b{display:block;font-size:15px}.rv-cert-sig small{color:var(--muted);font-size:12.5px}
+.rv-badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}
+.rv-badge-card{display:flex;gap:10px;align-items:center;background:var(--ink2);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px;opacity:.52}
+.rv-badge-card.on{opacity:1;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.07)}
+.rv-badge-card span{font-size:22px;color:var(--brand-c6);width:32px;text-align:center;flex:0 0 auto}
+.rv-badge-card b{display:block;font-size:14px}.rv-badge-card small{color:var(--muted);font-size:12.5px}
+.rv-roadmap,.rv-devlog{display:grid;gap:12px}
+.rv-rm-item{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.rv-rm-item.on{border-color:rgba(52,211,153,.5)}
+
+/* Modal */
+.rv-modal{position:fixed;inset:0;z-index:120;background:rgba(5,8,15,.78);display:none;align-items:center;justify-content:center;padding:16px}
+.rv-modal.on{display:flex}
+.rv-modal-box{background:var(--ink2);border:1px solid var(--brand-c6);border-radius:16px;padding:24px;max-width:460px;width:100%;position:relative}
+.rv-modal-x{position:absolute;top:12px;right:12px;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer}
+
+@media(max-width:860px){
+  .rv-map-grid,.rv-step2-grid,.rv-teaser,.rv-id-card{grid-template-columns:1fr}
+  .rv-inspector{position:static}
+  .rv-behind{grid-template-columns:1fr;text-align:left}
+  .rv-behind-avatar{align-items:flex-start}
+}
+@media(max-width:560px){
+  .foot-cols{grid-template-columns:1fr 1fr}
+  .nav ul{gap:6px 10px}
+  .nav .nav-support a{padding:5px 11px;font-size:13px}
+}
+@media print{
+  body *{visibility:hidden}
+  #rvCertPrint,#rvCertPrint *{visibility:visible}
+  #rvCertPrint{position:fixed;inset:0;margin:0;max-width:none;border-radius:0;background:#0B0F19!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+

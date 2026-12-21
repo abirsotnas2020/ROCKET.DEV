@@ -1,11 +1,21 @@
 (function(){
 "use strict";
+/* Configuração centralizada de assinaturas e lista de avisos (preencha os URLs de checkout quando ativos) */
+var CHECKOUT_PLANS = {
+  apoiador: "", // Plano Apoiador — R$ 5/mês
+  membro:   "", // Plano Membro — R$ 15/mês
+  fundador: "", // Plano Fundador — R$ 30/mês (limitado a 100 vagas)
+  avulso:   ""  // Apoio avulso opcional
+};
+var NEWSLETTER_ENDPOINT = ""; // Opcional: URL de webhook/endpoint JSON para lista de avisos
+var GH = "https://github.com/abirsotnas2020/ROCKET.DEV";
+var EMAIL = "abirsotnas2014@gmail.com";
 var IG="https://www.instagram.com/rocke.tdev/", YT="https://www.youtube.com/results?search_query=ROKET+DEV+Ferramentas";
 var DISC={pt:"Link de afiliado: podemos receber comissão, sem custo extra para você.",en:"Affiliate link: we may earn a commission at no extra cost to you."};
 var lang="pt"; try{lang=localStorage.getItem("rd_lang")||"pt";}catch(e){lang="pt";}
 if(lang!=="pt"&&lang!=="en")lang="pt";
 var UI={
- nav:{home:["Início","Home"],games:["Jogos","Games"],shop:["Loja","Shop"],tools:["Ferramentas","Tools"],about:["Sobre","About"],portfolio:["Portfólio","Portfolio"],contact:["Contato","Contact"],support:["Apoiar","Support"]},
+ nav:{home:["Início","Home"],solutions:["Soluções","Solutions"],games:["Jogos","Games"],shop:["Loja","Shop"],tools:["Ferramentas","Tools"],about:["Sobre","About"],portfolio:["Portfólio","Portfolio"],verso:["ROCKET.VERSO","ROCKET.VERSO"],mural:["Mapa Estelar","Star Map"],cofre:["Cofre","Vault"],contact:["Contato","Contact"],support:["Apoiar","Support"]},
  s:{
   eyebrow:["Software & ferramentas empresariais · Brasil","Business software & tools · Brazil"],
   h1:["Soluções digitais e ferramentas para empresas","Digital solutions and software tools for businesses"],
@@ -53,7 +63,7 @@ var UI={
   saDl:["⬇ Baixar amostra gratuita (.zip)","⬇ Download free sample (.zip)"],
   saProH:["Versão Pro completa — R$ 49,90","Full Pro version — R$ 49,90"],
   saPro:["12 verificações empresariais, relatório executivo HTML/PDF com referências CIS/LGPD, exportação JSON/CSV, script PowerShell de hardening revisável com -WhatIf e dashboard local em 127.0.0.1:8787.","12 business-grade checks, executive HTML/PDF report with CIS/LGPD references, JSON/CSV export, reviewable PowerShell hardening script with -WhatIf and local dashboard at 127.0.0.1:8787."],
-  saSoon:["Licença completa em breve","Full license coming soon"],
+  saSoon:["Acesso via plano Membro/Fundador ou pré-venda","Included in Member/Founder plan or pre-sale"],
   saBuy:["Comprar licença Pro","Buy Pro license"],
   saPfH:["Destaque técnico: segurança para Windows","Technical highlight: Windows security"],
   saPfSub:["Ferramenta desktop de auditoria de segurança e hardening, em duas edições.","Desktop security audit and hardening tool, in two editions."],
@@ -194,7 +204,7 @@ function L(a){return a[lang==="pt"?0:1]}
 function ext(href,aff){return 'href="'+href+'" target="_blank" rel="noopener'+(aff?' sponsored':'')+'"'}
 function adLink(k,kind){var a=ADS[k];var img='<img src="assets/img/banners/'+k+'-'+kind+'.png" alt="'+esc(a.alt)+'" width="'+(kind==="wide"?1200:300)+'" height="'+(kind==="wide"?300:600)+'">';
  return '<a class="banner" '+ext(a.href,a.aff)+'>'+img+'</a>'}
-function adNote(k){var a=ADS[k];return '<div class="ad-note"><span class="ad-label">'+T("adLabel")+'</span>'+(a.aff?'<span>'+DISC[lang]+'</span>':'')+'</div>'}
+function adNote(k){var a=ADS[k];if(!a||!a.aff)return '';return '<div class="ad-note"><span class="ad-label">'+(lang==="pt"?"Parceiro":"Partner")+'</span><span>'+DISC[lang]+'</span></div>'}
 function ad(k,kind,extra){return '<div class="ad-wrap '+(extra||"")+'">'+adLink(k,kind)+adNote(k)+'</div>'}
 var rotTimer=null;
 function rotator(list){return '<div class="rot" id="rot">'+list.map(function(k,i){return '<div class="rslide" data-i="'+i+'" style="'+(i?'display:none':'')+'">'+adLink(k,"wide")+adNote(k)+'</div>'}).join("")+'<div class="dots">'+list.map(function(k,i){return '<button aria-label="banner '+(i+1)+'" data-d="'+i+'" class="'+(i?'':'on')+'"></button>'}).join("")+'</div></div>'}
@@ -217,42 +227,41 @@ var PFSKILLS=[
  [["Produtos digitais e loja","Digital products and shop"],["Catálogo, loja e páginas de produto com checkout seguro, banners e links de afiliado.","Catalog, shop and product pages with secure checkout, banners and affiliate links."]]
 ];
 var SECAUDIT={free:"downloads/ROKET-SecAudit-Free.zip",cover:"assets/img/covers/secaudit-pro.png",buy:"",price:"R$ 49,90"};
-function secCard(){var pro=SECAUDIT.buy?'<a class="btn ghost block" '+ext(SECAUDIT.buy)+'>'+T("saBuy")+' — '+SECAUDIT.price+'</a>':'<span class="btn ghost block soon" aria-disabled="true">'+T("saSoon")+' — '+SECAUDIT.price+'</span>';
+function secCard(){var pro=SECAUDIT.buy?'<a class="btn ghost block" '+ext(SECAUDIT.buy)+'>'+T("saBuy")+' — '+SECAUDIT.price+'</a>':'<a class="btn ghost block" href="#/apoiar">'+T("saSoon")+' — '+SECAUDIT.price+'</a>';
  return '<article class="card prod sec"><img class="sq" src="'+SECAUDIT.cover+'" alt="'+esc(T("saTitle"))+'" width="1080" height="1080"><div class="bd"><span class="tag" style="align-self:flex-start">'+T("saTag")+'</span><h3>'+esc(T("saTitle"))+'</h3><p>'+T("saDesc")+'</p>'
  +'<div class="sa-box"><b>'+T("saFreeH")+'</b><p>'+T("saFree")+'</p><a class="btn block" href="'+SECAUDIT.free+'" download>'+T("saDl")+'</a></div>'
  +'<div class="sa-box pro"><b>'+T("saProH")+'</b><p>'+T("saPro")+'</p><div class="price">'+SECAUDIT.price+'</div>'+pro+'</div></div></article>'}
 var NETWATCH={free:"downloads/ROKET-NetWatch-Free.zip",cover:"assets/img/covers/netwatch-pro.png",buy:"",price:"R$ 54,90"};
-function netCard(){var pro=NETWATCH.buy?'<a class="btn ghost block" '+ext(NETWATCH.buy)+'>'+T("saBuy")+' — '+NETWATCH.price+'</a>':'<span class="btn ghost block soon" aria-disabled="true">'+T("saSoon")+' — '+NETWATCH.price+'</span>';
+function netCard(){var pro=NETWATCH.buy?'<a class="btn ghost block" '+ext(NETWATCH.buy)+'>'+T("saBuy")+' — '+NETWATCH.price+'</a>':'<a class="btn ghost block" href="#/apoiar">'+T("saSoon")+' — '+NETWATCH.price+'</a>';
  return '<article class="card prod sec net"><img class="sq" src="'+NETWATCH.cover+'" alt="'+esc(T("nwTitle"))+'" width="1080" height="1080"><div class="bd"><span class="tag" style="align-self:flex-start">'+T("nwTag")+'</span><h3>'+esc(T("nwTitle"))+'</h3><p>'+T("nwDesc")+'</p>'
  +'<div class="sa-box"><b>'+T("saFreeH")+'</b><p>'+T("nwFree")+'</p><a class="btn block" href="'+NETWATCH.free+'" download>'+T("saDl")+'</a></div>'
  +'<div class="sa-box pro"><b>'+T("nwProH")+'</b><p>'+T("nwPro")+'</p><div class="price">'+NETWATCH.price+'</div>'+pro+'</div></div></article>'}
 var GESTAO={free:"downloads/ROKET-Gestao-Free.zip",cover:"assets/img/covers/gestao-pro.png",buy:"",price:"R$ 59,90"};
-function gesCard(){var pro=GESTAO.buy?'<a class="btn ghost block" '+ext(GESTAO.buy)+'>'+T("saBuy")+' — '+GESTAO.price+'</a>':'<span class="btn ghost block soon" aria-disabled="true">'+T("saSoon")+' — '+GESTAO.price+'</span>';
+function gesCard(){var pro=GESTAO.buy?'<a class="btn ghost block" '+ext(GESTAO.buy)+'>'+T("saBuy")+' — '+GESTAO.price+'</a>':'<a class="btn ghost block" href="#/apoiar">'+T("saSoon")+' — '+GESTAO.price+'</a>';
  return '<article class="card prod sec ges"><img class="sq" src="'+GESTAO.cover+'" alt="'+esc(T("gsTitle"))+'" width="1080" height="1080"><div class="bd"><span class="tag" style="align-self:flex-start">'+T("gsTag")+'</span><h3>'+esc(T("gsTitle"))+'</h3><p>'+T("gsDesc")+'</p>'
  +'<div class="sa-box"><b>'+T("saFreeH")+'</b><p>'+T("gsFree")+'</p><a class="btn block" href="'+GESTAO.free+'" download>'+T("saDl")+'</a></div>'
  +'<div class="sa-box pro"><b>'+T("gsProH")+'</b><p>'+T("gsPro")+'</p><div class="price">'+GESTAO.price+'</div>'+pro+'</div></div></article>'}
 var BACKUPVAULT={free:"downloads/ROKET-BackupVault-Free.zip",cover:"assets/img/covers/backupvault-pro.png",buy:"",price:"R$ 64,90"};
-function bvCard(){var pro=BACKUPVAULT.buy?'<a class="btn ghost block" '+ext(BACKUPVAULT.buy)+'>'+T("saBuy")+' — '+BACKUPVAULT.price+'</a>':'<span class="btn ghost block soon" aria-disabled="true">'+T("saSoon")+' — '+BACKUPVAULT.price+'</span>';
+function bvCard(){var pro=BACKUPVAULT.buy?'<a class="btn ghost block" '+ext(BACKUPVAULT.buy)+'>'+T("saBuy")+' — '+BACKUPVAULT.price+'</a>':'<a class="btn ghost block" href="#/apoiar">'+T("saSoon")+' — '+BACKUPVAULT.price+'</a>';
  return '<article class="card prod sec bv"><img class="sq" src="'+BACKUPVAULT.cover+'" alt="'+esc(T("bvTitle"))+'" width="1080" height="1080"><div class="bd"><span class="tag" style="align-self:flex-start">'+T("bvTag")+'</span><h3>'+esc(T("bvTitle"))+'</h3><p>'+T("bvDesc")+'</p>'
  +'<div class="sa-box"><b>'+T("saFreeH")+'</b><p>'+T("bvFree")+'</p><a class="btn block" href="'+BACKUPVAULT.free+'" download>'+T("saDl")+'</a></div>'
  +'<div class="sa-box pro"><b>'+T("bvProH")+'</b><p>'+T("bvPro")+'</p><div class="price">'+BACKUPVAULT.price+'</div>'+pro+'</div></div></article>'}
 var OSMOBILE={free:"downloads/ROKET-OS-Mobile-Free.zip",app:"apps/os-mobile-free/",cover:"assets/img/covers/os-mobile-pro.png",buy:"",price:"R$ 44,90"};
-function osCard(){var pro=OSMOBILE.buy?'<a class="btn ghost block" '+ext(OSMOBILE.buy)+'>'+T("saBuy")+' — '+OSMOBILE.price+'</a>':'<span class="btn ghost block soon" aria-disabled="true">'+T("saSoon")+' — '+OSMOBILE.price+'</span>';
+function osCard(){var pro=OSMOBILE.buy?'<a class="btn ghost block" '+ext(OSMOBILE.buy)+'>'+T("saBuy")+' — '+OSMOBILE.price+'</a>':'<a class="btn ghost block" href="#/apoiar">'+T("saSoon")+' — '+OSMOBILE.price+'</a>';
  return '<article class="card prod sec osm"><img class="sq" src="'+OSMOBILE.cover+'" alt="'+esc(T("osTitle"))+'" width="1080" height="1080"><div class="bd"><span class="tag" style="align-self:flex-start">'+T("osTag")+'</span><h3>'+esc(T("osTitle"))+'</h3><p>'+T("osDesc")+'</p>'
  +'<div class="sa-box"><b>'+T("saFreeH")+'</b><p>'+T("osFree")+'</p><a class="btn block" href="'+OSMOBILE.app+'" target="_blank" rel="noopener">'+T("osOpen")+'</a><a class="btn ghost block" href="'+OSMOBILE.free+'" download>'+T("saDl")+'</a></div>'
  +'<div class="sa-box pro"><b>'+T("osProH")+'</b><p>'+T("osPro")+'</p><div class="price">'+OSMOBILE.price+'</div>'+pro+'</div></div></article>'}
 var PFEDU=["ilha-do-ingles","silabas-magicas","relogio-magico","relogio-do-tico"];
+function rvCtx(){return {lang:lang,plans:CHECKOUT_PLANS,newsletterEndpoint:NEWSLETTER_ENDPOINT,rerender:function(){render(true)}};}
 var V={};
-V.home=function(){var feat=FEATURED.map(function(id){return GAMES.filter(function(g){return g.id===id})[0]});
- return '<section class="hero"><div class="wrap"><p class="eyebrow">'+T("eyebrow")+'</p><h1>'+T("h1")+'</h1><p class="lead">'+T("lead")+'</p><div class="cta-row"><a class="btn" href="#/loja">'+T("seeProducts")+'</a><a class="btn ghost" href="#/ferramentas">'+T("askProject")+'</a><a class="btn ghost" href="#/portfolio">'+T("pfSee")+'</a></div>'
+V.home=function(){var ctx=rvCtx();
+ return '<section class="hero"><div class="wrap"><p class="eyebrow">'+T("eyebrow")+'</p><h1>'+T("h1")+'</h1><p class="lead">'+T("lead")+'</p><div class="cta-row"><a class="btn" href="#/loja">'+T("seeProducts")+'</a><a class="btn ghost" href="#/ferramentas">'+T("askProject")+'</a><a class="btn ghost" href="#/apoiar">'+T("nav_support")+'</a></div>'
  +'<div class="stats"><div class="stat"><b>'+(PRODUCTS.length+5)+'</b><span>'+T("st1")+'</span></div><div class="stat"><b>'+GAMES.length+'</b><span>'+T("st4")+'</span></div><div class="stat"><b>Windows · Android · Web</b><span>'+T("st2")+'</span></div><div class="stat"><b>'+T("st3")+'</b><span>'+T("st3b")+'</span></div></div></div></section>'
- +'<div class="wrap strip">'+rotator(ROT)+'</div>'
- +'<section class="blk" style="padding-top:8px"><div class="wrap"><div class="sec-h"><div><h2>'+T("shop")+'</h2><p>'+T("shopSub")+'</p></div><a class="btn ghost sm" href="#/loja">'+T("seeAll")+'</a></div><div class="prod-grid">'+secCard()+netCard()+gesCard()+bvCard()+osCard()+PRODUCTS.map(prodCard).join("")+'</div></div></section>'
- +'<section class="blk" style="padding-top:8px"><div class="wrap"><div class="studio"><p class="eyebrow">ROCKET.DEV</p><h2 style="font-size:26px;margin-bottom:8px">'+T("pfH")+'</h2><p style="max-width:680px;color:#e2d8c8">'+T("pfLead")+'</p><div class="grid g-games" style="margin:18px 0">'+PFEDU.map(function(id){return GAMES.filter(function(g){return g.id===id})[0]}).filter(Boolean).map(gameCard).join("")+'</div><div class="cta-row"><a class="btn" href="#/portfolio">'+T("pfSee")+'</a></div></div></div></section>'
- +'<div class="wrap">'+ad("kit-volta","wide")+'</div>'
- +'<section class="blk"><div class="wrap"><div class="sec-h"><div><h2>'+T("featured")+'</h2><p>'+T("featuredSub")+'</p></div><a class="btn ghost sm" href="#/jogos">'+T("catalog")+'</a></div><div class="grid g-games">'+feat.map(gameCard).join("")+'</div></div></section>'
- +'<section class="blk"><div class="wrap"><div class="studio"><p class="eyebrow">'+T("about")+'</p><h2 style="font-size:26px;margin-bottom:8px">'+T("aboutH")+'</h2><p style="max-width:680px;color:#e2d8c8">'+T("aboutP")+'</p><div class="cta-row"><a class="btn ghost sm" href="#/sobre">'+T("about")+'</a><a class="btn sm" href="#/loja">'+T("visitShop")+'</a></div></div></div></section>'
- +'<div class="wrap">'+ad("curso-excel","wide")+'</div>'};
+ +'<section class="blk" style="padding-top:10px"><div class="wrap"><div class="sec-h"><div><h2>'+T("shop")+'</h2><p>'+T("shopSub")+'</p></div><a class="btn ghost sm" href="#/loja">'+T("seeAll")+'</a></div><div class="prod-grid">'+secCard()+netCard()+gesCard()+bvCard()+osCard()+PRODUCTS.map(prodCard).join("")+'</div></div></section>'
+ +window.ROCKET_VERSO.renderVersoTeaser(ctx)
+ +'<section class="blk" style="padding-top:8px"><div class="wrap"><div class="studio"><p class="eyebrow">ROCKET.DEV</p><h2 style="font-size:26px;margin-bottom:8px">'+T("pfH")+'</h2><p style="max-width:680px;color:#C9D2E3">'+T("pfLead")+'</p><div class="cta-row" style="margin-top:16px"><a class="btn" href="#/portfolio">'+T("pfSee")+'</a><a class="btn ghost" href="#/mural">'+T("nav_mural")+'</a></div></div></div></section>'
+ +window.ROCKET_VERSO.renderBehind(ctx)
+ +window.ROCKET_VERSO.renderNewsletter(ctx,"home")};
 V.jogos=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+T("games")+'</h1><p>'+T("gamesSub")+'</p></div><div class="grid g-games">'+GAMES.map(gameCard).join("")+'</div><div style="margin:34px 0 0">'+ad("guia-ir","wide")+'</div></div>'};
 V.jogo=function(slug){var g=GAMES.filter(function(x){return x.slug===slug})[0];if(!g)return V.jogos();var idx=GAMES.indexOf(g);
  var side=["kit-curriculo","curso-excel","kit-volta","pacote-office","guia-ir","curso-canva","kit-curriculo","curso-excel","kit-volta"][idx%9];
@@ -284,28 +293,61 @@ V.portfolio=function(){
  +'<div class="sec-h" style="margin-top:40px"><div><h2>'+T("pfEdu")+'</h2><p>'+T("pfEduSub")+'</p></div></div><div class="grid g-games">'+edu.map(gameCard).join("")+'</div>'
  +'<div class="sec-h" style="margin-top:40px"><div><h2>'+T("pfGames")+'</h2><p>'+T("pfGamesSub")+'</p></div></div><div class="grid g-games">'+rest.map(gameCard).join("")+'</div>'
  +'<div class="sec-h" style="margin-top:40px"><h2>'+T("pfProd")+'</h2></div><div class="prod-grid">'+secCard()+netCard()+gesCard()+bvCard()+osCard()+PRODUCTS.map(prodCard).join("")+'</div></div>'};
-V.sobre=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">'+T("about")+'</p><h1>'+T("aboutH")+'</h1><p>'+T("aboutP")+'</p></div><div class="cta-row" style="margin-bottom:30px"><a class="btn" href="#/loja">'+T("seeTools")+'</a><a class="btn ghost" href="#/portfolio">'+T("pfSee")+'</a><a class="btn ghost" href="#/jogos">'+T("seeGames")+'</a><a class="btn ghost" '+ext(IG)+'>Instagram @rocke.tdev</a></div>'+ad("curso-canva","wide")+'</div>'};
-V.contato=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+T("contactH")+'</h1><p>'+T("contactLead")+'</p></div><div class="cta-row" style="margin-bottom:30px"><a class="btn" '+ext(IG)+'>Instagram @rocke.tdev</a><a class="btn ghost" '+ext(YT)+'>'+T("yt")+'</a><a class="btn ghost" href="#/loja">'+T("visitShop")+'</a></div><div style="margin:30px 0">'+ad("kit-curriculo","wide")+'</div></div>'};
-V.apoiar=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+T("supportH")+'</h1><p>'+T("supportLead")+'</p></div><div class="cta-row" style="margin-bottom:30px"><a class="btn" href="#/loja">'+T("visitShop")+'</a></div>'+ad("kit-volta","wide")+'</div>'};
+V.sobre=function(){var ctx=rvCtx();return '<div class="wrap"><div class="page-h"><p class="eyebrow">'+T("about")+'</p><h1>'+T("aboutH")+'</h1><p>'+T("aboutP")+'</p></div><div class="cta-row" style="margin-bottom:10px"><a class="btn" href="#/loja">'+T("seeTools")+'</a><a class="btn ghost" href="#/portfolio">'+T("pfSee")+'</a><a class="btn ghost" href="#/apoiar">'+T("nav_support")+'</a><a class="btn ghost" href="#/jogos">'+T("seeGames")+'</a></div></div>'+window.ROCKET_VERSO.renderBehind(ctx)};
+V.contato=function(){return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+T("contactH")+'</h1><p>'+T("contactLead")+'</p></div><div class="cta-row" style="margin-bottom:30px"><a class="btn" href="mailto:'+EMAIL+'">'+EMAIL+'</a><a class="btn ghost" '+ext(IG)+'>Instagram @rocke.tdev</a><a class="btn ghost" '+ext(YT)+'>'+T("yt")+'</a><a class="btn ghost" '+ext(GH)+'>GitHub</a></div></div>'};
+V.apoiar=function(){return window.ROCKET_VERSO.renderApoiar(rvCtx())};
+V.membros=function(){return window.ROCKET_VERSO.renderApoiar(rvCtx())};
+V.mural=function(){return window.ROCKET_VERSO.renderMural(rvCtx())};
+V.portal=function(){return window.ROCKET_VERSO.renderPortal(rvCtx())};
+V.cofre=function(){return window.ROCKET_VERSO.renderCofre(rvCtx())};
+V.privacidade=function(){return window.ROCKET_VERSO.renderPrivacy(rvCtx())};
+V.termos=function(){return window.ROCKET_VERSO.renderTerms(rvCtx())};
 /* ---------- shell ---------- */
-var NAV=[["home","#/","/"],["tools","#/ferramentas","ferramentas"],["shop","#/loja","loja"],["portfolio","#/portfolio","portfolio"],["games","#/jogos","jogos"],["about","#/sobre","sobre"],["contact","#/contato","contato"],["support","#/apoiar","apoiar"]];
+var NAV=[
+  ["solutions","#/ferramentas",["ferramentas","loja"]],
+  ["portfolio","#/portfolio",["portfolio"]],
+  ["verso","#/portal",["portal","cofre"]],
+  ["mural","#/mural",["mural"]],
+  ["about","#/sobre",["sobre"]],
+  ["support","#/apoiar",["apoiar","membros"]]
+];
 Object.keys(UI.nav).forEach(function(k){UI.s["nav_"+k]=UI.nav[k]});
 function route(){var h=(location.hash||"#/").replace(/^#\/?/,"");var p=h.split("/");return {name:p[0]||"",arg:p[1]||""}}
-function paintNav(r){var cur=r.name==="jogo"?"jogos":r.name;document.getElementById("nav").innerHTML=NAV.map(function(n){var on=(n[2]==="/"?cur==="":n[2]===cur);return '<li'+(n[0]==="shop"?' class="shop"':'')+'><a href="'+n[1]+'"'+(on?' class="on"':'')+'>'+T("nav_"+n[0])+'</a></li>'}).join("")+'<li><button class="lang" id="lang" aria-label="language">'+(lang==="pt"?"EN":"PT")+'</button></li>';
- document.getElementById("lang").onclick=function(){lang=lang==="pt"?"en":"pt";try{localStorage.setItem("rd_lang",lang)}catch(e){}render(true)}}
-function paintFoot(){document.getElementById("foot").innerHTML='<div class="foot-grid"><div><b class="brand-font wordmark" style="font-size:18px" aria-label="ROCKET.DEV"><span aria-hidden="true"><i>R</i><i>O</i><i>C</i><i>K</i><i>E</i><i>T</i><i>.</i><i>D</i><i>E</i><i>V</i></span></b><br>'+T("foot")+'<small>'+T("rights")+'</small><small>'+T("footDisc")+'</small></div><div><a '+ext(IG)+'>Instagram @rocke.tdev</a><a '+ext(YT)+'>YouTube</a><br><a href="#/apoiar">'+T("nav_support")+'</a><a href="#/contato">'+T("nav_contact")+'</a><a href="#/loja">'+T("nav_shop")+'</a></div></div>'}
+function paintNav(r){var cur=r.name==="jogo"?"jogos":r.name;
+  document.getElementById("nav").innerHTML=NAV.map(function(n){
+    var on=n[2].indexOf(cur)>=0;
+    var cls=n[0]==="support"?' class="nav-support"':'';
+    return '<li'+cls+'><a href="'+n[1]+'"'+(on?' class="on"':'')+'>'+T("nav_"+n[0])+'</a></li>';
+  }).join("")+'<li><button class="lang" id="lang" aria-label="language">'+(lang==="pt"?"EN":"PT")+'</button></li>';
+  document.getElementById("lang").onclick=function(){lang=lang==="pt"?"en":"pt";try{localStorage.setItem("rd_lang",lang)}catch(e){}render(true)}}
+function paintFoot(){
+  var pt=lang==="pt";
+  document.getElementById("foot").innerHTML='<div class="foot-grid">'
+    +'<div class="foot-brand"><b class="brand-font wordmark" style="font-size:18px" aria-label="ROCKET.DEV"><span aria-hidden="true"><i>R</i><i>O</i><i>C</i><i>K</i><i>E</i><i>T</i><i>.</i><i>D</i><i>E</i><i>V</i></span></b><br>'+T("foot")
+    +'<small>'+T("rights")+'</small>'
+    +'<small>'+(pt?"Contato: ":"Contact: ")+'<a href="mailto:'+EMAIL+'" style="margin:0">'+EMAIL+'</a></small>'
+    +'<small>'+T("footDisc")+'</small></div>'
+    +'<div class="foot-cols">'
+      +'<div><b class="foot-h">'+(pt?"Catálogo":"Catalog")+'</b><a href="#/loja">'+T("nav_shop")+'</a><a href="#/ferramentas">'+T("nav_tools")+'</a><a href="#/portfolio">'+T("nav_portfolio")+'</a><a href="#/jogos">'+T("nav_games")+'</a></div>'
+      +'<div><b class="foot-h">ROCKET.VERSO</b><a href="#/apoiar">'+T("nav_support")+'</a><a href="#/portal">Portal</a><a href="#/cofre">'+T("nav_cofre")+'</a><a href="#/mural">'+T("nav_mural")+'</a></div>'
+      +'<div><b class="foot-h">'+(pt?"Canais & Legal":"Channels & Legal")+'</b><a '+ext(IG)+'>Instagram @rocke.tdev</a><a '+ext(YT)+'>YouTube</a><a '+ext(GH)+'>GitHub</a><a href="#/privacidade">'+(pt?"Privacidade":"Privacy")+'</a><a href="#/termos">'+(pt?"Termos":"Terms")+'</a></div>'
+    +'</div></div>'}
 function bind(r){
- if(r.name==="jogo"){var pl=document.getElementById("player"),g=GAMES.filter(function(x){return x.slug===r.arg})[0];
-  var load=function(){if(!g||pl.querySelector("iframe"))return;pl.innerHTML='<iframe src="'+g.src+'" title="'+esc(g.title)+'" allow="fullscreen; autoplay; gamepad; accelerometer" allowfullscreen></iframe>';};
-  var lb=document.getElementById("launch");if(lb)lb.onclick=load;
-  document.getElementById("fsbtn").onclick=function(){load();var el=pl.requestFullscreen?pl:null;if(el)el.requestFullscreen().catch(function(){});else{var f=pl.querySelector("iframe");if(f&&f.webkitRequestFullscreen)f.webkitRequestFullscreen()}}}
- startRot()}
+  if(r.name==="jogo"){var pl=document.getElementById("player"),g=GAMES.filter(function(x){return x.slug===r.arg})[0];
+    var load=function(){if(!g||pl.querySelector("iframe"))return;pl.innerHTML='<iframe src="'+g.src+'" title="'+esc(g.title)+'" allow="fullscreen; autoplay; gamepad; accelerometer" allowfullscreen></iframe>';};
+    var lb=document.getElementById("launch");if(lb)lb.onclick=load;
+    document.getElementById("fsbtn").onclick=function(){load();var el=pl.requestFullscreen?pl:null;if(el)el.requestFullscreen().catch(function(){});else{var f=pl.querySelector("iframe");if(f&&f.webkitRequestFullscreen)f.webkitRequestFullscreen()}}}
+  startRot();
+  if(window.ROCKET_VERSO) window.ROCKET_VERSO.bindVerso(r.name||"home", rvCtx());
+}
 function render(keep){if(/^#\/?(servicos|atendimento|preview|chat)(\/|\?|$)/.test(location.hash||"")){location.replace("#/loja");return}var r=route();if(rotTimer){clearInterval(rotTimer);rotTimer=null}
- var map={"":"home",jogos:"jogos",jogo:"jogo",loja:"loja",ferramentas:"ferramentas",sobre:"sobre",portfolio:"portfolio",contato:"contato",apoiar:"apoiar"};var v=V[map[r.name]||"home"];
- document.documentElement.lang=lang==="pt"?"pt-BR":"en";
- document.getElementById("app").innerHTML=v(r.arg);paintNav(r);paintFoot();bind(r);
- var g=GAMES.filter(function(x){return x.slug===r.arg})[0];document.title=(r.name==="jogo"&&g?g.title+" — ":"")+"ROCKET.DEV — "+(lang==="pt"?"Soluções digitais e ferramentas para empresas":"Digital solutions and software tools for businesses");
- if(!keep)window.scrollTo(0,0)}
+  var map={"":"home",jogos:"jogos",jogo:"jogo",loja:"loja",ferramentas:"ferramentas",sobre:"sobre",portfolio:"portfolio",contato:"contato",apoiar:"apoiar",membros:"membros",mural:"mural",portal:"portal",cofre:"cofre",privacidade:"privacidade",termos:"termos"};
+  var v=V[map[r.name]||"home"];
+  document.documentElement.lang=lang==="pt"?"pt-BR":"en";
+  document.getElementById("app").innerHTML=v(r.arg);paintNav(r);paintFoot();bind(r);
+  var g=GAMES.filter(function(x){return x.slug===r.arg})[0];
+  document.title=(r.name==="jogo"&&g?g.title+" — ":"")+"ROCKET.DEV — "+(lang==="pt"?"Soluções digitais e ferramentas para empresas":"Digital solutions and software tools for businesses");
+  if(!keep)window.scrollTo(0,0)}
 window.addEventListener("hashchange",function(){render(false)});
 render(true);
 })();
