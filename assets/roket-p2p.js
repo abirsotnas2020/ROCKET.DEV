@@ -80,14 +80,62 @@
     return peerLoadPromise;
   }
 
+  /* Configuração global opcional: window.RV_P2P_CONFIG = {
+       iceServers: [...],            // STUN/TURN extras (servidor TURN futuro)
+       maxMessageBytes: 65536,       // limite por mensagem recebida
+       rateLimit: { max: 240, windowMs: 5000 }  // mensagens por peer por janela
+     } */
+  function globalConfig() {
+    var c = global.RV_P2P_CONFIG;
+    return c && typeof c === "object" ? c : {};
+  }
+  function iceServers(opts) {
+    var list = DEFAULT_ICE.slice(), g = globalConfig();
+    [g.iceServers, opts && opts.iceServers].forEach(function (extra) {
+      if (Array.isArray(extra)) extra.forEach(function (s) { if (s && s.urls) list.push(s); });
+    });
+    return list;
+  }
   function buildPeerOptions(opts) {
-    var base = { debug: 0, config: { iceServers: DEFAULT_ICE.slice() } };
+    var base = { debug: 0, config: { iceServers: iceServers(opts) } };
     var pc = opts && opts.peerConfig;
     if (pc && typeof pc === "object") {
       for (var k in pc) if (Object.prototype.hasOwnProperty.call(pc, k)) base[k] = pc[k];
-      if (!base.config || !base.config.iceServers) base.config = { iceServers: DEFAULT_ICE.slice() };
+      if (!base.config || !base.config.iceServers) base.config = { iceServers: iceServers(opts) };
     }
     return base;
+  }
+
+  /* ---------- proteção contra mensagens maliciosas (tamanho + taxa) ---------- */
+  var guardStats = { droppedSize: 0, droppedRate: 0, droppedInvalid: 0 };
+  function msgBytes(msg) {
+    if (typeof msg === "string") return msg.length;
+    if (msg && typeof msg.byteLength === "number") return msg.byteLength;
+    try { return JSON.stringify(msg).length; } catch (e) { return Infinity; }
+  }
+  function guardMessage(session, conn, msg) {
+    var g = globalConfig(), so = (session && session.opts) || {};
+    if (msg == null || (typeof msg !== "object" && typeof msg !== "string")) { guardStats.droppedInvalid++; return false; }
+    var maxBytes = Number(so.maxMessageBytes || g.maxMessageBytes) || 65536;
+    if (msgBytes(msg) > maxBytes) {
+      guardStats.droppedSize++;
+      if (session) session.emit("dropped", { reason: "too-large", from: conn && conn.peer });
+      return false;
+    }
+    if (session && conn) {
+      var rl = so.rateLimit || g.rateLimit || {};
+      var max = Number(rl.max) || 240, win = Number(rl.windowMs) || 5000, t = now();
+      var rates = session._rates || (session._rates = {});
+      var r = rates[conn.peer];
+      if (!r || t - r.start >= win) r = rates[conn.peer] = { start: t, count: 0, warned: false };
+      r.count++;
+      if (r.count > max) {
+        guardStats.droppedRate++;
+        if (!r.warned) { r.warned = true; session.emit("dropped", { reason: "rate-limit", from: conn.peer }); }
+        return false;
+      }
+    }
+    return true;
   }
 
   /* Cria um Peer e resolve quando abrir no servidor de signaling. */
@@ -238,6 +286,7 @@
       if (self.closed) { try { conn.close(); } catch (e) {} }
     });
     conn.on("data", function (msg) {
+      if (!guardMessage(self, conn, msg)) return;
       if (!msg || typeof msg !== "object") return;
       self.lastSeen[conn.peer] = now();
       if (!decided && (msg.type === "probe" || msg.type === "hello")) {
@@ -466,7 +515,7 @@
     if (w.slot) this.slot = w.slot;
     if (w.profile || w.identity) { var wp = w.identity || w.profile; this.profiles[hostId] = wp; }
     (w.peers || []).forEach(function (p) { if (p && p.peerId) self.profiles[p.peerId] = p.profile || null; });
-    res.conn.on("data", function (msg) { self._onData(res.conn, msg); });
+    res.conn.on("data", function (msg) { if (!guardMessage(self, res.conn, msg)) return; self._onData(res.conn, msg); });
     res.conn.on("close", function () { self._onConnClose(res.conn); });
     res.conn.on("error", function () { self._onConnClose(res.conn); });
     this._startHeartbeat();
@@ -942,7 +991,7 @@
     s.maxPeers = Math.max(1, opts.maxPeers || 16);
     remember(s);
     var base = normalizeGameId(roomId);
-    var n = Math.max(1, Math.min(PUBLIC_SLOTS, opts.slots || 4));
+    var n = Math.max(1, Math.min(16, opts.slots || 4));
     s._meshSlots = [];
     for (var i = 1; i <= n; i++) s._meshSlots.push("roket-" + base + "-" + i);
     s._meshConnect(null, false);
@@ -969,6 +1018,9 @@
     joinPrivateRoom: joinPrivateRoom,
     quickMatch: quickMatch,
     joinMeshRoom: joinMeshRoom,
+    getConfig: globalConfig,
+    getIceServers: function (opts) { return iceServers(opts); },
+    getGuardStats: function () { return { droppedSize: guardStats.droppedSize, droppedRate: guardStats.droppedRate, droppedInvalid: guardStats.droppedInvalid }; },
     Session: Session,
     getSession: function () { return lastSession; },
     getSessions: function () { return sessions.slice(); },
