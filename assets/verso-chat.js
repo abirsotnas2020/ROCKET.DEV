@@ -38,7 +38,8 @@ var TIER_MIN = { fundador:"comandante", membro:"navegador", apoiador:"explorador
 var BADGES = {
   "hangar-1":    { icon:"🛡️", pt:"Primeiro Equipamento", en:"First Equipment" },
   "hangar-max":  { icon:"⚔️", pt:"Equipamento Máximo",   en:"Max Equipment" },
-  "multi-jogos": { icon:"🎮", pt:"Multi-Jogos",           en:"Multi-Game" }
+  "multi-jogos": { icon:"🎮", pt:"Multi-Jogos",           en:"Multi-Game" },
+  "pioneiro-rede": { icon:"🧠", pt:"Pioneiro da Rede",    en:"Network Pioneer" }
 };
 
 function esc(s){
@@ -229,7 +230,7 @@ function shouldShowFab(){
   if(p.indexOf("/games/") >= 0 || p.indexOf("/apps/rocketverso") >= 0) return true;
   if(getProfile()) return true;
   var h = (location.hash || "").toLowerCase();
-  return /^#\/?(cofre|mural|portal|apoiar|membros)(\/|$)/.test(h);
+  return /^#\/?(cofre|mural|portal|apoiar|membros|ia-coletiva)(\/|$)/.test(h);
 }
 
 var bc = null;
@@ -262,6 +263,16 @@ function injectCSS(){
     ".rvc-tabs{display:flex;border-bottom:1px solid #24304A;background:#0B101C}",
     ".rvc-tabs button{flex:1;padding:9px 8px;background:none;border:0;color:#94A3B8;font-size:12.5px;font-weight:700;cursor:pointer;border-bottom:2px solid transparent}",
     ".rvc-tabs button.on{color:#EEF2F8;border-bottom-color:#38BDF8;background:rgba(56,189,248,.07)}",
+    ".rvc-online{flex:1;overflow-y:auto;padding:6px 8px;display:flex;flex-direction:column;gap:6px}",
+    ".rvc-peer{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 8px;border-radius:10px;border:1px solid #1E293B;background:#0C111E;color:#EEF2F8;cursor:pointer;font:inherit}",
+    ".rvc-peer:hover{border-color:#38BDF8;background:rgba(56,189,248,.08)}",
+    ".rvc-peer.me{cursor:default;border-style:dashed}",
+    ".rvc-peer .rvc-av{width:30px;height:30px;flex:0 0 30px}",
+    ".rvc-peer-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}",
+    ".rvc-peer-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".rvc-peer-line{display:flex;gap:4px;align-items:center;flex-wrap:wrap}",
+    ".rvc-you{color:#34D399;font-weight:700}",
+    ".rvc-online-empty{padding:10px;text-align:center;color:#94A3B8;font-size:12px}",
     ".rvc-subbar{padding:8px 10px;border-bottom:1px solid #1E293B;display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#0C111E}",
     ".rvc-chip{padding:4px 9px;border-radius:999px;border:1px solid #24304A;background:#131B2E;color:#CBD5E1;font-size:11.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}",
     ".rvc-chip.on{border-color:#38BDF8;color:#EEF2F8;background:rgba(56,189,248,.16)}",
@@ -340,10 +351,14 @@ function render(){
     var tabsHTML = '<div class="rvc-tabs">'
       +'<button type="button" data-rvc-tab="public" class="'+(state.tab==="public"?"on":"")+'">'+(pt?"Salas Públicas":"Public Rooms")+'</button>'
       +'<button type="button" data-rvc-tab="dm" class="'+(state.tab==="dm"?"on":"")+'">'+(pt?"Mensagens (DM)":"Direct (DM)")+'</button>'
+      +'<button type="button" data-rvc-tab="online" class="'+(state.tab==="online"?"on":"")+'">Online ('+onlineCount(me)+')</button>'
       +'</div>';
 
     var subHTML = "", dmHead = "";
     var msgs = [];
+    if(state.tab === "online"){
+      bodyHTML = tabsHTML + onlineListHTML(me, pt);
+    } else {
     if(state.tab === "public"){
       subHTML = '<div class="rvc-subbar">' + ROOMS.map(function(rm){
         return '<button type="button" class="rvc-chip'+(state.room===rm.id?" on":"")+'" data-rvc-room="'+rm.id+'" title="'+esc(pt?rm.descPt:rm.descEn)+'">'+esc(rm.label)+'</button>';
@@ -374,6 +389,7 @@ function render(){
       +'<button type="submit">'+(pt?"Enviar":"Send")+'</button></form>';
 
     bodyHTML = tabsHTML + subHTML + dmHead + listHTML + formHTML;
+    }
   }
 
   var modeNote = window.RV_REALTIME_CONFIG && window.RV_REALTIME_CONFIG.provider
@@ -436,6 +452,20 @@ function bindEvents(){
   root.querySelectorAll("[data-rvc-room]").forEach(function(b){
     b.onclick = function(){ state.room = b.getAttribute("data-rvc-room"); render(); };
   });
+  root.querySelectorAll("[data-rvc-peer]").forEach(function(b){
+    b.onclick = function(){
+      var p = onlinePeers[b.getAttribute("data-rvc-peer")];
+      if(!p) return;
+      var label = contactLabel(p), d = loadData();
+      addContactFromP2P(d, p, myIdentity());
+      var c = d.contacts.filter(function(x){ return (p.serial && x.serial === p.serial) || contactLabel(x).toLowerCase() === label.toLowerCase(); })[0];
+      saveData(d);
+      state.dmTarget = c ? contactLabel(c) : label;
+      state.tab = "dm";
+      render();
+      var inp = document.getElementById("rvcInput"); if(inp) inp.focus();
+    };
+  });
   root.querySelectorAll("[data-rvc-dm]").forEach(function(b){
     b.onclick = function(){ state.dmTarget = b.getAttribute("data-rvc-dm"); render(); };
   });
@@ -495,6 +525,71 @@ function bindEvents(){
   }
 }
 
+/* ---------- aba Online: presença de pares P2P + abas locais (BroadcastChannel) ---------- */
+var onlinePeers = {};   // chave (serial|nome) -> identidade + seenAt
+var localTabs = {};     // tabId -> { key, seenAt }
+var TAB_ID = Math.random().toString(36).slice(2, 9);
+var ONLINE_TTL = 75000;
+function peerKey(p){ return p ? String(p.serial || p.name || "").toLowerCase() : ""; }
+function notePeer(idn){
+  if(!idn || !idn.name) return;
+  var rk = rankByKey(idn.rankKey) || rankByKey(idn.rank) || rankFromLabel(idn.rank) || null;
+  var k = peerKey(idn);
+  onlinePeers[k] = {
+    name: String(idn.name).slice(0, 40), serial: String(idn.serial || "").slice(0, 16), element: ELEMENTS[idn.element] ? idn.element : "eter",
+    seed: String(idn.seed || (idn.name + ":" + (idn.serial || ""))).slice(0, 80),
+    rankKey: rk ? rk.key : ((onlinePeers[k] && onlinePeers[k].rankKey) || "viajante"),
+    badges: Array.isArray(idn.badges) ? idn.badges.slice(0, 8).map(function(b){ return String(b).slice(0, 32); }) : [],
+    avatarMode: idn.avatarMode === "photo" ? "photo" : "svg", photoDataUrl: safePhoto(idn.photoDataUrl), seenAt: Date.now()
+  };
+}
+function localIdentity(){
+  var me = myIdentity();
+  if(!me) return null;
+  try { if(window.RoketP2P && typeof RoketP2P.getLocalIdentity === "function"){ var g = RoketP2P.getLocalIdentity(); if(g && g.name) me = Object.assign({}, me, { avatarMode: g.avatarMode, photoDataUrl: g.photoDataUrl, badges: me.badges }); } } catch(e){}
+  return me;
+}
+function pruneOnline(){
+  var t = Date.now(), changed = false;
+  Object.keys(onlinePeers).forEach(function(k){ if(t - onlinePeers[k].seenAt > ONLINE_TTL){ delete onlinePeers[k]; changed = true; } });
+  Object.keys(localTabs).forEach(function(k){ if(t - localTabs[k].seenAt > ONLINE_TTL){ delete localTabs[k]; changed = true; } });
+  return changed;
+}
+function onlineOthers(me){
+  pruneOnline();
+  var mine = peerKey(me);
+  return Object.keys(onlinePeers).filter(function(k){ return k !== mine; }).map(function(k){ return { key: k, p: onlinePeers[k] }; })
+    .sort(function(a, b){ return a.p.name.localeCompare(b.p.name); });
+}
+function onlineCount(me){ return me ? onlineOthers(me).length + 1 : 0; }
+function onlineListHTML(me, pt){
+  var others = onlineOthers(me);
+  function row(p, key, self){
+    return '<button type="button" class="rvc-peer'+(self?" me":"")+'"'+(self ? ' disabled' : ' data-rvc-peer="'+esc(key)+'" title="'+(pt?"Abrir conversa privada":"Open direct chat")+'"')+'>'
+      +avatarHTML(p, 30)+'<span class="rvc-peer-txt"><span class="rvc-peer-name">'+esc(p.name)+(p.serial?" "+esc(p.serial):"")+(self?' <span class="rvc-you">('+(pt?"você":"you")+')</span>':'')+'</span>'
+      +'<span class="rvc-peer-line">'+rankPill(p, pt)+badgePills(p, pt)+'</span></span>'+(self ? '' : '<span aria-hidden="true">💬</span>')+'</button>';
+  }
+  return '<div class="rvc-online" id="rvcOnline">' + row(me, peerKey(me), true)
+    + others.map(function(o){ return row(o.p, o.key, false); }).join("")
+    +(others.length ? '' : '<div class="rvc-online-empty">'+(pt
+        ? "Nenhum outro viajante conectado agora. Quando alguém entrar na rede, aparecerá aqui — toque no perfil para conversar em privado."
+        : "No other travelers connected right now. When someone joins the network they will appear here — tap a profile to chat privately.")+'</div>')
+    +'</div>';
+}
+function announcePresence(){
+  var me = localIdentity();
+  if(!me) return;
+  var payload = p2pIdentityPayload(me);
+  p2pSend("rvc-presence", { profile: payload });
+  if(bc) try { bc.postMessage({ type: "rvc-presence", tabId: TAB_ID, profile: payload }); } catch(e){}
+}
+function onLocalPresence(m){
+  if(!m || m.type !== "rvc-presence" || m.tabId === TAB_ID || !m.profile) return;
+  notePeer(m.profile);
+  localTabs[m.tabId] = { key: peerKey(m.profile), seenAt: Date.now() };
+  if(state.open && state.tab === "online") render();
+}
+
 /* ---------- P2P (WebRTC via assets/roket-p2p.js) ----------
    Cada aba entra na malha compartilhada roket-chat-hub-1..4 (hub-and-spoke, com promoção automática
    se o Host sair). Mensagens públicas e DMs são replicadas entre dispositivos diferentes.
@@ -539,6 +634,7 @@ function p2pRefreshPeers(){
   } catch(e){}
   p2p.peers = n;
   p2p.state = s.role ? "online" : "connecting";
+  try { Object.keys(s.profiles || {}).forEach(function(id){ var pr = s.profiles[id]; if(pr && pr.name && id !== s.peerId) notePeer(pr); }); } catch(e){}
 }
 function p2pIdentityPayload(me){
   return me ? { name: me.name, serial: me.serial, element: me.element, seed: me.seed, rankKey: me.rankKey, badges: me.badges,
@@ -650,6 +746,7 @@ function p2pAnnounce(){
 }
 function p2pAddPresence(prof){
   if(!prof || !prof.name) return;
+  if(!labelMatches(prof.name + (prof.serial ? " ("+prof.serial+")" : ""), myIdentity())) notePeer(prof);
   var me = myIdentity();
   var d = loadData();
   var before = JSON.stringify(d.contacts);
@@ -684,6 +781,7 @@ function p2pOnJoined(){
   p2pRefreshPeers();
   var me = myIdentity();
   p2pSend("rvc-hello", { profile: p2pIdentityPayload(me) });
+  announcePresence();
   render();
 }
 function startP2P(){
@@ -706,8 +804,8 @@ function startP2P(){
     s.on("ready", function(){ p2pRefreshPeers(); p2pOnJoined(); });
     s.on("promoted", function(){ p2pRefreshPeers(); p2pOnJoined(); });
     s.on("reconnected", function(){ p2pRefreshPeers(); p2pOnJoined(); });
-    s.on("peer-join", function(){ p2pRefreshPeers(); render(); });
-    s.on("peer-leave", function(){ p2pRefreshPeers(); render(); });
+    s.on("peer-join", function(ev){ p2pRefreshPeers(); if(ev && ev.profile) p2pAddPresence(ev.profile); announcePresence(); render(); });
+    s.on("peer-leave", function(ev){ p2pRefreshPeers(); if(ev && ev.profile) delete onlinePeers[peerKey(ev.profile)]; render(); });
     s.on("status", function(){ p2pRefreshPeers(); render(); });
     s.on("data", p2pHandle);
     s.on("offline", function(){ p2p.state = "off"; p2p.peers = 0; p2p.started = false; render();
@@ -771,7 +869,8 @@ function init(){
     }
   });
   if(bc){
-    bc.onmessage = function(){
+    bc.onmessage = function(ev){
+      if(ev && ev.data && ev.data.type === "rvc-presence"){ onLocalPresence(ev.data); return; }
       if(!state.open) state.unread++;
       render();
     };
@@ -781,6 +880,7 @@ function init(){
   // inicia o P2P só quando o chat pode aparecer (evita conexões desnecessárias)
   if(shouldShowFab()) startP2P();
   window.addEventListener("hashchange", function(){ if(!p2p.started && shouldShowFab()) startP2P(); });
+  setInterval(function(){ announcePresence(); if(pruneOnline() && state.open && state.tab === "online") render(); }, 20000);
   setInterval(function(){
     if(!p2p.session) return;
     var before = p2p.peers + "|" + p2p.state;

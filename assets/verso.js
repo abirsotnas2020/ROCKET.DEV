@@ -771,6 +771,7 @@ function renderMural(ctx){
     +'<a class="btn ghost" href="#/portal">✨ '+(pt?"Criar / Editar Avatar":"Create / Edit Avatar")+'</a>'
     +'<a class="btn ghost" href="#/cofre">🔐 '+(pt?"Cofre do Viajante":"Traveler Vault")+'</a></div></div>'
     + memberPromiseBanner(pt, true)
+    + (window.ROCKET_VERSO_IA ? window.ROCKET_VERSO_IA.iaCalloutHTML(pt) : "")
 
     + pvpArenaHTML(pt, "", "#/apoiar", prof)
 
@@ -905,6 +906,7 @@ function renderCofre(ctx){
     { ok:votes.length >= 1, icon:"🗳️", pt:"Voto no Roadmap", en:"Roadmap Voter" },
     { ok:(coins.totalEarned||0) >= 400 || rk.order >= 2, icon:"🧭", pt:"Patente Explorador+", en:"Explorer+ Rank" },
     { ok:(coins.totalEarned||0) >= 1200 || rk.order >= 3, icon:"🚀", pt:"Patente Navegador+", en:"Navigator+ Rank" },
+    { ok:(up.badges||[]).indexOf("pioneiro-rede") >= 0, icon:"🧠", pt:"Pioneiro da Rede (IA Coletiva)", en:"Network Pioneer (Collective AI)" },
     { ok:up.visited.filter(function(v){ return VERSO_GAME_IDS.indexOf(v) >= 0; }).length >= 3 || scores.orbita.length > 0 || scores.constelacao.length > 0, icon:"🏆", pt:"Recorde na Temporada", en:"Season High Score" }
   ];
 
@@ -957,6 +959,8 @@ function renderCofre(ctx){
         + upgradeCard("shield", "Escudos", "Shields", "Insígnia de equipamento máximo ao chegar ao nível IV.", "Max equipment badge at level IV.")
       +'</div><div id="rvUpMsg" class="rv-muted" style="margin-top:8px"></div>'
     +'</div>'
+
+    +(window.ROCKET_VERSO_IA ? window.ROCKET_VERSO_IA.iaCalloutHTML(pt) : "")
 
     // Badges & Achievements
     +'<div class="panel" style="margin-top:18px"><p class="eyebrow">'+(pt?"Insígnias & Conquistas":"Badges & Achievements")+'</p>'

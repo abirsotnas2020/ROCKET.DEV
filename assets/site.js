@@ -304,6 +304,7 @@ V.membros=function(){return window.ROCKET_VERSO.renderApoiar(rvCtx())};
 V.mural=function(){return window.ROCKET_VERSO.renderMural(rvCtx())};
 V.portal=function(){return window.ROCKET_VERSO.renderPortal(rvCtx())};
 V.cofre=function(){return window.ROCKET_VERSO.renderCofre(rvCtx())};
+V["ia-coletiva"]=function(){return window.ROCKET_VERSO_IA?window.ROCKET_VERSO_IA.renderIA(rvCtx()):""};
 V.privacidade=function(){return window.ROCKET_VERSO.renderPrivacy(rvCtx())};
 V.termos=function(){return window.ROCKET_VERSO.renderTerms(rvCtx())};
 /* ---------- shell ---------- */
@@ -333,7 +334,7 @@ function paintFoot(){
     +'<small>'+T("footDisc")+'</small></div>'
     +'<div class="foot-cols">'
       +'<div><b class="foot-h">'+(pt?"Catálogo":"Catalog")+'</b><a href="#/loja">'+T("nav_shop")+'</a><a href="#/ferramentas">'+T("nav_tools")+'</a><a href="#/portfolio">'+T("nav_portfolio")+'</a><a href="#/jogos">'+T("nav_games")+'</a></div>'
-      +'<div><b class="foot-h">ROCKET.VERSO</b><a href="#/apoiar">'+T("nav_support")+'</a><a href="#/portal">Portal</a><a href="#/cofre">'+T("nav_cofre")+'</a><a href="#/mural">'+T("nav_mural")+'</a></div>'
+      +'<div><b class="foot-h">ROCKET.VERSO</b><a href="#/apoiar">'+T("nav_support")+'</a><a href="#/portal">Portal</a><a href="#/cofre">'+T("nav_cofre")+'</a><a href="#/mural">'+T("nav_mural")+'</a><a href="#/ia-coletiva">'+(pt?"IA Coletiva":"Collective AI")+'</a></div>'
       +'<div><b class="foot-h">'+(pt?"Canais & Legal":"Channels & Legal")+'</b><a '+ext(IG)+'>Instagram @rocke.tdev</a><a '+ext(YT)+'>YouTube</a><a '+ext(GH)+'>GitHub</a><a href="#/privacidade">'+(pt?"Privacidade":"Privacy")+'</a><a href="#/termos">'+(pt?"Termos":"Terms")+'</a></div>'
     +'</div></div>'}
 function bind(r){
@@ -343,9 +344,10 @@ function bind(r){
     document.getElementById("fsbtn").onclick=function(){load();var el=pl.requestFullscreen?pl:null;if(el)el.requestFullscreen().catch(function(){});else{var f=pl.querySelector("iframe");if(f&&f.webkitRequestFullscreen)f.webkitRequestFullscreen()}}}
   startRot();
   if(window.ROCKET_VERSO) window.ROCKET_VERSO.bindVerso(r.name||"home", rvCtx());
+  if(r.name==="ia-coletiva" && window.ROCKET_VERSO_IA) window.ROCKET_VERSO_IA.bindIA(rvCtx());
 }
 function render(keep){if(/^#\/?(servicos|atendimento|preview|chat)(\/|\?|$)/.test(location.hash||"")){location.replace("#/loja");return}var r=route();if(rotTimer){clearInterval(rotTimer);rotTimer=null}
-  var map={"":"home",jogos:"jogos",jogo:"jogo",loja:"loja",ferramentas:"ferramentas",sobre:"sobre",portfolio:"portfolio",contato:"contato",apoiar:"apoiar",membros:"membros",mural:"mural",portal:"portal",cofre:"cofre",privacidade:"privacidade",termos:"termos"};
+  var map={"":"home",jogos:"jogos",jogo:"jogo",loja:"loja",ferramentas:"ferramentas",sobre:"sobre",portfolio:"portfolio",contato:"contato",apoiar:"apoiar",membros:"membros",mural:"mural",portal:"portal",cofre:"cofre","ia-coletiva":"ia-coletiva",privacidade:"privacidade",termos:"termos"};
   var v=V[map[r.name]||"home"];
   document.documentElement.lang=lang==="pt"?"pt-BR":"en";
   document.getElementById("app").innerHTML=v(r.arg);paintNav(r);paintFoot();bind(r);
