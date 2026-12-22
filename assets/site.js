@@ -2,9 +2,9 @@
 "use strict";
 /* Configuração centralizada de assinaturas e lista de avisos (preencha os URLs de checkout quando ativos) */
 var CHECKOUT_PLANS = {
-  apoiador: "", // Plano Apoiador — R$ 5/mês
-  membro:   "", // Plano Membro — R$ 15/mês
-  fundador: "", // Plano Fundador — R$ 30/mês (limitado a 100 vagas)
+  apoiador: "https://pay.hotmart.com/C109114035A?off=qn0xfnzz", // Plano Apoiador — R$ 5/mês
+  membro:   "https://pay.hotmart.com/C109114035A?off=wf3nbai4", // Plano Membro — R$ 15/mês
+  fundador: "https://pay.hotmart.com/C109114035A?off=kwhenywd", // Plano Fundador — R$ 30/mês (limitado a 100 vagas)
   avulso:   ""  // Apoio avulso opcional
 };
 var NEWSLETTER_ENDPOINT = ""; // Opcional: URL de webhook/endpoint JSON para lista de avisos
