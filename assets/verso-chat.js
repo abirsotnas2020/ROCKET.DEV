@@ -11,9 +11,9 @@ window.RV_REALTIME_CONFIG = window.RV_REALTIME_CONFIG || {
 
 var STORE_KEY = "rocketverso_chat_v1";
 var ROOMS = [
-  { id: "hall-geral", label: "#hall-geral", descPt: "Boas-vindas e conversa geral", descEn: "Welcome & general chat" },
-  { id: "viagem-espacial", label: "#viagem-espacial", descPt: "Rotas, combustível e naves", descEn: "Routes, fuel & starships" },
-  { id: "planetas", label: "#planetas", descPt: "Estratégias e recordes nos planetas", descEn: "Planet strategies & high scores" }
+  { id: "hall-geral", label: "#praca-central", descPt: "Boas-vindas e conversa na Praça Central", descEn: "Welcome & Central Plaza chat" },
+  { id: "viagem-espacial", label: "#mercado-e-trocas", descPt: "Compra, venda, recursos e trabalho", descEn: "Buy, sell, resources & work" },
+  { id: "planetas", label: "#salao-de-jogos", descPt: "Partidas de Cartas, Damas e dicas", descEn: "Card games, Checkers & tips" }
 ];
 
 var EL_COLORS = {

@@ -1,4 +1,4 @@
-/* ROCKET.VERSO v2 — Freemium, Patentes, Rocket Coins, Quiz, Avatar Curupira, Planetas, Hangar & Pacote do Viajante */
+/* ROCKET.VERSO v3 — Mundo Aberto Social, Freemium, Patentes, Rocket Coins, Quiz, Avatar Curupira, Equipamentos & Pacote do Viajante */
 (function(){
 "use strict";
 
@@ -27,12 +27,14 @@ var RANKS = [
   { key:"comandante", order:5, minEarned:7000, mult:2.0,  color:"#FBBF24", pt:"Comandante Estelar", en:"Star Commander" }
 ];
 
-var PLANETS = [
-  { id:"floresta", namePt:"Planeta Floresta", nameEn:"Forest Planet", subPt:"Planeta Base · Mineração Livre", subEn:"Base Planet · Free Mining", fuel:0, levelPt:"Planeta Base", levelEn:"Base Planet", dest:"games/verso-planeta-floresta/index.html", color:"#34D399", color2:"#A3E635", x:140, y:305, r:19, descPt:"Explore em 8 direções com seu Avatar e minere Rocket Coins gratuitamente para abastecer sua nave.", descEn:"Explore in 8 directions with your Avatar and mine Rocket Coins for free to fuel your starship." },
-  { id:"orbita", namePt:"Planeta Órbita", nameEn:"Orbit Planet", subPt:"Nível 1 · Corrida Orbital", subEn:"Level 1 · Orbital Run", fuel:15, levelPt:"Nível 1", levelEn:"Level 1", dest:"games/verso-orbita/index.html", color:"#38BDF8", color2:"#60A5FA", x:365, y:125, r:17, descPt:"Desvie de detritos em alta órbita, colete energia e acumule Rocket Coins com multiplicador.", descEn:"Dodge orbital debris, collect energy and stack Rocket Coins with your multiplier." },
-  { id:"constelacao", namePt:"Planeta Constelação", nameEn:"Constellation Planet", subPt:"Nível 2 · Pulso Estelar", subEn:"Level 2 · Star Pulse", fuel:30, levelPt:"Nível 2", levelEn:"Level 2", dest:"games/verso-constelacao/index.html", color:"#A78BFA", color2:"#F472B6", x:645, y:118, r:18, descPt:"Conecte nós celestes em ritmo crescente e conquiste bônus de temporada no Mapa Estelar.", descEn:"Connect celestial nodes at rising speed and earn seasonal bonuses on the Star Map." },
-  { id:"starlance", namePt:"Planeta Cânion Escarlate", nameEn:"Crimson Canyon Planet", subPt:"Nível 3 · Starlance", subEn:"Level 3 · Starlance", fuel:50, levelPt:"Nível 3", levelEn:"Level 3", dest:"games/starlance/index.html", color:"#F97316", color2:"#FBBF24", x:865, y:300, r:20, descPt:"Combate espacial de alta intensidade no cânion escarlate. Recomenda-se upgrades no Hangar.", descEn:"High-intensity space combat in the crimson canyon. Hangar upgrades recommended." }
+var WORLD_ZONES = [
+  { id:"praca", icon:"🏛️", namePt:"Praça Central", nameEn:"Central Plaza", subPt:"Zona Pacífica · Social & Chat", subEn:"Peaceful Zone · Social & Chat", fuel:0, levelPt:"Zona Segura", levelEn:"Safe Zone", dest:"games/verso-mundo/index.html?zone=praca", color:"#38BDF8", color2:"#60A5FA", x:500, y:280, r:20, descPt:"Ponto de encontro pacífico com fonte, bancos, viajantes e acesso rápido ao Chat Universal. Zero combate.", descEn:"Peaceful meeting square with fountain, benches, travelers and quick Universal Chat access. Zero combat." },
+  { id:"trabalho", icon:"⚒️", namePt:"Vila do Trabalho", nameEn:"Work Village", subPt:"Ofícios · Coleta & Recursos", subEn:"Crafts · Gathering & Resources", fuel:0, levelPt:"Trabalho & Coleta", levelEn:"Work & Gathering", dest:"games/verso-mundo/index.html?zone=trabalho", color:"#34D399", color2:"#A3E635", x:210, y:160, r:17, descPt:"Colha cristais, produza artesanato e faça entregas na vila para ganhar recursos e Rocket Coins.", descEn:"Harvest crystals, craft goods and run village deliveries to earn resources and Rocket Coins." },
+  { id:"mercado", icon:"🛒", namePt:"Mercado & Feira", nameEn:"Market & Fair", subPt:"Comprar & Vender", subEn:"Buy & Sell", fuel:0, levelPt:"Economia Local", levelEn:"Local Economy", dest:"games/verso-mundo/index.html?zone=mercado", color:"#FBBF24", color2:"#F97316", x:790, y:160, r:17, descPt:"Venda seus recursos por Rocket Coins e compre poções, amuletos, equipamentos e auras sociais.", descEn:"Sell resources for Rocket Coins and buy potions, amulets, equipment and social auras." },
+  { id:"salao", icon:"🃏", namePt:"Salão de Jogos", nameEn:"Social Game Hall", subPt:"Cartas (21) & Damas", subEn:"Cards (21) & Checkers", fuel:0, levelPt:"Jogos Sociais", levelEn:"Social Games", dest:"games/verso-mundo/index.html?zone=salao", color:"#A78BFA", color2:"#F472B6", x:220, y:415, r:17, descPt:"Sente nas mesas de 21 Cósmico (Cartas) e Damas (8×8) enquanto conversa no Chat Universal.", descEn:"Sit at Cosmic 21 (Cards) and Checkers (8×8) tables while chatting in the Universal Chat." },
+  { id:"arena", icon:"⚔️", namePt:"Floresta Selvagem", nameEn:"Wild Forest", subPt:"Arena de Combate Opcional", subEn:"Optional Combat Arena", fuel:0, levelPt:"Combate Opcional", levelEn:"Optional Combat", dest:"games/verso-mundo/index.html?zone=arena", color:"#F43F5E", color2:"#F97316", x:780, y:415, r:17, descPt:"Área cercada para quem quiser testar Armas e Escudos contra criaturas e coletar Essências raras.", descEn:"Gated area for players who want to test Weapons & Shields against creatures and collect rare Essences." }
 ];
+var PLANETS = WORLD_ZONES;
 
 var UPGRADE_COSTS = { 1: 150, 2: 400, 3: 900 }; // current level -> cost to next level (max 4)
 var ROMAN = ["", "I", "II", "III", "IV"];
@@ -63,7 +65,7 @@ var QUIZ_QUESTIONS = [
     { el:"fogo", pt:"Poder de fogo máximo nas armas", en:"Maximum weapon firepower" },
     { el:"agua", pt:"Manobrabilidade e ritmo constante", en:"Maneuverability and steady rhythm" },
     { el:"terra", pt:"Escudos reforçados e resistência", en:"Reinforced shields and resilience" },
-    { el:"ar", pt:"Velocidade e exploração rápida de planetas", en:"Speed and rapid planet exploration" },
+    { el:"ar", pt:"Velocidade e exploração livre do mundo aberto", en:"Speed and free exploration of the open world" },
     { el:"eter", pt:"Equilíbrio total entre tecnologia e relíquias", en:"Full balance of tech and relics" }
   ]},
   { qPt:"5. O que mais te motiva a fazer parte da comunidade?", qEn:"5. What motivates you most to join the community?", opts:[
@@ -89,7 +91,7 @@ var ROADMAP_ITEMS = [
 ];
 
 var DEVLOG_ENTRIES = [
-  { date:"2026-12-21", pt:"ROCKET.VERSO v2: entrada gratuita como Viajante, Rocket Coins, Patentes, Avatar Curupira, 4 Planetas, Hangar de Upgrades, Chat Universal e App PWA.", en:"ROCKET.VERSO v2: free Traveler entry, Rocket Coins, Ranks, Curupira Avatar, 4 Planets, Upgrade Hangar, Universal Chat and PWA App." },
+  { date:"2026-12-21", pt:"ROCKET.VERSO v3: Mundo Aberto Social pacífico com Praça Central, Vila do Trabalho, Mercado (compra/venda), Salão de Jogos (Cartas 21 e Damas), Arena opcional, Chat Universal e App PWA.", en:"ROCKET.VERSO v3: Peaceful Social Open World with Central Plaza, Work Village, Market (buy/sell), Game Hall (21 Cards & Checkers), optional Arena, Universal Chat & PWA App." },
   { date:"2026-12-21", pt:"Lançamento do ROCKET.VERSO: Portal, Cofre do Viajante, Mapa Estelar SVG e Identidade Cósmica procedural.", en:"ROCKET.VERSO launch: Portal, Traveler Vault, SVG Star Map and procedural Cosmic Identity." },
   { date:"2026-12-21", pt:"Publicação do OS Mobile Pro v1.0.0 (PWA offline) e da suíte Desktop (SecAudit, NetWatch, Gestão e BackupVault Pro).", en:"Published OS Mobile Pro v1.0.0 (offline PWA) and Desktop suite (SecAudit, NetWatch, Gestão and BackupVault Pro)." }
 ];
@@ -200,13 +202,25 @@ function getUpgrades(){
   return u;
 }
 function saveUpgrades(u){ setJSON("rocketverso_upgrades", u); return u; }
+function getInventory(){
+  var def = { resources:{ cristal:0, madeira:0, erva:0, engrenagem:0, essencia:0 }, items:{ pocao:0, amuleto:0 }, cosmetics:[], activeAura:"none", stats:{ workDone:0, sold:0, cardsWon:0, checkersWon:0, arenaKills:0 } };
+  var inv = getJSON("rocketverso_inventory", null);
+  if(!inv || typeof inv !== "object") return def;
+  inv.resources = Object.assign({}, def.resources, inv.resources || {});
+  inv.items = Object.assign({}, def.items, inv.items || {});
+  inv.cosmetics = Array.isArray(inv.cosmetics) ? inv.cosmetics : [];
+  inv.activeAura = inv.activeAura || "none";
+  inv.stats = Object.assign({}, def.stats, inv.stats || {});
+  return inv;
+}
+function saveInventory(inv){ setJSON("rocketverso_inventory", inv); return inv; }
 function buyUpgrade(kind){
   if(kind !== "weapon" && kind !== "shield") return { ok:false, reason:"invalid" };
   var u = getUpgrades();
   var cur = u[kind];
   if(cur >= 4) return { ok:false, reason:"max" };
   var cost = UPGRADE_COSTS[cur];
-  var sp = spendCoins(cost, (kind==="weapon"?"Upgrade Armas ":"Upgrade Escudos ") + ROMAN[cur] + "→" + ROMAN[cur+1], "hangar");
+  var sp = spendCoins(cost, (kind==="weapon"?"Equipamento Armas ":"Equipamento Escudos ") + ROMAN[cur] + "→" + ROMAN[cur+1], "equip");
   if(!sp.ok) return { ok:false, reason:"coins", missing:sp.missing };
   u[kind] = cur + 1;
   if(u.badges.indexOf("hangar-1") < 0) u.badges.push("hangar-1");
@@ -363,9 +377,9 @@ function renderAvatarSVG(seed, elementKey, rankKey, size){
 }
 
 /* ---------- Travel URL builder & Fuel helper ---------- */
-function travelUrl(planet, prefix){
+function travelUrl(zone, prefix){
   var pre = prefix || "";
-  return pre + "games/verso-viagem/index.html?dest=" + encodeURIComponent(planet.dest) + "&planet=" + encodeURIComponent(planet.namePt) + "&fuel=" + planet.fuel;
+  return pre + (zone && zone.dest ? zone.dest : "games/verso-mundo/index.html");
 }
 
 /* ---------- Standalone Traveler Pack HTML generator ---------- */
@@ -376,11 +390,12 @@ function buildTravelerPackHTML(prof, coins, upgrades, votes, lang){
   var t = TIERS[prof.tier] || TIERS.viajante;
   var seed = prof.avatarSeed || prof.key || prof.serial;
   var backupObj = {
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     profile: prof,
     coins: coins,
     upgrades: upgrades,
+    inventory: getInventory(),
     roadmapVotes: votes
   };
   var safeJson = JSON.stringify(backupObj).replace(/<\//g, "<\\/");
@@ -394,7 +409,7 @@ function buildTravelerPackHTML(prof, coins, upgrades, votes, lang){
     +'<p class="muted" style="margin:0 0 6px">ROCKET.VERSO · '+(pt?'PACOTE DO VIAJANTE':'TRAVELER PACK')+'</p>'
     +'<h1 style="margin:0 0 8px">'+esc(prof.name)+' <span style="color:#FBBF24">'+esc(prof.serial)+'</span></h1>'
     +'<div><span class="tag">'+esc(pt?rk.pt:rk.en)+'</span><span class="tag" style="color:'+el.color+'">'+esc(pt?el.pt:el.en)+'</span><span class="tag">'+esc(pt?t.pt:t.en)+'</span></div>'
-    +'<p class="muted" style="margin:10px 0 0">Rocket Coins: <b>'+coins.balance+' RC</b> ('+(coins.totalEarned||coins.balance)+' RC '+(pt?'acumulados':'earned')+') · '+(pt?'Hangar':'Hangar')+': '+(pt?'Armas':'Weapons')+' '+ROMAN[upgrades.weapon]+' / '+(pt?'Escudos':'Shields')+' '+ROMAN[upgrades.shield]+'</p>'
+    +'<p class="muted" style="margin:10px 0 0">Rocket Coins: <b>'+coins.balance+' RC</b> ('+(coins.totalEarned||coins.balance)+' RC '+(pt?'acumulados':'earned')+') · '+(pt?'Equipamentos':'Equipment')+': '+(pt?'Armas':'Weapons')+' '+ROMAN[upgrades.weapon]+' / '+(pt?'Escudos':'Shields')+' '+ROMAN[upgrades.shield]+'</p>'
     +'</div></div>'
     +'<div class="grid">'
       +'<div class="card"><h3>'+(pt?'Impressão Digital Cósmica':'Cosmic Fingerprint')+'</h3>'+cosmicFingerprintSVG(seed, prof.element, 160)+'</div>'
@@ -457,7 +472,7 @@ function renderNewsletter(ctx, idSuffix){
   var pt = ctx.lang === "pt", sid = "nl-" + (idSuffix || "main");
   return '<section class="sec"><div class="wrap"><div class="panel rv-nl">'
     +'<div><p class="eyebrow">'+(pt?"Lista de avisos":"Updates list")+'</p>'
-    +'<h2>'+(pt?"Receba avisos de novos softwares e planetas":"Get notified of new software and planets")+'</h2>'
+    +'<h2>'+(pt?"Receba avisos de novos softwares e zonas do mundo":"Get notified of new software and world zones")+'</h2>'
     +'<p class="rv-muted">'+(pt?"Sem spam. Apenas lançamentos de ferramentas Windows/Android/Web e novidades do ROCKET.VERSO.":"No spam. Only new Windows/Android/Web releases and ROCKET.VERSO updates.")+'</p></div>'
     +'<form class="rv-nl-form" data-nl-form="'+sid+'">'
     +'<input type="email" required placeholder="'+(pt?"Seu melhor e-mail":"Your best email")+'" aria-label="Email">'
@@ -583,9 +598,11 @@ function renderMural(ctx){
   }
 
   return '<div class="wrap">'
-    +'<div class="page-h"><p class="eyebrow">ROCKET.VERSO · '+(pt?"Mapa Estelar & Planetas":"Star Map & Planets")+'</p>'
-    +'<h1>'+(pt?"Mapa Estelar Público":"Public Star Map")+'</h1>'
-    +'<p>'+(pt?"Explore as 5 constelações, inspecione membros reais ou vagas de Fundador (#0002–#0100) e clique nos 4 Planetas para decolar.":"Explore the 5 constellations, inspect real members or Founder slots (#0002–#0100), and click any of the 4 Planets to launch.")+'</p></div>'
+    +'<div class="page-h"><p class="eyebrow">ROCKET.VERSO · '+(pt?"Mapa do Mundo Aberto":"Open World Map")+'</p>'
+    +'<h1>'+(pt?"Mapa do Mundo ROCKET.VERSO":"ROCKET.VERSO World Map")+'</h1>'
+    +'<p>'+(pt?"Um ambiente pacífico e sociável em mundo aberto com 5 zonas: Praça Central, Vila do Trabalho, Mercado, Salão de Jogos (Cartas e Damas) e Arena opcional. Entrada 100% livre.":"A peaceful, social open world with 5 zones: Central Plaza, Work Village, Market, Game Hall (Cards & Checkers), and an optional Arena. 100% free entry.")+'</p>'
+    +'<div class="cta-row" style="margin-top:14px"><a class="btn" href="games/verso-mundo/index.html">🌍 '+(pt?"Entrar no Mundo Aberto (Entrada Livre)":"Enter Open World (Free Entry)")+'</a>'
+    +'<a class="btn ghost" href="#/portal">✨ '+(pt?"Criar / Editar Avatar":"Create / Edit Avatar")+'</a></div></div>'
 
     +'<div class="rv-mural-bar">'
       +'<div class="rv-filters" id="rvMapFilters"><button type="button" class="on" data-el="all">'+(pt?"Todas":"All")+'</button>'
@@ -594,33 +611,31 @@ function renderMural(ctx){
     +'</div>'
 
     +'<div class="rv-mural-layout">'
-      +'<div class="rv-map-wrap panel"><svg id="rvStarMap" viewBox="0 0 1000 560" width="100%" role="img" aria-label="Mapa Estelar ROCKET.VERSO">'
+      +'<div class="rv-map-wrap panel"><svg id="rvStarMap" viewBox="0 0 1000 560" width="100%" role="img" aria-label="Mapa do Mundo ROCKET.VERSO">'
         +'<rect width="1000" height="560" rx="14" fill="#070B14"/>'
         + lines.join("") + labels.join("") + nodes.join("") + planetNodes.join("")
       +'</svg></div>'
       +'<aside class="panel rv-inspector" id="rvInspector">'
-        +'<p class="eyebrow">'+(pt?"Painel de Navegação":"Navigation Panel")+'</p>'
-        +'<h3>'+(pt?"Selecione uma estrela ou planeta":"Select a star or planet")+'</h3>'
-        +'<p class="rv-muted">'+(pt?"Clique em <b>Abir (#0001)</b> para ver sua Identidade Cósmica, em uma vaga translúcida de Fundador, ou em um dos <b>4 Planetas</b> para iniciar a viagem espacial.":"Click <b>Abir (#0001)</b> to view his Cosmic Identity, any translucent Founder slot, or one of the <b>4 Planets</b> to launch space travel.")+'</p>'
+        +'<p class="eyebrow">'+(pt?"Guia do Mundo":"World Guide")+'</p>'
+        +'<h3>'+(pt?"Selecione uma estrela ou zona":"Select a star or zone")+'</h3>'
+        +'<p class="rv-muted">'+(pt?"Clique em <b>Abir (#0001)</b> para ver sua Identidade Cósmica, em uma vaga de Fundador, ou em uma das <b>5 Zonas do Mundo Aberto</b> para entrar diretamente.":"Click <b>Abir (#0001)</b> to view his Cosmic Identity, any Founder slot, or one of the <b>5 Open World Zones</b> to enter directly.")+'</p>'
       +'</aside>'
     +'</div>'
 
-    +'<h2 style="margin:28px 0 12px">'+(pt?"4 Planetas do ROCKET.VERSO (Combustível em Rocket Coins)":"4 Planets of ROCKET.VERSO (Rocket Coin Fuel)")+'</h2>'
-    +'<div class="rv-planets-grid">' + PLANETS.map(function(pl){
+    +'<h2 style="margin:28px 0 12px">'+(pt?"5 Zonas do Mundo Aberto (Entrada Livre · 0 RC)":"5 Open World Zones (Free Entry · 0 RC)")+'</h2>'
+    +'<div class="rv-planets-grid">' + WORLD_ZONES.map(function(pl){
       return '<article class="panel rv-planet-card" data-planet-id="'+pl.id+'">'
-        +'<div class="rv-pl-top"><span class="rv-pl-dot" style="background:'+pl.color+'"></span><div><h3>'+esc(pt?pl.namePt:pl.nameEn)+'</h3><span class="rv-muted">'+esc(pt?pl.subPt:pl.subEn)+'</span></div>'
-        +'<span class="tag '+(pl.fuel===0?"green":"gold")+'">'+(pl.fuel===0?(pt?"0 RC · Base":"0 RC · Base"):pl.fuel+" RC")+'</span></div>'
+        +'<div class="rv-pl-top"><span class="rv-pl-dot" style="background:'+pl.color+'"></span><div><h3>'+(pl.icon||"🌿")+' '+esc(pt?pl.namePt:pl.nameEn)+'</h3><span class="rv-muted">'+esc(pt?pl.subPt:pl.subEn)+'</span></div>'
+        +'<span class="tag green">'+(pt?"Livre":"Free")+'</span></div>'
         +'<p class="rv-muted">'+esc(pt?pl.descPt:pl.descEn)+'</p>'
-        +'<div class="cta-row"><button type="button" class="btn sm" data-launch-planet="'+pl.id+'">🚀 '+(pt?"Viajar":"Travel")+' ('+pl.fuel+' RC)</button>'
-        +'<a class="btn ghost sm" href="'+esc(pl.dest)+'">'+(pt?"Acesso direto":"Direct")+'</a></div>'
+        +'<div class="cta-row"><a class="btn sm" data-launch-planet="'+pl.id+'" href="'+esc(pl.dest)+'">🌍 '+(pt?"Entrar na Zona":"Enter Zone")+'</a></div>'
       +'</article>';
     }).join("") + '</div>'
 
-    +'<div id="rvFuelAlert" class="rv-fuel-alert" style="display:none"></div>'
-
-    +'<div class="grid g-2" style="margin-top:24px">'
-      +'<div class="panel"><h3>'+(pt?"Ranking · Órbita":"Leaderboard · Orbit")+'</h3>'+renderMiniScores(scores.orbita)+'</div>'
-      +'<div class="panel"><h3>'+(pt?"Ranking · Constelação":"Leaderboard · Constellation")+'</h3>'+renderMiniScores(scores.constelacao)+'</div>'
+    +'<h2 style="margin:28px 0 12px">'+(pt?"Mesas Arcade Clássicas (Bônus)":"Classic Arcade Tables (Bonus)")+'</h2>'
+    +'<div class="grid g-2">'
+      +'<div class="panel"><h3>🌀 '+(pt?"Corrida Orbital · Ranking":"Orbital Run · Leaderboard")+'</h3>'+renderMiniScores(scores.orbita)+'<div class="cta-row" style="margin-top:12px"><a class="btn ghost sm" href="games/verso-orbita/index.html">'+(pt?"Jogar Órbita":"Play Orbit")+'</a></div></div>'
+      +'<div class="panel"><h3>✨ '+(pt?"Constelação · Ranking":"Constellation · Leaderboard")+'</h3>'+renderMiniScores(scores.constelacao)+'<div class="cta-row" style="margin-top:12px"><a class="btn ghost sm" href="games/verso-constelacao/index.html">'+(pt?"Jogar Constelação":"Play Constellation")+'</a></div></div>'
     +'</div>'
   +'</div>';
 }
@@ -694,7 +709,7 @@ function renderCofre(ctx){
     return '<div class="wrap"><div class="panel" style="text-align:center;padding:36px 20px;margin:28px 0">'
       +'<p class="eyebrow">ROCKET.VERSO · '+(pt?"Cofre do Viajante":"Traveler Vault")+'</p>'
       +'<h1>'+(pt?"Nenhum viajante ativo neste dispositivo":"No active traveler on this device")+'</h1>'
-      +'<p class="rv-muted">'+(pt?"Entre gratuitamente como Viajante no Portal para receber 50 Rocket Coins, Avatar Curupira SVG, Hangar e Pacote do Viajante, ou importe um pacote salvo.":"Join free as a Traveler in the Portal to get 50 Rocket Coins, Curupira SVG Avatar, Hangar and Traveler Pack, or import a saved pack.")+'</p>'
+      +'<p class="rv-muted">'+(pt?"Entre gratuitamente como Viajante no Portal para receber 50 Rocket Coins, Avatar Curupira SVG, Equipamentos e Pacote do Viajante, ou importe um pacote salvo.":"Join free as a Traveler in the Portal to get 50 Rocket Coins, Curupira SVG Avatar, Equipment and Traveler Pack, or import a saved pack.")+'</p>'
       +'<div class="cta-row" style="justify-content:center"><a class="btn" href="#/portal">'+(pt?"Entrar gratuitamente no Portal":"Join free in Portal")+' →</a>'
       +'<label class="btn ghost" style="cursor:pointer">⬆ '+(pt?"Importar / Restaurar Pacote":"Import / Restore Pack")+'<input type="file" id="rvImportInput" accept=".html,.htm,.json" hidden></label></div>'
       +'<div id="rvImportMsg" class="rv-muted" style="margin-top:10px"></div>'
@@ -720,8 +735,8 @@ function renderCofre(ctx){
   var badges = [
     { ok:true, icon:"🌌", pt:"Primeiro Passo no Portal", en:"First Step in Portal" },
     { ok:true, icon:"🔥", pt:"Avatar & Relíquias Forjadas", en:"Avatar & Relics Forged" },
-    { ok:up.visited.length >= 1, icon:"🪐", pt:"Explorador Planetário", en:"Planet Explorer" },
-    { ok:up.weapon >= 2 || up.shield >= 2, icon:"⚙️", pt:"Primeiro Upgrade no Hangar", en:"First Hangar Upgrade" },
+    { ok:up.visited.length >= 1, icon:"🌍", pt:"Explorador do Mundo Aberto", en:"Open World Explorer" },
+    { ok:up.weapon >= 2 || up.shield >= 2, icon:"🛡️", pt:"Primeiro Equipamento Evoluído", en:"First Equipment Upgrade" },
     { ok:votes.length >= 1, icon:"🗳️", pt:"Voto no Roadmap", en:"Roadmap Voter" },
     { ok:(coins.totalEarned||0) >= 400 || rk.order >= 2, icon:"🧭", pt:"Patente Explorador+", en:"Explorer+ Rank" },
     { ok:(coins.totalEarned||0) >= 1200 || rk.order >= 3, icon:"🚀", pt:"Patente Navegador+", en:"Navigator+ Rank" },
@@ -765,12 +780,12 @@ function renderCofre(ctx){
     // PWA Install Card
     +'<div class="panel rv-pwa-card" style="margin-top:18px"><div><p class="eyebrow">APP PWA · ROCKET.VERSO</p>'
       +'<h3>📲 '+(pt?"Instalar App ROCKET.VERSO":"Install ROCKET.VERSO App")+'</h3>'
-      +'<p class="rv-muted">'+(pt?"Acesse seu Avatar, saldo de Rocket Coins, Hangar, 4 Planetas e Chat Universal direto da tela inicial do celular ou PC.":"Access your Avatar, Rocket Coins balance, Hangar, 4 Planets and Universal Chat right from your home screen.")+'</p></div>'
+      +'<p class="rv-muted">'+(pt?"Acesse seu Avatar, saldo de Rocket Coins, Equipamentos, Mundo Aberto e Chat Universal direto da tela inicial do celular ou PC.":"Access your Avatar, Rocket Coins balance, Equipment, Open World and Universal Chat right from your home screen.")+'</p></div>'
       +'<a class="btn" href="apps/rocketverso/">📲 '+(pt?"Abrir / Instalar App":"Open / Install App")+' →</a></div>'
 
-    // Hangar of Upgrades
-    +'<div class="panel" style="margin-top:18px"><p class="eyebrow">'+(pt?"Hangar da Nave":"Ship Hangar")+'</p>'
-      +'<h2>'+(pt?"Hangar de Upgrades":"Upgrade Hangar")+'</h2>'
+    // Equipment & Badges
+    +'<div class="panel" style="margin-top:18px"><p class="eyebrow">'+(pt?"Arena Opcional · Floresta Selvagem":"Optional Arena · Wild Forest")+'</p>'
+    +'<h2>'+(pt?"Equipamentos & Insígnias":"Equipment & Badges")+'</h2>'
       +'<p class="rv-muted">'+(pt?"Gaste seus Rocket Coins para evoluir Armas e Escudos da nave (aplicados automaticamente na Viagem Espacial e no Planeta Base).":"Spend Rocket Coins to upgrade Ship Weapons and Shields (applied automatically in Space Travel and Base Planet).")+'</p>'
       +'<div class="rv-up-grid">'
         + upgradeCard("weapon", "Armas da Nave", "Ship Weapons", "Aumenta dano e cadência de tiro nas viagens espaciais.", "Increases weapon damage and fire rate during space travel.")
@@ -842,28 +857,10 @@ function bindPlanetLaunch(pt){
   document.querySelectorAll("[data-launch-planet]").forEach(function(btn){
     btn.onclick = function(){
       var id = btn.getAttribute("data-launch-planet");
-      var pl = PLANETS.filter(function(p){ return p.id === id; })[0];
+      var pl = WORLD_ZONES.filter(function(p){ return p.id === id; })[0];
       if(!pl) return;
-      var alertBox = document.getElementById("rvFuelAlert");
-      if(pl.fuel > 0){
-        var sp = spendCoins(pl.fuel, (pt?"Combustível: ":"Fuel: ") + (pt?pl.namePt:pl.nameEn), "travel");
-        if(!sp.ok){
-          if(alertBox){
-            var basePl = PLANETS[0];
-            alertBox.style.display = "block";
-            alertBox.innerHTML = '<b>'+(pt
-              ? "Combustível insuficiente: faltam "+sp.missing+" RC para viajar ao "+esc(pl.namePt)+". Minere no Planeta Base gratuitamente!"
-              : "Insufficient fuel: you need "+sp.missing+" more RC to travel to "+esc(pl.nameEn)+". Mine on the Base Planet for free!")+'</b> '
-              +'<a class="btn sm" style="margin-left:8px" href="'+esc(travelUrl(basePl,""))+'">🌿 '+(pt?"Ir ao Planeta Base (0 RC)":"Go to Base Planet (0 RC)")+'</a>';
-            alertBox.scrollIntoView({ behavior:"smooth", block:"nearest" });
-          }
-          return;
-        }
-        var rcEl = document.getElementById("rvMapRcVal");
-        if(rcEl) rcEl.textContent = String(sp.balance);
-      }
       markPlanetVisited(pl.id);
-      location.href = travelUrl(pl, "");
+      if(btn.tagName.toLowerCase() !== "a") location.href = travelUrl(pl, "");
     };
   });
 }
@@ -887,6 +884,7 @@ function bindImportPack(pt, ctx){
         setJSON("rocketverso_profile", data.profile);
         if(data.coins) setJSON("rocketverso_coins", data.coins);
         if(data.upgrades) setJSON("rocketverso_upgrades", data.upgrades);
+        if(data.inventory) setJSON("rocketverso_inventory", data.inventory);
         if(Array.isArray(data.roadmapVotes)) setJSON("rocketverso_roadmap_votes", data.roadmapVotes);
         if(msg) msg.textContent = pt ? "✓ Pacote restaurado com sucesso! Recarregando..." : "✓ Pack restored successfully! Reloading...";
         setTimeout(function(){ if(ctx.rerender) ctx.rerender(); else location.reload(); }, 400);
@@ -991,11 +989,10 @@ function bindVerso(page, ctx){
         if(!pl || !insp) return;
         var cur = getCoins().balance;
         insp.innerHTML = '<p class="eyebrow" style="color:'+pl.color+'">'+esc(pt?pl.levelPt:pl.levelEn)+'</p>'
-          +'<h3>🪐 '+esc(pt?pl.namePt:pl.nameEn)+'</h3>'
+          +'<h3>'+(pl.icon||"🌍")+' '+esc(pt?pl.namePt:pl.nameEn)+'</h3>'
           +'<p class="rv-muted">'+esc(pt?pl.descPt:pl.descEn)+'</p>'
-          +'<p><b>'+(pt?"Combustível: ":"Fuel: ")+'</b><span style="color:#FBBF24">'+pl.fuel+' RC</span> · <span class="rv-muted">'+(pt?"Seu saldo: ":"Your balance: ")+cur+' RC</span></p>'
-          +'<div class="cta-row"><button type="button" class="btn sm" data-launch-planet="'+pl.id+'">🚀 '+(pt?"Viajar para o Planeta":"Travel to Planet")+'</button>'
-          +'<a class="btn ghost sm" href="'+esc(pl.dest)+'">'+(pt?"Acesso direto":"Direct access")+'</a></div>';
+          +'<p><b>'+(pt?"Entrada: ":"Entry: ")+'</b><span style="color:#34D399">'+(pt?"Livre (0 RC)":"Free (0 RC)")+'</span> · <span class="rv-muted">'+(pt?"Seu saldo: ":"Your balance: ")+cur+' RC</span></p>'
+          +'<div class="cta-row"><a class="btn sm" data-launch-planet="'+pl.id+'" href="'+esc(pl.dest)+'">🌍 '+(pt?"Entrar na Zona":"Enter Zone")+'</a></div>';
         bindPlanetLaunch(pt);
       };
       if(node.tagName.toLowerCase() === "g"){
@@ -1143,7 +1140,7 @@ function bindVerso(page, ctx){
       location.hash = "#/portal";
     };
 
-    // Hangar upgrades
+    // Equipment upgrades
     document.querySelectorAll("[data-buy-up]").forEach(function(btn){
       btn.onclick = function(){
         var kind = btn.getAttribute("data-buy-up");
@@ -1151,7 +1148,7 @@ function bindVerso(page, ctx){
         var msg = document.getElementById("rvUpMsg");
         if(!res.ok){
           if(msg) msg.innerHTML = res.reason === "coins"
-            ? (pt ? "Saldo insuficiente: faltam "+res.missing+" RC. Minere gratuitamente no Planeta Base!" : "Insufficient RC: need "+res.missing+" more RC. Mine free on Base Planet!")
+            ? (pt ? "Saldo insuficiente: faltam "+res.missing+" RC. Trabalhe ou jogue no Mundo Aberto para ganhar RC!" : "Insufficient RC: need "+res.missing+" more RC. Work or play in the Open World to earn RC!")
             : (pt ? "Já está no nível máximo." : "Already at max level.");
           return;
         }
@@ -1170,10 +1167,10 @@ function bindVerso(page, ctx){
 }
 
 var api = {
-  ELEMENTS: ELEMENTS, TIERS: TIERS, RANKS: RANKS, PLANETS: PLANETS, FOUNDER_ONE: FOUNDER_ONE, UPGRADE_COSTS: UPGRADE_COSTS,
+  ELEMENTS: ELEMENTS, TIERS: TIERS, RANKS: RANKS, WORLD_ZONES: WORLD_ZONES, PLANETS: PLANETS, FOUNDER_ONE: FOUNDER_ONE, UPGRADE_COSTS: UPGRADE_COSTS,
   cosmicFingerprintSVG: cosmicFingerprintSVG, cosmicGlyphSVG: cosmicGlyphSVG, renderAvatarSVG: renderAvatarSVG,
   parseRelicKey: parseRelicKey, getProfile: getProfile, getCoins: getCoins, addCoins: addCoins, spendCoins: spendCoins,
-  getRank: getRank, getUpgrades: getUpgrades, buyUpgrade: buyUpgrade, markPlanetVisited: markPlanetVisited, travelUrl: travelUrl,
+  getRank: getRank, getUpgrades: getUpgrades, buyUpgrade: buyUpgrade, getInventory: getInventory, saveInventory: saveInventory, markPlanetVisited: markPlanetVisited, travelUrl: travelUrl,
   renderBehind: renderBehind, renderNewsletter: renderNewsletter, renderVersoTeaser: renderVersoTeaser,
   renderApoiar: renderApoiar, renderMural: renderMural, renderPortal: renderPortal, renderCofre: renderCofre,
   renderPrivacy: renderPrivacy, renderTerms: renderTerms, bindVerso: bindVerso
@@ -1183,6 +1180,6 @@ window.ROCKET_VERSO = api;
 window.ROCKETVERSO = {
   getProfile: getProfile, getCoins: getCoins, addCoins: addCoins, spendCoins: spendCoins,
   getRank: getRank, getUpgrades: getUpgrades, buyUpgrade: buyUpgrade, renderAvatarSVG: renderAvatarSVG,
-  PLANETS: PLANETS, RANKS: RANKS, ELEMENTS: ELEMENTS
+  WORLD_ZONES: WORLD_ZONES, PLANETS: PLANETS, RANKS: RANKS, ELEMENTS: ELEMENTS, getInventory: getInventory, saveInventory: saveInventory
 };
 })();

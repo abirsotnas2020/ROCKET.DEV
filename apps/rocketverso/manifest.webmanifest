@@ -1,7 +1,7 @@
 {
   "name": "ROCKET.VERSO",
   "short_name": "ROCKET.VERSO",
-  "description": "App oficial dos Viajantes e Membros do ROCKET.VERSO — Avatar, Rocket Coins, 4 Planetas, Hangar e Chat.",
+  "description": "App oficial dos Viajantes e Membros do ROCKET.VERSO — Mundo Aberto Social, Avatar, Rocket Coins, Equipamentos e Chat.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

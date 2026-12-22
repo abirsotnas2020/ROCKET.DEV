@@ -1,0 +1,1482 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ROCKET.VERSO — Mundo Aberto Social</title>
+<meta name="theme-color" content="#0B0E17">
+<style>
+:root{
+  --bg:#0B0E17;--panel:rgba(15,22,38,.94);--border:#263452;--fg:#EEF2F8;--muted:#94A3B8;
+  --gold:#FBBF24;--cyan:#38BDF8;--green:#34D399;--rose:#F43F5E;--purple:#A78BFA;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0B0E17;color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;user-select:none}
+canvas#world{display:block;width:100%;height:100%;touch-action:none}
+
+/* HUD Top Bar */
+.hud-top{position:fixed;top:10px;left:10px;right:10px;z-index:20;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;flex-wrap:wrap}
+.hud-top>*{pointer-events:auto}
+.pill-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px;backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.av-dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;border:2px solid var(--gold);flex-shrink:0}
+.p-name{font-weight:800;font-size:13px;line-height:1.15}
+.p-sub{font-size:11px;color:var(--muted)}
+.rc-badge{background:#1A243B;border:1px solid #3B4E76;color:var(--gold);font-weight:900;font-size:13px;padding:5px 10px;border-radius:999px;white-space:nowrap}
+
+.zone-banner{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:7px 14px;text-align:center;backdrop-filter:blur(8px)}
+.zone-title{font-weight:900;font-size:13px;letter-spacing:.02em}
+.zone-sub{font-size:11px;color:var(--muted)}
+
+.hud-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hbtn{background:var(--panel);border:1px solid var(--border);color:var(--fg);border-radius:11px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;backdrop-filter:blur(8px)}
+.hbtn:hover{border-color:var(--cyan);color:#fff}
+.hbtn.gold{background:linear-gradient(135deg,#F97316,#FBBF24);color:#0B0E17;border:0}
+
+/* Quick Travel Bar */
+.qt-bar{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:19;display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:96vw;pointer-events:auto}
+.qt-btn{background:rgba(13,19,34,.86);border:1px solid var(--border);color:var(--fg);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.qt-btn:hover,.qt-btn.active{border-color:var(--gold);color:var(--gold)}
+
+/* Bottom Controls: Minimap, Action Prompt, Combat HUD */
+.minimap-wrap{position:fixed;left:12px;bottom:12px;z-index:18;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:5px;backdrop-filter:blur(6px)}
+canvas#minimap{display:block;width:136px;height:102px;border-radius:8px}
+
+.interact-prompt{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:25;display:none;align-items:center;gap:10px;background:rgba(15,22,38,.96);border:1px solid var(--gold);border-radius:999px;padding:9px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;font-weight:800;font-size:13px}
+.interact-prompt .key{background:var(--gold);color:#0B0E17;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:900}
+
+.combat-hud{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:22;display:none;align-items:center;gap:10px;background:rgba(30,14,24,.92);border:1px solid var(--rose);border-radius:14px;padding:8px 14px;backdrop-filter:blur(8px)}
+.hp-bar{width:130px;height:10px;background:#2A1520;border-radius:999px;overflow:hidden;border:1px solid #592638}
+.hp-fill{height:100%;background:linear-gradient(90deg,#F43F5E,#FB7185);width:100%;transition:width .15s}
+
+/* Touch Joystick */
+.joy-zone{position:fixed;left:16px;bottom:128px;width:116px;height:116px;z-index:21;display:none;touch-action:none}
+.joy-base{width:100%;height:100%;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.22);position:relative}
+.joy-knob{width:46px;height:46px;border-radius:50%;background:rgba(251,191,36,.75);border:2px solid #fff;position:absolute;left:35px;top:35px;pointer-events:none}
+
+/* Toast notifications */
+.toast-box{position:fixed;top:106px;right:12px;z-index:40;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{background:rgba(15,22,38,.95);border:1px solid var(--green);color:#ECFDF5;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.4);animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* Modals */
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(5,8,15,.72);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:14px}
+.modal-bg.open{display:flex}
+.modal{background:#11182B;border:1px solid #2D3D61;border-radius:20px;width:min(680px,96vw);max-height:88vh;overflow:auto;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.m-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #22304E;padding-bottom:12px;margin-bottom:14px}
+.m-head h2{margin:0;font-size:18px}
+.m-close{background:#1E2942;border:1px solid #32446B;color:var(--fg);width:34px;height:34px;border-radius:10px;font-size:16px;font-weight:900;cursor:pointer}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{background:#172136;border:1px solid #2A3A5C;color:var(--muted);padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer}
+.tab.on{background:linear-gradient(135deg,#F97316,#FBBF24);color:#0B0E17;border-color:transparent}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.item-card{background:#0B1120;border:1px solid #22304E;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.item-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:11px;border:0;background:linear-gradient(135deg,#F97316,#FBBF24);color:#0B0E17;font-weight:800;font-size:13px;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sec{background:#1B2640;color:var(--fg);border:1px solid #31436B}
+.btn.green{background:linear-gradient(135deg,#10B981,#34D399);color:#052016}
+.btn.sm{padding:6px 10px;font-size:12px}
+.muted{color:var(--muted);font-size:12px}
+
+/* Work Progress */
+.work-prog{height:16px;background:#0B1120;border:1px solid #2B3B5E;border-radius:999px;overflow:hidden;margin:12px 0}
+.work-fill{height:100%;width:0%;background:linear-gradient(90deg,#10B981,#34D399,#FBBF24);transition:width .12s}
+
+/* Blackjack Cards */
+.bj-table{background:radial-gradient(circle at center,#124534,#0A281E);border:2px solid #276951;border-radius:16px;padding:16px;margin-bottom:12px}
+.bj-hand{display:flex;gap:8px;flex-wrap:wrap;min-height:84px;align-items:center;margin:8px 0}
+.card-ui{width:58px;height:82px;background:#F8FAFC;color:#0F172A;border-radius:8px;border:1px solid #CBD5E1;display:flex;flex-direction:column;justify-content:space-between;padding:6px;font-weight:900;font-size:16px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.card-ui.red{color:#DC2626}
+.card-ui.back{background:repeating-linear-gradient(45deg,#1E3A8A,#1E3A8A 6px,#1D4ED8 6px,#1D4ED8 12px);color:#fff;align-items:center;justify-content:center;font-size:20px}
+
+/* Checkers Board */
+.ck-board{display:grid;grid-template-columns:repeat(8,1fr);width:min(420px,84vw);aspect-ratio:1/1;margin:0 auto;border:3px solid #3B4E76;border-radius:10px;overflow:hidden}
+.ck-sq{display:grid;place-items:center;cursor:pointer;position:relative}
+.ck-sq.light{background:#E2E8F0}
+.ck-sq.dark{background:#1E293B}
+.ck-sq.sel{box-shadow:inset 0 0 0 3px #FBBF24}
+.ck-sq.valid::after{content:"";width:32%;height:32%;border-radius:50%;background:rgba(52,211,153,.85);box-shadow:0 0 10px #34D399}
+.ck-piece{width:76%;height:76%;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:900;box-shadow:0 3px 8px rgba(0,0,0,.45);transition:transform .12s}
+.ck-piece.p1{background:radial-gradient(circle at 30% 30%,#60A5FA,#2563EB);border:2px solid #DBEAFE;color:#fff}
+.ck-piece.ai{background:radial-gradient(circle at 30% 30%,#FB7185,#E11D48);border:2px solid #FFE4E6;color:#fff}
+
+@media (max-width:720px){
+  .qt-bar{top:108px}
+  .minimap-wrap{display:none}
+  .joy-zone{display:block}
+}
+</style>
+</head>
+<body>
+<canvas id="world"></canvas>
+
+<!-- Top HUD -->
+<div class="hud-top">
+  <div class="pill-card">
+    <div class="av-dot" id="hudAv">★</div>
+    <div>
+      <div class="p-name" id="hudName">Viajante</div>
+      <div class="p-sub" id="hudRank">Viajante · 1x</div>
+    </div>
+    <div class="rc-badge" id="hudRC">🪙 50 RC</div>
+  </div>
+
+  <div class="zone-banner">
+    <div class="zone-title" id="zoneTitle">🏛️ Praça Central</div>
+    <div class="zone-sub" id="zoneSub">Zona Pacífica · Social & Chat</div>
+  </div>
+
+  <div class="hud-actions">
+    <button type="button" class="hbtn gold" id="btnOpenChat">💬 Chat</button>
+    <button type="button" class="hbtn" id="btnBag">🎒 Mochila</button>
+    <button type="button" class="hbtn" id="btnMute">🔊</button>
+    <a class="hbtn" href="../../index.html#/mural">← Mapa</a>
+  </div>
+</div>
+
+<!-- Quick Travel Bar -->
+<div class="qt-bar" id="qtBar">
+  <button type="button" class="qt-btn" data-tp="praca">🏛️ Praça</button>
+  <button type="button" class="qt-btn" data-tp="trabalho">⚒️ Trabalho</button>
+  <button type="button" class="qt-btn" data-tp="mercado">🛒 Mercado</button>
+  <button type="button" class="qt-btn" data-tp="cartas">🃏 Cartas (21)</button>
+  <button type="button" class="qt-btn" data-tp="damas">♟️ Damas</button>
+  <button type="button" class="qt-btn" data-tp="arena">⚔️ Arena (Opcional)</button>
+</div>
+
+<!-- Minimap -->
+<div class="minimap-wrap"><canvas id="minimap" width="136" height="102"></canvas></div>
+
+<!-- Touch Joystick -->
+<div class="joy-zone" id="joyZone"><div class="joy-base"><div class="joy-knob" id="joyKnob"></div></div></div>
+
+<!-- Optional Combat HUD (only shown inside Floresta Selvagem) -->
+<div class="combat-hud" id="combatHud">
+  <span style="font-weight:800;font-size:12px">⚔️ Arena</span>
+  <div class="hp-bar"><div class="hp-fill" id="hpFill"></div></div>
+  <span id="hpTxt" style="font-size:12px;font-weight:800">100/100</span>
+  <button type="button" class="btn sm" id="btnAttack">⚡ Atacar</button>
+  <button type="button" class="btn sec sm" id="btnPotion">🧪 Poção (<span id="potCnt">0</span>)</button>
+</div>
+
+<!-- Interaction Prompt -->
+<button type="button" class="interact-prompt" id="interactPrompt">
+  <span class="key">E</span>
+  <span id="interactLabel">Interagir</span>
+</button>
+
+<!-- Toasts -->
+<div class="toast-box" id="toastBox"></div>
+
+<!-- Universal Modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="m-head">
+      <h2 id="modalTitle">ROCKET.VERSO</h2>
+      <button type="button" class="m-close" id="modalClose">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="../../assets/verso-chat.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ==================== STORAGE & ECONOMY ==================== */
+var EL_MAP = {
+  fogo:  { c1:"#F97316", c2:"#FBBF24", name:"Fogo Estelar" },
+  agua:  { c1:"#38BDF8", c2:"#60A5FA", name:"Água Lunar" },
+  terra: { c1:"#34D399", c2:"#A3E635", name:"Terra Asteroidal" },
+  ar:    { c1:"#A78BFA", c2:"#22D3EE", name:"Ar Nebular" },
+  eter:  { c1:"#F472B6", c2:"#E879F9", name:"Éter Cósmico" }
+};
+var ROMAN = ["","I","II","III","IV"];
+var UPGRADE_COSTS = [0, 150, 400, 900];
+var RANKS = [
+  { key:"viajante",   minEarned:0,    mult:1.0,  pt:"Viajante" },
+  { key:"explorador", minEarned:400,  mult:1.25, pt:"Explorador" },
+  { key:"navegador",  minEarned:1200, mult:1.5,  pt:"Navegador" },
+  { key:"guardiao",   minEarned:3000, mult:1.75, pt:"Guardião" },
+  { key:"comandante", minEarned:7000, mult:2.0,  pt:"Comandante Estelar" }
+];
+
+function lsGet(k, def){ try{ var v = JSON.parse(localStorage.getItem(k)||"null"); return v!=null ? v : def; }catch(e){ return def; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+function getProfile(){
+  var p = lsGet("rocketverso_profile", null);
+  if(p && p.name) return p;
+  return { name:"Viajante", serial:"#0000", element:"eter", tier:"viajante" };
+}
+function getCoins(){
+  var c = lsGet("rocketverso_coins", null);
+  if(!c || typeof c.balance !== "number"){
+    c = { balance:50, totalEarned:50, multiplier:1.0, history:[] };
+    lsSet("rocketverso_coins", c);
+  }
+  if(typeof c.totalEarned !== "number") c.totalEarned = c.balance;
+  if(typeof c.multiplier !== "number") c.multiplier = 1.0;
+  return c;
+}
+function getRank(coins){
+  var earned = coins.totalEarned || 0;
+  var rk = RANKS[0];
+  for(var i=0;i<RANKS.length;i++){ if(earned >= RANKS[i].minEarned) rk = RANKS[i]; }
+  return rk;
+}
+function addRC(baseAmount, reason, applyMult){
+  var c = getCoins();
+  var mult = applyMult ? Math.max(c.multiplier || 1, getRank(c).mult) : 1;
+  var gained = Math.max(1, Math.round(baseAmount * mult));
+  c.balance += gained;
+  c.totalEarned = (c.totalEarned || 0) + gained;
+  c.history = c.history || [];
+  c.history.unshift({ at:new Date().toISOString(), delta:gained, reason:reason });
+  if(c.history.length > 40) c.history.length = 40;
+  lsSet("rocketverso_coins", c);
+  refreshHUD();
+  return gained;
+}
+function spendRC(amount, reason){
+  var c = getCoins();
+  if(c.balance < amount) return { ok:false, missing: amount - c.balance };
+  c.balance -= amount;
+  c.history = c.history || [];
+  c.history.unshift({ at:new Date().toISOString(), delta:-amount, reason:reason });
+  if(c.history.length > 40) c.history.length = 40;
+  lsSet("rocketverso_coins", c);
+  refreshHUD();
+  return { ok:true, balance:c.balance };
+}
+function getUpgrades(){
+  var u = lsGet("rocketverso_upgrades", null);
+  if(!u || typeof u !== "object") u = { weapon:1, shield:1, badges:[], visited:[] };
+  u.weapon = Math.max(1, Math.min(4, u.weapon || 1));
+  u.shield = Math.max(1, Math.min(4, u.shield || 1));
+  if(!Array.isArray(u.badges)) u.badges = [];
+  if(!Array.isArray(u.visited)) u.visited = [];
+  return u;
+}
+function saveUpgrades(u){ lsSet("rocketverso_upgrades", u); return u; }
+
+function getInv(){
+  var def = {
+    resources:{ cristal:0, madeira:0, erva:0, engrenagem:0, essencia:0 },
+    items:{ pocao:0, amuleto:0 },
+    cosmetics:[],
+    activeAura:"none",
+    stats:{ workDone:0, sold:0, cardsWon:0, checkersWon:0, arenaKills:0 }
+  };
+  var inv = lsGet("rocketverso_inventory", null);
+  if(!inv || typeof inv !== "object") return def;
+  inv.resources = Object.assign({}, def.resources, inv.resources || {});
+  inv.items = Object.assign({}, def.items, inv.items || {});
+  inv.cosmetics = Array.isArray(inv.cosmetics) ? inv.cosmetics : [];
+  inv.activeAura = inv.activeAura || "none";
+  inv.stats = Object.assign({}, def.stats, inv.stats || {});
+  return inv;
+}
+function saveInv(inv){ lsSet("rocketverso_inventory", inv); return inv; }
+
+/* ==================== SOUND ==================== */
+var muted = localStorage.getItem("verso_mundo_muted") === "1";
+var ac = null;
+function beep(freq, dur, type, vol){
+  if(muted) return;
+  try{
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.04, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + (dur || 0.1));
+    o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime + (dur || 0.1));
+  }catch(e){}
+}
+function toast(msg){
+  var box = document.getElementById("toastBox");
+  var el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(function(){ el.remove(); }, 2800);
+}
+
+/* ==================== WORLD DEFINITION ==================== */
+var WORLD_W = 2400, WORLD_H = 1800;
+
+var ZONES = {
+  praca:    { id:"praca",    x:880,  y:600,  w:640, h:600, spawn:{x:1200,y:960},  color:"#38BDF8", icon:"🏛️", title:"Praça Central",     sub:"Zona Pacífica · Social & Chat (Zero Combate)" },
+  trabalho: { id:"trabalho", x:100,  y:100,  w:720, h:620, spawn:{x:460,y:440},   color:"#34D399", icon:"⚒️", title:"Vila do Trabalho",  sub:"Ofícios, Coleta de Recursos & Rocket Coins" },
+  mercado:  { id:"mercado",  x:1580, y:100,  w:720, h:620, spawn:{x:1940,y:450},  color:"#FBBF24", icon:"🛒", title:"Mercado & Feira",   sub:"Compre itens, equipamentos e venda seus recursos" },
+  salao:    { id:"salao",    x:100,  y:1080, w:800, h:620, spawn:{x:500,y:1390},  color:"#A78BFA", icon:"🃏", title:"Salão de Jogos",    sub:"Mesas de Cartas (21 Cósmico) & Damas (8×8)" },
+  arena:    { id:"arena",    x:1560, y:1080, w:740, h:620, spawn:{x:1700,y:1390}, color:"#F43F5E", icon:"⚔️", title:"Floresta Selvagem", sub:"Combate Opcional · Criaturas & Essências Raras" }
+};
+
+var STATIONS = [
+  { id:"work_cristal",  zone:"trabalho", x:280,  y:300, r:44, icon:"💎", label:"Colheita de Cristais",  action:"work", workType:"cristal" },
+  { id:"work_oficina",  zone:"trabalho", x:520,  y:260, r:44, icon:"🪵", label:"Oficina de Artesanato", action:"work", workType:"oficina" },
+  { id:"work_entregas", zone:"trabalho", x:660,  y:500, r:44, icon:"🌿", label:"Entregas & Ervas",      action:"work", workType:"entregas" },
+  { id:"market_stall",  zone:"mercado",  x:1940, y:330, r:52, icon:"🛒", label:"Banca do Mercado (Comprar & Vender)", action:"market" },
+  { id:"table_cards",   zone:"salao",    x:320,  y:1340, r:48, icon:"🃏", label:"Mesa de Cartas (21 Cósmico)", action:"cards" },
+  { id:"table_checkers",zone:"salao",    x:660,  y:1340, r:48, icon:"♟️", label:"Mesa de Damas (8×8)", action:"checkers" },
+  { id:"fountain_chat", zone:"praca",    x:1200, y:880,  r:56, icon:"💬", label:"Fonte Social (Abrir Chat Universal)", action:"chat" }
+];
+
+var NPCS = [
+  { name:"Abir #0001", el:"eter", x:1120, y:910, homeX:1120, homeY:910, vx:0, vy:0, timer:1.5, msgIdx:0,
+    msgs:["Bem-vindo à Praça Central!","Converse no Chat Universal quando quiser.","A Vila do Trabalho dá recursos ótimos!"] },
+  { name:"Lia #0014",  el:"agua", x:1310, y:850, homeX:1310, homeY:850, vx:0, vy:0, timer:2.2, msgIdx:0,
+    msgs:["Alguém anima uma partida de Damas?","Adoro a paz da Praça Central.","Comprei a Aura Estelar no Mercado!"] },
+  { name:"Téo #0027",  el:"terra", x:420, y:390, homeX:420, homeY:390, vx:0, vy:0, timer:1.8, msgIdx:0,
+    msgs:["Colher cristais rende bons RC!","O Amuleto +25% paga o investimento rápido.","Trabalho tranquilo e sem pressa."] },
+  { name:"Maya #0042", el:"fogo", x:1840, y:430, homeX:1840, homeY:430, vx:0, vy:0, timer:2.6, msgIdx:0,
+    msgs:["Mercado aberto! Venda seus recursos aqui.","Essência Selvagem vale 25 RC cada!","Confira as Auras Sociais na aba Comprar."] },
+  { name:"Kael #0058", el:"ar",   x:490,  y:1460, homeX:490, homeY:1460, vx:0, vy:0, timer:2.0, msgIdx:0,
+    msgs:["Bora um 21 Cósmico na mesa da esquerda?","A IA das Damas sabe fazer captura dupla!","Salão de Jogos: diversão sem combate."] }
+];
+
+// Decorative trees, flowers & lanterns generated deterministically
+var DECO = [];
+(function(){
+  var s = 421337;
+  function rnd(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }
+  for(var i=0;i<220;i++){
+    var x = 40 + rnd() * (WORLD_W - 80);
+    var y = 40 + rnd() * (WORLD_H - 80);
+    // Avoid blocking main paths & center plaza
+    if(Math.abs(x - 1200) < 90 || Math.abs(y - 900) < 90) continue;
+    var kind = rnd() < 0.45 ? "tree" : (rnd() < 0.8 ? "flower" : "lantern");
+    DECO.push({ x:x, y:y, kind:kind, scale:0.8 + rnd()*0.5, hue:Math.floor(rnd()*360) });
+  }
+})();
+
+/* ==================== PLAYER & COMBAT STATE ==================== */
+var prof = getProfile();
+var elInfo = EL_MAP[prof.element] || EL_MAP.eter;
+
+var player = {
+  x: 1200, y: 960, vx:0, vy:0, dir:1, step:0,
+  hp: 100, maxHp: 100, speedBoostUntil: 0,
+  attackCd: 0, hurtCd: 0
+};
+
+function syncPlayerStats(){
+  var up = getUpgrades();
+  var newMax = 100 + (up.shield - 1) * 35;
+  if(player.maxHp !== newMax){
+    player.maxHp = newMax;
+    player.hp = Math.min(player.hp + 35, player.maxHp);
+  }
+}
+syncPlayerStats();
+
+// Check URL ?zone=...
+(function(){
+  try{
+    var q = new URLSearchParams(location.search).get("zone");
+    if(q && ZONES[q]){
+      player.x = ZONES[q].spawn.x;
+      player.y = ZONES[q].spawn.y;
+    }
+  }catch(e){}
+})();
+
+var enemies = [];
+var floaters = [];
+var pulses = [];
+
+function spawnArenaEnemy(){
+  var az = ZONES.arena;
+  var ex = az.x + 160 + Math.random() * (az.w - 220);
+  var ey = az.y + 80 + Math.random() * (az.h - 160);
+  var strong = Math.random() < 0.3;
+  enemies.push({
+    x:ex, y:ey, r:strong ? 20 : 15,
+    hp: strong ? 75 : 42, maxHp: strong ? 75 : 42,
+    speed: strong ? 72 : 95,
+    dmg: strong ? 14 : 9,
+    color: strong ? "#F43F5E" : "#FB923C",
+    strong: strong
+  });
+}
+
+function addFloater(x, y, text, color){
+  floaters.push({ x:x, y:y, text:text, color:color || "#FBBF24", life:1.15 });
+}
+
+function getZoneAt(x, y){
+  for(var k in ZONES){
+    var z = ZONES[k];
+    if(x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) return z;
+  }
+  return { id:"estrada", icon:"🌿", title:"Trilhas do ROCKET.VERSO", sub:"Caminhos Pacíficos entre as 5 Zonas", color:"#94A3B8" };
+}
+
+/* ==================== INPUT (WASD / ARROWS / TOUCH JOYSTICK) ==================== */
+var keys = {};
+var joy = { active:false, dx:0, dy:0, id:null };
+var modalOpen = false;
+var nearbyStation = null;
+
+window.addEventListener("keydown", function(e){
+  if(modalOpen){
+    if(e.key === "Escape") closeModal();
+    return;
+  }
+  if(document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA")) return;
+  keys[e.key.toLowerCase()] = true;
+  if((e.key.toLowerCase() === "e" || e.key === " ") && nearbyStation){
+    e.preventDefault();
+    triggerStation(nearbyStation);
+  }
+});
+window.addEventListener("keyup", function(e){ keys[e.key.toLowerCase()] = false; });
+
+var joyZone = document.getElementById("joyZone");
+var joyKnob = document.getElementById("joyKnob");
+function updateJoy(clientX, clientY){
+  var rect = joyZone.getBoundingClientRect();
+  var cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
+  var dx = clientX - cx, dy = clientY - cy;
+  var dist = Math.hypot(dx, dy);
+  var maxR = 38;
+  if(dist > maxR){ dx = dx/dist*maxR; dy = dy/dist*maxR; }
+  joy.dx = dx / maxR; joy.dy = dy / maxR;
+  joyKnob.style.left = (35 + dx) + "px";
+  joyKnob.style.top  = (35 + dy) + "px";
+}
+joyZone.addEventListener("touchstart", function(e){ e.preventDefault(); joy.active=true; joy.id=e.changedTouches[0].identifier; updateJoy(e.changedTouches[0].clientX, e.changedTouches[0].clientY); }, {passive:false});
+joyZone.addEventListener("touchmove",  function(e){ e.preventDefault(); for(var i=0;i<e.changedTouches.length;i++){ if(e.changedTouches[i].identifier===joy.id) updateJoy(e.changedTouches[i].clientX, e.changedTouches[i].clientY); } }, {passive:false});
+function resetJoy(){ joy.active=false; joy.dx=0; joy.dy=0; joyKnob.style.left="35px"; joyKnob.style.top="35px"; }
+joyZone.addEventListener("touchend", resetJoy);
+joyZone.addEventListener("touchcancel", resetJoy);
+
+/* ==================== HUD & MODAL HELPERS ==================== */
+function refreshHUD(){
+  prof = getProfile();
+  elInfo = EL_MAP[prof.element] || EL_MAP.eter;
+  var c = getCoins();
+  var rk = getRank(c);
+  var inv = getInv();
+  document.getElementById("hudAv").style.background = "linear-gradient(135deg,"+elInfo.c1+","+elInfo.c2+")";
+  document.getElementById("hudAv").textContent = (prof.name||"V").charAt(0).toUpperCase();
+  document.getElementById("hudName").textContent = prof.name + " " + (prof.serial || "");
+  document.getElementById("hudRank").textContent = rk.pt + " · " + Math.max(c.multiplier||1, rk.mult) + "x";
+  document.getElementById("hudRC").textContent = "🪙 " + c.balance + " RC";
+  document.getElementById("potCnt").textContent = String(inv.items.pocao || 0);
+}
+refreshHUD();
+
+var modalBg = document.getElementById("modalBg");
+var modalTitle = document.getElementById("modalTitle");
+var modalBody = document.getElementById("modalBody");
+function openModal(title, html){
+  modalOpen = true;
+  keys = {};
+  modalTitle.textContent = title;
+  modalBody.innerHTML = html;
+  modalBg.classList.add("open");
+}
+function closeModal(){
+  modalOpen = false;
+  modalBg.classList.remove("open");
+}
+document.getElementById("modalClose").onclick = closeModal;
+modalBg.onclick = function(e){ if(e.target === modalBg) closeModal(); };
+
+function openChatDrawer(){
+  var fab = document.getElementById("rvc-fab");
+  if(fab) fab.click();
+  else toast("Chat Universal disponível no botão inferior direito.");
+}
+document.getElementById("btnOpenChat").onclick = openChatDrawer;
+document.getElementById("btnMute").onclick = function(){
+  muted = !muted;
+  localStorage.setItem("verso_mundo_muted", muted ? "1" : "0");
+  this.textContent = muted ? "🔇" : "🔊";
+};
+document.getElementById("btnMute").textContent = muted ? "🔇" : "🔊";
+document.getElementById("btnBag").onclick = openBagModal;
+document.getElementById("interactPrompt").onclick = function(){ if(nearbyStation) triggerStation(nearbyStation); };
+
+// Quick Travel Buttons
+document.querySelectorAll("[data-tp]").forEach(function(b){
+  b.onclick = function(){
+    var dest = b.getAttribute("data-tp");
+    if(dest === "cartas"){
+      player.x = 320; player.y = 1400;
+      openCardsModal();
+    } else if(dest === "damas"){
+      player.x = 660; player.y = 1400;
+      openCheckersModal();
+    } else if(ZONES[dest]){
+      player.x = ZONES[dest].spawn.x;
+      player.y = ZONES[dest].spawn.y;
+      beep(520, 0.08, "triangle", 0.04);
+    }
+  };
+});
+
+function triggerStation(st){
+  if(st.action === "chat") openChatDrawer();
+  else if(st.action === "work") openWorkModal(st.workType);
+  else if(st.action === "market") openMarketModal("sell");
+  else if(st.action === "cards") openCardsModal();
+  else if(st.action === "checkers") openCheckersModal();
+}
+
+/* ==================== 1. MOCHILA (INVENTORY) ==================== */
+var RES_META = {
+  cristal:    { icon:"💎", name:"Cristal Cósmico",  price:12 },
+  madeira:    { icon:"🪵", name:"Madeira Nobre",    price:10 },
+  erva:       { icon:"🌿", name:"Erva Cósmica",     price:11 },
+  engrenagem: { icon:"⚙️", name:"Engrenagem Fina",  price:15 },
+  essencia:   { icon:"✨", name:"Essência Selvagem",price:25 }
+};
+var AURA_META = {
+  dourada:  { name:"Aura Dourada",   price:80,  color:"#FBBF24" },
+  estelar:  { name:"Aura Estelar",   price:140, color:"#38BDF8" },
+  arcoiris: { name:"Aura Arco-Íris", price:220, color:"#F472B6" }
+};
+
+function openBagModal(){
+  var inv = getInv();
+  var up = getUpgrades();
+  var resHtml = Object.keys(RES_META).map(function(k){
+    var m = RES_META[k], qty = inv.resources[k] || 0;
+    return '<div class="item-card"><div class="item-row"><b>'+m.icon+' '+m.name+'</b><b>x'+qty+'</b></div><div class="muted">Valor no Mercado: '+m.price+' RC</div></div>';
+  }).join("");
+
+  var auraBtns = '<button type="button" class="btn sm '+(inv.activeAura==="none"?"green":"sec")+'" data-eq-aura="none">Sem Aura</button>'
+    + inv.cosmetics.map(function(a){
+      var am = AURA_META[a];
+      return am ? '<button type="button" class="btn sm '+(inv.activeAura===a?"green":"sec")+'" data-eq-aura="'+a+'">'+am.name+'</button>' : '';
+    }).join("");
+
+  openModal("🎒 Mochila & Estatísticas",
+    '<div class="grid-2">'+resHtml+'</div>'
+    +'<div class="item-card" style="margin-top:12px">'
+      +'<div class="item-row"><b>🧪 Poções de Energia: '+(inv.items.pocao||0)+'</b><b>🍀 Amuleto +25%: '+(inv.items.amuleto>0?"Ativo":"Não possui")+'</b></div>'
+      +'<div class="muted">Equipamentos (Arena): Armas '+ROMAN[up.weapon]+' · Escudos '+ROMAN[up.shield]+'</div>'
+      +'<div class="muted">Atividades: '+inv.stats.workDone+' trabalhos · '+inv.stats.cardsWon+' vitórias no 21 · '+inv.stats.checkersWon+' vitórias em Damas · '+inv.stats.arenaKills+' criaturas na Arena</div>'
+    +'</div>'
+    +'<div class="item-card" style="margin-top:10px"><b>✨ Auras Sociais</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">'+auraBtns+'</div></div>'
+  );
+  modalBody.querySelectorAll("[data-eq-aura]").forEach(function(b){
+    b.onclick = function(){
+      var i2 = getInv();
+      i2.activeAura = b.getAttribute("data-eq-aura");
+      saveInv(i2);
+      toast("Aura atualizada!");
+      openBagModal();
+    };
+  });
+}
+
+/* ==================== 2. VILA DO TRABALHO ==================== */
+var WORK_JOBS = {
+  cristal:  { title:"💎 Colheita de Cristais",  desc:"Clique 4 vezes no botão para lapidar cristais puros da mina pacífica.", res:"cristal",    baseRC:8 },
+  oficina:  { title:"🪵 Oficina de Artesanato", desc:"Clique 4 vezes para montar peças de madeira nobre e engrenagens.",       res:"madeira",    baseRC:10, altRes:"engrenagem" },
+  entregas: { title:"🌿 Entregas & Ervas",      desc:"Clique 4 vezes para colher ervas cósmicas e entregar aos moradores.",    res:"erva",       baseRC:9 }
+};
+
+function openWorkModal(type){
+  var job = WORK_JOBS[type] || WORK_JOBS.cristal;
+  var inv = getInv();
+  var bonusTxt = inv.items.amuleto > 0 ? " (com +25% do Amuleto!)" : "";
+  var clicks = 0, need = 4;
+
+  openModal(job.title,
+    '<p class="muted" style="margin:0 0 8px">'+job.desc+bonusTxt+'</p>'
+    +'<div class="work-prog"><div class="work-fill" id="wkFill"></div></div>'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'
+      +'<span id="wkStatus" class="muted">Progresso: 0 / '+need+'</span>'
+      +'<button type="button" class="btn green" id="wkBtn">⚒️ Trabalhar</button>'
+    +'</div>'
+  );
+
+  document.getElementById("wkBtn").onclick = function(){
+    clicks++;
+    beep(440 + clicks*90, 0.07, "triangle", 0.04);
+    var pct = Math.min(100, Math.round((clicks/need)*100));
+    document.getElementById("wkFill").style.width = pct + "%";
+    document.getElementById("wkStatus").textContent = "Progresso: " + clicks + " / " + need;
+    if(clicks >= need){
+      var i2 = getInv();
+      var resKey = (job.altRes && Math.random() < 0.45) ? job.altRes : job.res;
+      var qty = 1 + (Math.random() < 0.3 ? 1 : 0);
+      i2.resources[resKey] = (i2.resources[resKey] || 0) + qty;
+      i2.stats.workDone = (i2.stats.workDone || 0) + 1;
+      saveInv(i2);
+      var base = i2.items.amuleto > 0 ? Math.round(job.baseRC * 1.25) : job.baseRC;
+      var earned = addRC(base, "Trabalho: " + job.title, true);
+      beep(880, 0.14, "sine", 0.05);
+      toast("+" + earned + " RC e +" + qty + " " + RES_META[resKey].icon + " " + RES_META[resKey].name + "!");
+      addFloater(player.x, player.y - 30, "+" + earned + " RC", "#34D399");
+      clicks = 0;
+      document.getElementById("wkFill").style.width = "0%";
+      document.getElementById("wkStatus").textContent = "Concluído! Clique novamente para fazer outro turno.";
+    }
+  };
+}
+
+/* ==================== 3. MERCADO & FEIRA (COMPRAR & VENDER) ==================== */
+function openMarketModal(tab){
+  var inv = getInv();
+  var up = getUpgrades();
+  var c = getCoins();
+
+  var tabsHtml = '<div class="tabs">'
+    +'<button type="button" class="tab '+(tab==="sell"?"on":"")+'" data-mtab="sell">💰 Vender Recursos</button>'
+    +'<button type="button" class="tab '+(tab==="buy"?"on":"")+'" data-mtab="buy">🛒 Comprar Itens & Auras</button>'
+    +'<span style="margin-left:auto;align-self:center;font-weight:900;color:#FBBF24">Saldo: 🪙 '+c.balance+' RC</span>'
+    +'</div>';
+
+  var bodyHtml = "";
+  if(tab === "sell"){
+    var totalVal = 0;
+    var cards = Object.keys(RES_META).map(function(k){
+      var m = RES_META[k], qty = inv.resources[k] || 0;
+      totalVal += qty * m.price;
+      return '<div class="item-card">'
+        +'<div class="item-row"><b>'+m.icon+' '+m.name+'</b><span class="muted">x'+qty+'</span></div>'
+        +'<div class="item-row"><span style="color:#FBBF24;font-weight:800">'+m.price+' RC / un</span>'
+        +'<button type="button" class="btn sm" data-sell="'+k+'" '+(qty<=0?"disabled":"")+'>Vender Tudo ('+(qty*m.price)+' RC)</button></div>'
+      +'</div>';
+    }).join("");
+    bodyHtml = '<div class="grid-2">'+cards+'</div>'
+      +'<div style="margin-top:14px;display:flex;justify-content:flex-end">'
+      +'<button type="button" class="btn green" id="btnSellAll" '+(totalVal<=0?"disabled":"")+'>💰 Vender Todo o Estoque (+'+totalVal+' RC)</button></div>';
+  } else {
+    var wCost = UPGRADE_COSTS[up.weapon], sCost = UPGRADE_COSTS[up.shield];
+    var buyCards = ''
+      +'<div class="item-card"><div class="item-row"><b>🧪 Poção de Energia</b><b>30 RC</b></div>'
+        +'<div class="muted">Restaura 100% do HP na Arena ou dá velocidade extra (+30% por 60s). Possui: '+(inv.items.pocao||0)+'</div>'
+        +'<button type="button" class="btn sm" data-buy="pocao">Comprar (30 RC)</button></div>'
+      +'<div class="item-card"><div class="item-row"><b>🍀 Amuleto de Coleta +25%</b><b>120 RC</b></div>'
+        +'<div class="muted">Bônus permanente de +25% RC em todas as estações da Vila do Trabalho.</div>'
+        +(inv.items.amuleto>0 ? '<span class="muted" style="color:#34D399;font-weight:800">✓ Já adquirido</span>' : '<button type="button" class="btn sm" data-buy="amuleto">Comprar (120 RC)</button>')
+      +'</div>'
+      +'<div class="item-card"><div class="item-row"><b>⚔️ Armas · Nível '+ROMAN[up.weapon]+'</b><b>'+(wCost?wCost+' RC':'MÁX')+'</b></div>'
+        +'<div class="muted">Aumenta o dano dos seus ataques na Floresta Selvagem (Arena opcional).</div>'
+        +(wCost ? '<button type="button" class="btn sm" data-buy="up_weapon">Evoluir '+ROMAN[up.weapon]+'→'+ROMAN[up.weapon+1]+' ('+wCost+' RC)</button>' : '<span class="muted" style="color:#34D399;font-weight:800">✓ Nível Máximo</span>')
+      +'</div>'
+      +'<div class="item-card"><div class="item-row"><b>🛡️ Escudos · Nível '+ROMAN[up.shield]+'</b><b>'+(sCost?sCost+' RC':'MÁX')+'</b></div>'
+        +'<div class="muted">Aumenta sua vida máxima na Floresta Selvagem (+35 HP por nível).</div>'
+        +(sCost ? '<button type="button" class="btn sm" data-buy="up_shield">Evoluir '+ROMAN[up.shield]+'→'+ROMAN[up.shield+1]+' ('+sCost+' RC)</button>' : '<span class="muted" style="color:#34D399;font-weight:800">✓ Nível Máximo</span>')
+      +'</div>';
+
+    var auraCards = Object.keys(AURA_META).map(function(ak){
+      var am = AURA_META[ak], owned = inv.cosmetics.indexOf(ak) >= 0;
+      return '<div class="item-card"><div class="item-row"><b style="color:'+am.color+'">✨ '+am.name+'</b><b>'+am.price+' RC</b></div>'
+        +'<div class="muted">Efeito visual social ao redor do seu Avatar no Mundo Aberto.</div>'
+        +(owned
+          ? '<button type="button" class="btn sm '+(inv.activeAura===ak?"green":"sec")+'" data-eq-aura="'+ak+'">'+(inv.activeAura===ak?"✓ Equipada":"Equipar")+'</button>'
+          : '<button type="button" class="btn sm" data-buy-aura="'+ak+'">Comprar ('+am.price+' RC)</button>')
+      +'</div>';
+    }).join("");
+
+    bodyHtml = '<div class="grid-2">'+buyCards+auraCards+'</div>';
+  }
+
+  openModal("🛒 Mercado & Feira", tabsHtml + bodyHtml);
+
+  modalBody.querySelectorAll("[data-mtab]").forEach(function(b){
+    b.onclick = function(){ openMarketModal(b.getAttribute("data-mtab")); };
+  });
+  modalBody.querySelectorAll("[data-sell]").forEach(function(b){
+    b.onclick = function(){
+      var k = b.getAttribute("data-sell"), i2 = getInv(), qty = i2.resources[k] || 0;
+      if(qty <= 0) return;
+      var val = qty * RES_META[k].price;
+      i2.resources[k] = 0; i2.stats.sold = (i2.stats.sold||0) + qty;
+      saveInv(i2);
+      addRC(val, "Venda: " + qty + "x " + RES_META[k].name, false);
+      beep(920, 0.1, "sine", 0.05);
+      toast("Vendido! +" + val + " RC");
+      openMarketModal("sell");
+    };
+  });
+  var sellAllBtn = document.getElementById("btnSellAll");
+  if(sellAllBtn){
+    sellAllBtn.onclick = function(){
+      var i2 = getInv(), sum = 0, cnt = 0;
+      Object.keys(RES_META).forEach(function(k){
+        var q = i2.resources[k] || 0;
+        if(q > 0){ sum += q * RES_META[k].price; cnt += q; i2.resources[k] = 0; }
+      });
+      if(sum <= 0) return;
+      i2.stats.sold = (i2.stats.sold||0) + cnt;
+      saveInv(i2);
+      addRC(sum, "Venda em lote no Mercado", false);
+      beep(1040, 0.14, "sine", 0.05);
+      toast("Todo o estoque vendido! +" + sum + " RC");
+      openMarketModal("sell");
+    };
+  }
+  modalBody.querySelectorAll("[data-buy]").forEach(function(b){
+    b.onclick = function(){
+      var what = b.getAttribute("data-buy");
+      if(what === "pocao"){
+        var sp = spendRC(30, "Mercado: Poção de Energia");
+        if(!sp.ok){ toast("Faltam " + sp.missing + " RC!"); return; }
+        var i2 = getInv(); i2.items.pocao = (i2.items.pocao||0) + 1; saveInv(i2);
+        toast("🧪 Poção de Energia comprada!");
+      } else if(what === "amuleto"){
+        var sp2 = spendRC(120, "Mercado: Amuleto de Coleta +25%");
+        if(!sp2.ok){ toast("Faltam " + sp2.missing + " RC!"); return; }
+        var i3 = getInv(); i3.items.amuleto = 1; saveInv(i3);
+        toast("🍀 Amuleto de Coleta +25% ativado!");
+      } else if(what === "up_weapon" || what === "up_shield"){
+        var kind = what === "up_weapon" ? "weapon" : "shield";
+        var u2 = getUpgrades(), cost = UPGRADE_COSTS[u2[kind]];
+        if(!cost) return;
+        var sp3 = spendRC(cost, "Equipamento " + kind);
+        if(!sp3.ok){ toast("Faltam " + sp3.missing + " RC!"); return; }
+        u2[kind] += 1; saveUpgrades(u2); syncPlayerStats();
+        toast("Equipamento evoluído para Nível " + ROMAN[u2[kind]] + "!");
+      }
+      beep(740, 0.1, "triangle", 0.05);
+      openMarketModal("buy");
+    };
+  });
+  modalBody.querySelectorAll("[data-buy-aura]").forEach(function(b){
+    b.onclick = function(){
+      var ak = b.getAttribute("data-buy-aura"), am = AURA_META[ak];
+      var sp = spendRC(am.price, "Mercado: " + am.name);
+      if(!sp.ok){ toast("Faltam " + sp.missing + " RC!"); return; }
+      var i2 = getInv();
+      if(i2.cosmetics.indexOf(ak) < 0) i2.cosmetics.push(ak);
+      i2.activeAura = ak;
+      saveInv(i2);
+      beep(960, 0.12, "sine", 0.05);
+      toast("✨ " + am.name + " comprada e equipada!");
+      openMarketModal("buy");
+    };
+  });
+  modalBody.querySelectorAll("[data-eq-aura]").forEach(function(b){
+    b.onclick = function(){
+      var i2 = getInv(); i2.activeAura = b.getAttribute("data-eq-aura"); saveInv(i2);
+      toast("Aura equipada!");
+      openMarketModal("buy");
+    };
+  });
+}
+
+/* ==================== 4. JOGO DE CARTAS (21 CÓSMICO / BLACKJACK) ==================== */
+var bj = { deck:[], player:[], dealer:[], bet:10, active:false, msg:"Escolha sua aposta e comece a rodada." };
+
+function makeDeck(){
+  var suits = ["♠","♥","♦","♣"], vals = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"], d = [];
+  for(var s=0;s<4;s++) for(var v=0;v<vals.length;v++) d.push({ v:vals[v], s:suits[s], red:(suits[s]==="♥"||suits[s]==="♦") });
+  for(var i=d.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t=d[i]; d[i]=d[j]; d[j]=t; }
+  return d;
+}
+function handValue(hand){
+  var sum = 0, aces = 0;
+  for(var i=0;i<hand.length;i++){
+    var v = hand[i].v;
+    if(v === "A"){ sum += 11; aces++; }
+    else if(v === "K" || v === "Q" || v === "J") sum += 10;
+    else sum += parseInt(v, 10);
+  }
+  while(sum > 21 && aces > 0){ sum -= 10; aces--; }
+  return sum;
+}
+function cardHtml(c, hidden){
+  if(hidden) return '<div class="card-ui back">★</div>';
+  return '<div class="card-ui '+(c.red?"red":"")+'"><span>'+c.v+'</span><span style="align-self:flex-end">'+c.s+'</span></div>';
+}
+
+function openCardsModal(){
+  renderCardsModal();
+}
+function renderCardsModal(){
+  var c = getCoins();
+  var pv = bj.player.length ? handValue(bj.player) : 0;
+  var dv = bj.dealer.length ? (bj.active ? handValue([bj.dealer[0]]) : handValue(bj.dealer)) : 0;
+
+  var betBtns = [0, 10, 25, 50].map(function(b){
+    return '<button type="button" class="tab '+(bj.bet===b?"on":"")+'" data-bj-bet="'+b+'" '+(bj.active?"disabled":"")+'>'+(b===0?"0 RC (Treino)":b+" RC")+'</button>';
+  }).join("");
+
+  var html = ''
+    +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">'
+      +'<div class="tabs" style="margin:0">'+betBtns+'</div>'
+      +'<b style="color:#FBBF24">🪙 '+c.balance+' RC</b>'
+    +'</div>'
+    +'<div class="bj-table">'
+      +'<div class="muted" style="color:#A7F3D0">Dealer ('+(bj.dealer.length ? (bj.active ? dv+" + ?" : dv) : 0)+')</div>'
+      +'<div class="bj-hand">' + bj.dealer.map(function(card, idx){ return cardHtml(card, bj.active && idx===1); }).join("") + '</div>'
+      +'<div class="muted" style="color:#FDE68A;margin-top:8px">Sua Mão ('+pv+')</div>'
+      +'<div class="bj-hand">' + bj.player.map(function(card){ return cardHtml(card, false); }).join("") + '</div>'
+    +'</div>'
+    +'<p style="font-weight:800;margin:0 0 12px">'+esc(bj.msg)+'</p>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+      +(!bj.active
+        ? '<button type="button" class="btn green" id="bjDeal">🃏 Nova Rodada</button>'
+        : '<button type="button" class="btn" id="bjHit">➕ Pedir Carta</button>'
+          +'<button type="button" class="btn sec" id="bjStand">✋ Parar</button>'
+          +(bj.player.length===2 && bj.bet>0 && c.balance>=bj.bet ? '<button type="button" class="btn sec" id="bjDouble">⚡ Dobrar (+'+bj.bet+' RC)</button>' : ''))
+    +'</div>';
+
+  openModal("🃏 21 Cósmico — Mesa de Cartas", html);
+
+  modalBody.querySelectorAll("[data-bj-bet]").forEach(function(btn){
+    btn.onclick = function(){ bj.bet = parseInt(btn.getAttribute("data-bj-bet"),10); renderCardsModal(); };
+  });
+  var dealBtn = document.getElementById("bjDeal");
+  if(dealBtn) dealBtn.onclick = function(){
+    if(bj.bet > 0){
+      var sp = spendRC(bj.bet, "21 Cósmico: Aposta");
+      if(!sp.ok){ bj.msg = "Saldo insuficiente: faltam " + sp.missing + " RC. Use 0 RC (Treino) ou trabalhe na Vila!"; renderCardsModal(); return; }
+    }
+    bj.deck = makeDeck();
+    bj.player = [bj.deck.pop(), bj.deck.pop()];
+    bj.dealer = [bj.deck.pop(), bj.deck.pop()];
+    bj.active = true;
+    bj.msg = "Sua vez: Pedir Carta ou Parar?";
+    beep(540, 0.08, "triangle", 0.04);
+    if(handValue(bj.player) === 21) finishBJ(true);
+    else renderCardsModal();
+  };
+  var hitBtn = document.getElementById("bjHit");
+  if(hitBtn) hitBtn.onclick = function(){
+    bj.player.push(bj.deck.pop());
+    beep(620, 0.07, "triangle", 0.04);
+    if(handValue(bj.player) >= 21) finishBJ(false);
+    else renderCardsModal();
+  };
+  var standBtn = document.getElementById("bjStand");
+  if(standBtn) standBtn.onclick = function(){ finishBJ(false); };
+  var dblBtn = document.getElementById("bjDouble");
+  if(dblBtn) dblBtn.onclick = function(){
+    var sp = spendRC(bj.bet, "21 Cósmico: Dobrar");
+    if(!sp.ok) return;
+    bj.bet *= 2;
+    bj.player.push(bj.deck.pop());
+    finishBJ(false);
+  };
+}
+
+function finishBJ(natural){
+  bj.active = false;
+  var pv = handValue(bj.player);
+  if(pv <= 21){
+    while(handValue(bj.dealer) < 17) bj.dealer.push(bj.deck.pop());
+  }
+  var dv = handValue(bj.dealer);
+  var inv = getInv();
+  if(pv > 21){
+    bj.msg = "Estourou com " + pv + "! O Dealer venceu desta vez.";
+    beep(220, 0.16, "sawtooth", 0.04);
+  } else if(dv > 21 || pv > dv){
+    inv.stats.cardsWon = (inv.stats.cardsWon || 0) + 1;
+    saveInv(inv);
+    if(bj.bet === 0){
+      var bonus = addRC(5, "21 Cósmico (Treino)", false);
+      bj.msg = "Você venceu ("+pv+" vs "+dv+")! Bônus de treino: +"+bonus+" RC!";
+    } else {
+      var payout = natural ? Math.round(bj.bet * 2.5) : bj.bet * 2;
+      addRC(payout, "21 Cósmico: Vitória", false);
+      bj.msg = (natural ? "21 NATURAL! " : "Você venceu! ") + "("+pv+" vs "+dv+") → Recebeu +"+payout+" RC!";
+    }
+    beep(880, 0.15, "sine", 0.05);
+  } else if(pv === dv){
+    if(bj.bet > 0) addRC(bj.bet, "21 Cósmico: Empate (devolução)", false);
+    bj.msg = "Empate ("+pv+" vs "+dv+")! Sua aposta foi devolvida.";
+    beep(520, 0.1, "sine", 0.04);
+  } else {
+    bj.msg = "Dealer venceu ("+dv+" vs "+pv+"). Tente outra rodada!";
+    beep(240, 0.14, "sawtooth", 0.04);
+  }
+  renderCardsModal();
+}
+
+/* ==================== 5. JOGO DE DAMAS (CHECKERS 8x8) ==================== */
+var ck = { board:[], turn:1, sel:null, moves:[], mustJumpFrom:null, status:"Sua vez! Peças azuis movem para cima.", over:false };
+
+function initCheckers(){
+  var b = [];
+  for(var r=0;r<8;r++){
+    b[r] = [];
+    for(var c=0;c<8;c++){
+      if((r+c)%2 === 1){
+        if(r < 3) b[r][c] = -1;      // AI (rose)
+        else if(r > 4) b[r][c] = 1;  // Player (blue)
+        else b[r][c] = 0;
+      } else b[r][c] = 0;
+    }
+  }
+  ck = { board:b, turn:1, sel:null, moves:[], mustJumpFrom:null, status:"Sua vez! Clique em uma peça azul.", over:false };
+}
+initCheckers();
+
+function getPieceMoves(board, r, c, onlyJumps){
+  var p = board[r][c];
+  if(!p) return [];
+  var team = p > 0 ? 1 : -1;
+  var king = Math.abs(p) === 2;
+  var dirs = king ? [[-1,-1],[-1,1],[1,-1],[1,1]] : (team === 1 ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]]);
+  var jumps = [], steps = [];
+  for(var i=0;i<dirs.length;i++){
+    var dr = dirs[i][0], dc = dirs[i][1];
+    var nr = r + dr, nc = c + dc;
+    if(nr<0||nr>7||nc<0||nc>7) continue;
+    if(board[nr][nc] === 0 && !onlyJumps){
+      steps.push({ fr:r, fc:c, tr:nr, tc:nc, cap:null });
+    } else if(board[nr][nc] * team < 0){
+      var jr = nr + dr, jc = nc + dc;
+      if(jr>=0&&jr<=7&&jc>=0&&jc<=7 && board[jr][jc] === 0){
+        jumps.push({ fr:r, fc:c, tr:jr, tc:jc, cap:{r:nr, c:nc} });
+      }
+    }
+  }
+  return jumps.length ? jumps : (onlyJumps ? [] : steps);
+}
+
+function getAllTeamMoves(board, team){
+  var allJumps = [], allSteps = [];
+  for(var r=0;r<8;r++) for(var c=0;c<8;c++){
+    if(board[r][c] * team > 0){
+      var m = getPieceMoves(board, r, c, false);
+      for(var i=0;i<m.length;i++){
+        if(m[i].cap) allJumps.push(m[i]);
+        else allSteps.push(m[i]);
+      }
+    }
+  }
+  return allJumps.length ? allJumps : allSteps;
+}
+
+function applyCheckersMove(m){
+  var p = ck.board[m.fr][m.fc];
+  ck.board[m.fr][m.fc] = 0;
+  ck.board[m.tr][m.tc] = p;
+  if(m.cap) ck.board[m.cap.r][m.cap.c] = 0;
+  var promoted = false;
+  if(p === 1 && m.tr === 0){ ck.board[m.tr][m.tc] = 2; promoted = true; }
+  if(p === -1 && m.tr === 7){ ck.board[m.tr][m.tc] = -2; promoted = true; }
+  beep(m.cap ? 760 : 480, 0.08, "triangle", 0.04);
+
+  // Multi-capture check
+  if(m.cap && !promoted){
+    var more = getPieceMoves(ck.board, m.tr, m.tc, true);
+    if(more.length > 0){
+      ck.mustJumpFrom = { r:m.tr, c:m.tc };
+      if(ck.turn === 1){
+        ck.sel = { r:m.tr, c:m.tc };
+        ck.moves = more;
+        ck.status = "Captura múltipla disponível! Continue pulando.";
+        renderCheckersModal();
+      } else {
+        setTimeout(function(){ applyCheckersMove(more[0]); }, 280);
+      }
+      return;
+    }
+  }
+  ck.mustJumpFrom = null;
+  ck.sel = null;
+  ck.moves = [];
+  ck.turn = -ck.turn;
+
+  // Check win/loss
+  var nextMoves = getAllTeamMoves(ck.board, ck.turn);
+  if(nextMoves.length === 0){
+    ck.over = true;
+    if(ck.turn === -1){
+      var inv = getInv(); inv.stats.checkersWon = (inv.stats.checkersWon||0) + 1; saveInv(inv);
+      var gained = addRC(35, "Damas: Vitória", true);
+      ck.status = "🏆 Vitória nas Damas! Você ganhou +" + gained + " RC!";
+      beep(920, 0.2, "sine", 0.05);
+    } else {
+      var part = addRC(10, "Damas: Participação", false);
+      ck.status = "A IA venceu desta vez! Você ganhou +" + part + " RC pela partida.";
+      beep(260, 0.16, "sawtooth", 0.04);
+    }
+    renderCheckersModal();
+    return;
+  }
+
+  if(ck.turn === -1){
+    ck.status = "IA pensando...";
+    renderCheckersModal();
+    setTimeout(aiCheckersTurn, 340);
+  } else {
+    ck.status = "Sua vez! Peças azuis.";
+    renderCheckersModal();
+  }
+}
+
+function aiCheckersTurn(){
+  if(ck.over || ck.turn !== -1) return;
+  var moves = getAllTeamMoves(ck.board, -1);
+  if(!moves.length) return;
+  // Smart heuristic: prefer captures, promotions, and center control
+  moves.sort(function(a, b){
+    var sa = (a.cap ? 50 : 0) + (a.tr === 7 ? 30 : 0) + (3.5 - Math.abs(3.5 - a.tc)) + Math.random()*3;
+    var sb = (b.cap ? 50 : 0) + (b.tr === 7 ? 30 : 0) + (3.5 - Math.abs(3.5 - b.tc)) + Math.random()*3;
+    return sb - sa;
+  });
+  applyCheckersMove(moves[0]);
+}
+
+function openCheckersModal(){ renderCheckersModal(); }
+function renderCheckersModal(){
+  var squares = [];
+  for(var r=0;r<8;r++) for(var c=0;c<8;c++){
+    var dark = (r+c)%2 === 1;
+    var isSel = ck.sel && ck.sel.r===r && ck.sel.c===c;
+    var isVal = ck.moves.some(function(m){ return m.tr===r && m.tc===c; });
+    var p = ck.board[r][c];
+    var pieceHtml = "";
+    if(p !== 0){
+      var cls = p > 0 ? "p1" : "ai";
+      pieceHtml = '<div class="ck-piece '+cls+'">'+(Math.abs(p)===2 ? "👑" : "")+'</div>';
+    }
+    squares.push('<div class="ck-sq '+(dark?"dark":"light")+(isSel?" sel":"")+(isVal?" valid":"")+'" data-r="'+r+'" data-c="'+c+'">'+pieceHtml+'</div>');
+  }
+  openModal("♟️ Damas Clássicas (8×8)",
+    '<p style="font-weight:800;margin:0 0 10px;text-align:center">'+esc(ck.status)+'</p>'
+    +'<div class="ck-board">'+squares.join("")+'</div>'
+    +'<div style="display:flex;justify-content:center;gap:10px;margin-top:12px">'
+      +'<button type="button" class="btn sec sm" id="ckReset">🔄 Nova Partida</button>'
+    +'</div>'
+  );
+  document.getElementById("ckReset").onclick = function(){ initCheckers(); renderCheckersModal(); };
+  modalBody.querySelectorAll(".ck-sq").forEach(function(sq){
+    sq.onclick = function(){
+      if(ck.over || ck.turn !== 1) return;
+      var r = parseInt(sq.getAttribute("data-r"),10), c = parseInt(sq.getAttribute("data-c"),10);
+      var mv = ck.moves.filter(function(m){ return m.tr===r && m.tc===c; })[0];
+      if(mv){ applyCheckersMove(mv); return; }
+      if(ck.mustJumpFrom) return;
+      if(ck.board[r][c] > 0){
+        var all = getAllTeamMoves(ck.board, 1);
+        var pieceMoves = all.filter(function(m){ return m.fr===r && m.fc===c; });
+        ck.sel = { r:r, c:c };
+        ck.moves = pieceMoves;
+        renderCheckersModal();
+      }
+    };
+  });
+}
+
+/* ==================== OPTIONAL ARENA COMBAT ==================== */
+function doArenaAttack(){
+  var z = getZoneAt(player.x, player.y);
+  if(z.id !== "arena" || player.attackCd > 0) return;
+  var up = getUpgrades();
+  var dmg = 18 + (up.weapon - 1) * 12;
+  var range = 105 + (up.weapon - 1) * 14;
+  player.attackCd = 0.38;
+  pulses.push({ x:player.x, y:player.y, r:16, maxR:range, life:0.25 });
+  beep(360 + up.weapon*60, 0.09, "triangle", 0.05);
+
+  for(var i=enemies.length-1; i>=0; i--){
+    var e = enemies[i];
+    if(Math.hypot(e.x - player.x, e.y - player.y) <= range + e.r){
+      e.hp -= dmg;
+      addFloater(e.x, e.y - 16, "-" + dmg, "#FB7185");
+      if(e.hp <= 0){
+        enemies.splice(i, 1);
+        var rc = addRC(e.strong ? 14 : 7, "Arena: Criatura", true);
+        var inv = getInv();
+        inv.stats.arenaKills = (inv.stats.arenaKills||0) + 1;
+        if(Math.random() < (e.strong ? 0.85 : 0.45)){
+          inv.resources.essencia = (inv.resources.essencia||0) + 1;
+          addFloater(e.x, e.y - 34, "+1 ✨ Essência", "#E879F9");
+        }
+        saveInv(inv);
+        addFloater(e.x, e.y - 18, "+" + rc + " RC", "#FBBF24");
+        beep(840, 0.1, "sine", 0.04);
+      }
+    }
+  }
+}
+
+document.getElementById("btnAttack").onclick = doArenaAttack;
+document.getElementById("btnPotion").onclick = function(){
+  var inv = getInv();
+  if((inv.items.pocao || 0) <= 0){ toast("Sem poções! Compre no Mercado por 30 RC."); return; }
+  inv.items.pocao -= 1;
+  saveInv(inv);
+  player.hp = player.maxHp;
+  player.speedBoostUntil = performance.now() + 60000;
+  refreshHUD();
+  beep(780, 0.15, "sine", 0.05);
+  toast("🧪 HP 100% restaurado + Velocidade extra!");
+};
+
+/* ==================== CANVAS RENDER & GAME LOOP ==================== */
+var cv = document.getElementById("world"), ctx = cv.getContext("2d");
+var mm = document.getElementById("minimap"), mctx = mm.getContext("2d");
+var W = 0, H = 0, DPR = 1;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+}
+window.addEventListener("resize", resize);
+resize();
+
+var cam = { x: player.x - W/2, y: player.y - H/2 };
+var lastT = performance.now();
+var spawnTimer = 0;
+
+function drawCurupiraAvatar(x, y, elKey, name, aura, step, isPlayer){
+  var info = EL_MAP[elKey] || EL_MAP.eter;
+  var bob = Math.sin(step * 8) * 2.5;
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Social Aura (if equipped)
+  if(aura && aura !== "none"){
+    var t = performance.now() * 0.004;
+    var auraCol = aura === "dourada" ? "#FBBF24" : (aura === "estelar" ? "#38BDF8" : "hsl("+((t*80)%360)+",90%,65%)");
+    ctx.strokeStyle = auraCol;
+    ctx.lineWidth = 3;
+    ctx.globalAlpha = 0.65 + Math.sin(t*2)*0.2;
+    ctx.beginPath();
+    ctx.arc(0, 4, 24 + Math.sin(t*3)*2, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // Shadow
+  ctx.fillStyle = "rgba(0,0,0,0.35)";
+  ctx.beginPath(); ctx.ellipse(0, 17, 14, 6, 0, 0, Math.PI*2); ctx.fill();
+
+  // Body cloak
+  ctx.fillStyle = "#162038";
+  ctx.strokeStyle = info.c1;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(-11, -2 + bob, 22, 18, 7); ctx.fill(); ctx.stroke();
+
+  // Head
+  ctx.fillStyle = "#FDE68A";
+  ctx.beginPath(); ctx.arc(0, -8 + bob, 11, 0, Math.PI*2); ctx.fill();
+
+  // Flaming Curupira Hair
+  ctx.fillStyle = info.c1;
+  ctx.beginPath();
+  ctx.moveTo(-11, -11 + bob);
+  ctx.quadraticCurveTo(-8, -28 + bob, 0, -23 + bob);
+  ctx.quadraticCurveTo(6, -31 + bob, 11, -12 + bob);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = info.c2;
+  ctx.beginPath();
+  ctx.moveTo(-6, -13 + bob);
+  ctx.quadraticCurveTo(0, -25 + bob, 6, -13 + bob);
+  ctx.closePath();
+  ctx.fill();
+
+  // Glowing Eyes
+  ctx.fillStyle = "#0B0E17";
+  ctx.beginPath(); ctx.arc(-4, -8 + bob, 2, 0, Math.PI*2); ctx.arc(4, -8 + bob, 2, 0, Math.PI*2); ctx.fill();
+
+  // Name tag
+  ctx.font = "700 11px system-ui,sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = isPlayer ? "#FBBF24" : "#E2E8F0";
+  ctx.fillText(name, 0, -31 + bob);
+  ctx.restore();
+}
+
+function update(dt){
+  var now = performance.now();
+  // Movement
+  var mx = 0, my = 0;
+  if(!modalOpen){
+    if(keys["w"] || keys["arrowup"]) my -= 1;
+    if(keys["s"] || keys["arrowdown"]) my += 1;
+    if(keys["a"] || keys["arrowleft"]) mx -= 1;
+    if(keys["d"] || keys["arrowright"]) mx += 1;
+    if(joy.active){ mx += joy.dx; my += joy.dy; }
+  }
+  var len = Math.hypot(mx, my);
+  var spd = now < player.speedBoostUntil ? 290 : 225;
+  if(len > 0.05){
+    mx /= Math.max(1, len); my /= Math.max(1, len);
+    player.x = Math.max(30, Math.min(WORLD_W - 30, player.x + mx * spd * dt));
+    player.y = Math.max(30, Math.min(WORLD_H - 30, player.y + my * spd * dt));
+    player.step += dt * 1.4;
+  }
+
+  // Smooth camera
+  var tx = Math.max(0, Math.min(WORLD_W - W, player.x - W/2));
+  var ty = Math.max(0, Math.min(WORLD_H - H, player.y - H/2));
+  cam.x += (tx - cam.x) * Math.min(1, dt * 8);
+  cam.y += (ty - cam.y) * Math.min(1, dt * 8);
+
+  // NPCs gentle wander
+  for(var i=0;i<NPCS.length;i++){
+    var n = NPCS[i];
+    n.timer -= dt;
+    if(n.timer <= 0){
+      n.timer = 2.4 + Math.random() * 2.8;
+      n.msgIdx = (n.msgIdx + 1) % n.msgs.length;
+      var ang = Math.random() * Math.PI * 2;
+      n.vx = Math.cos(ang) * 26;
+      n.vy = Math.sin(ang) * 26;
+    }
+    n.x += n.vx * dt; n.y += n.vy * dt;
+    if(Math.hypot(n.x - n.homeX, n.y - n.homeY) > 65){
+      n.vx = (n.homeX - n.x) * 0.5;
+      n.vy = (n.homeY - n.y) * 0.5;
+    }
+  }
+
+  // Zone detection
+  var curZone = getZoneAt(player.x, player.y);
+  document.getElementById("zoneTitle").textContent = curZone.icon + " " + curZone.title;
+  document.getElementById("zoneSub").textContent = curZone.sub;
+
+  // Nearby interactive station
+  nearbyStation = null;
+  var bestD = 92;
+  for(var s=0;s<STATIONS.length;s++){
+    var d = Math.hypot(player.x - STATIONS[s].x, player.y - STATIONS[s].y);
+    if(d < bestD){ bestD = d; nearbyStation = STATIONS[s]; }
+  }
+  var promptEl = document.getElementById("interactPrompt");
+  if(nearbyStation && !modalOpen){
+    promptEl.style.display = "inline-flex";
+    document.getElementById("interactLabel").textContent = nearbyStation.icon + " " + nearbyStation.label;
+  } else {
+    promptEl.style.display = "none";
+  }
+
+  // Optional Combat Zone (ONLY inside Floresta Selvagem)
+  var combatHud = document.getElementById("combatHud");
+  if(curZone.id === "arena"){
+    combatHud.style.display = "inline-flex";
+    if(player.attackCd > 0) player.attackCd -= dt;
+    if(player.hurtCd > 0) player.hurtCd -= dt;
+    spawnTimer -= dt;
+    if(spawnTimer <= 0 && enemies.length < 6){
+      spawnArenaEnemy();
+      spawnTimer = 2.6;
+    }
+    var az = ZONES.arena;
+    for(var ei=0; ei<enemies.length; ei++){
+      var e = enemies[ei];
+      var dx = player.x - e.x, dy = player.y - e.y, ed = Math.hypot(dx, dy) || 1;
+      e.x = Math.max(az.x + 24, Math.min(az.x + az.w - 24, e.x + (dx/ed) * e.speed * dt));
+      e.y = Math.max(az.y + 24, Math.min(az.y + az.h - 24, e.y + (dy/ed) * e.speed * dt));
+      if(ed < e.r + 16 && player.hurtCd <= 0){
+        player.hp = Math.max(0, player.hp - e.dmg);
+        player.hurtCd = 0.7;
+        addFloater(player.x, player.y - 24, "-" + e.dmg + " HP", "#F43F5E");
+        beep(180, 0.14, "sawtooth", 0.05);
+        if(player.hp <= 0){
+          player.hp = player.maxHp;
+          player.x = ZONES.praca.spawn.x;
+          player.y = ZONES.praca.spawn.y;
+          enemies = [];
+          toast("Você descansou e voltou com segurança à Praça Central (0 RC perdido).");
+          break;
+        }
+      }
+    }
+    // Auto-attack pulse when enemy is close
+    if(player.attackCd <= 0 && enemies.some(function(en){ return Math.hypot(en.x-player.x, en.y-player.y) < 110; })){
+      doArenaAttack();
+    }
+    document.getElementById("hpFill").style.width = Math.round((player.hp/player.maxHp)*100) + "%";
+    document.getElementById("hpTxt").textContent = Math.ceil(player.hp) + "/" + player.maxHp;
+  } else {
+    combatHud.style.display = "none";
+    if(enemies.length) enemies = [];
+    if(player.hp < player.maxHp) player.hp = Math.min(player.maxHp, player.hp + 15 * dt);
+  }
+
+  // Floaters & pulses
+  for(var fi=floaters.length-1; fi>=0; fi--){
+    floaters[fi].y -= 28 * dt;
+    floaters[fi].life -= dt;
+    if(floaters[fi].life <= 0) floaters.splice(fi, 1);
+  }
+  for(var pi=pulses.length-1; pi>=0; pi--){
+    pulses[pi].life -= dt;
+    pulses[pi].r += (pulses[pi].maxR - pulses[pi].r) * dt * 12;
+    if(pulses[pi].life <= 0) pulses.splice(pi, 1);
+  }
+}
+
+function draw(){
+  ctx.save();
+  ctx.scale(DPR, DPR);
+
+  // Grass base
+  ctx.fillStyle = "#122620";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.translate(-cam.x, -cam.y);
+
+  // Subtle world grid
+  ctx.strokeStyle = "rgba(255,255,255,0.03)";
+  ctx.lineWidth = 1;
+  for(var gx=0; gx<=WORLD_W; gx+=120){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,WORLD_H); ctx.stroke(); }
+  for(var gy=0; gy<=WORLD_H; gy+=120){ ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(WORLD_W,gy); ctx.stroke(); }
+
+  // Cobblestone paths connecting zones
+  ctx.fillStyle = "#2A3244";
+  ctx.fillRect(1155, 280, 90, 1240);
+  ctx.fillRect(360, 855, 1680, 90);
+  ctx.fillRect(420, 400, 740, 70);
+  ctx.fillRect(1240, 400, 720, 70);
+  ctx.fillRect(420, 1340, 740, 70);
+  ctx.fillRect(1240, 1340, 460, 70);
+
+  // Draw the 5 Zones
+  for(var zk in ZONES){
+    var z = ZONES[zk];
+    ctx.fillStyle = zk === "praca" ? "#1E293B" : (zk === "salao" ? "#261B38" : (zk === "mercado" ? "#2B2216" : (zk === "arena" ? "#2A141D" : "#152B24")));
+    ctx.strokeStyle = z.color;
+    ctx.lineWidth = zk === "arena" ? 4 : 2.5;
+    if(zk === "arena") ctx.setLineDash([12, 8]);
+    ctx.beginPath(); ctx.roundRect(z.x, z.y, z.w, z.h, 24); ctx.fill(); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Zone Header Label on ground
+    ctx.fillStyle = z.color;
+    ctx.font = "900 18px system-ui,sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(z.icon + " " + z.title.toUpperCase(), z.x + 22, z.y + 36);
+  }
+
+  // Praça Central Fountain
+  var ft = performance.now() * 0.003;
+  ctx.fillStyle = "#334155";
+  ctx.beginPath(); ctx.arc(1200, 880, 46, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#0EA5E9";
+  ctx.beginPath(); ctx.arc(1200, 880, 34, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.5)";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(1200, 880, 12 + Math.sin(ft)*6, 0, Math.PI*2); ctx.stroke();
+
+  // Decorations
+  for(var di=0; di<DECO.length; di++){
+    var d = DECO[di];
+    if(d.x < cam.x - 60 || d.x > cam.x + W + 60 || d.y < cam.y - 60 || d.y > cam.y + H + 60) continue;
+    if(d.kind === "tree"){
+      ctx.fillStyle = "#4A2E1B"; ctx.fillRect(d.x - 4, d.y, 8, 16);
+      ctx.fillStyle = "#1E5631"; ctx.beginPath(); ctx.arc(d.x, d.y - 6, 18 * d.scale, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#2E7D32"; ctx.beginPath(); ctx.arc(d.x - 4, d.y - 11, 12 * d.scale, 0, Math.PI*2); ctx.fill();
+    } else if(d.kind === "flower"){
+      ctx.fillStyle = "hsl("+d.hue+",80%,68%)";
+      ctx.beginPath(); ctx.arc(d.x, d.y, 4, 0, Math.PI*2); ctx.fill();
+    } else {
+      ctx.fillStyle = "rgba(251,191,36,0.22)";
+      ctx.beginPath(); ctx.arc(d.x, d.y, 18, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#FBBF24";
+      ctx.beginPath(); ctx.arc(d.x, d.y, 4.5, 0, Math.PI*2); ctx.fill();
+    }
+  }
+
+  // Interactive Stations
+  for(var si=0; si<STATIONS.length; si++){
+    var st = STATIONS[si];
+    var near = nearbyStation && nearbyStation.id === st.id;
+    ctx.fillStyle = near ? "rgba(251,191,36,0.24)" : "rgba(15,23,42,0.75)";
+    ctx.strokeStyle = near ? "#FBBF24" : "#38BDF8";
+    ctx.lineWidth = near ? 3 : 2;
+    ctx.beginPath(); ctx.arc(st.x, st.y, st.r * 0.72, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.font = "24px system-ui,sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(st.icon, st.x, st.y + 8);
+    ctx.font = "700 12px system-ui,sans-serif";
+    ctx.fillStyle = "#EEF2F8";
+    ctx.fillText(st.label, st.x, st.y + st.r * 0.72 + 16);
+  }
+
+  // NPCs + Cozy Chat Bubbles
+  for(var ni=0; ni<NPCS.length; ni++){
+    var n = NPCS[ni];
+    drawCurupiraAvatar(n.x, n.y, n.el, n.name, "none", performance.now()*0.002 + ni, false);
+    if(Math.hypot(player.x - n.x, player.y - n.y) < 340){
+      var msg = n.msgs[n.msgIdx];
+      ctx.font = "600 11px system-ui,sans-serif";
+      var tw = ctx.measureText(msg).width + 16;
+      ctx.fillStyle = "rgba(15,22,38,0.88)";
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(n.x - tw/2, n.y - 62, tw, 22, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#E2E8F0";
+      ctx.textAlign = "center";
+      ctx.fillText(msg, n.x, n.y - 47);
+    }
+  }
+
+  // Arena Enemies
+  for(var ei=0; ei<enemies.length; ei++){
+    var e = enemies[ei];
+    ctx.fillStyle = e.color;
+    ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(e.x - 5, e.y - 3, 3, 0, Math.PI*2); ctx.arc(e.x + 5, e.y - 3, 3, 0, Math.PI*2); ctx.fill();
+    // HP bar
+    ctx.fillStyle = "#1E293B"; ctx.fillRect(e.x - 16, e.y - e.r - 10, 32, 4);
+    ctx.fillStyle = "#34D399"; ctx.fillRect(e.x - 16, e.y - e.r - 10, 32 * Math.max(0, e.hp/e.maxHp), 4);
+  }
+
+  // Attack Pulses
+  for(var pi=0; pi<pulses.length; pi++){
+    var p = pulses[pi];
+    ctx.strokeStyle = "rgba(251,191,36," + (p.life * 3) + ")";
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.stroke();
+  }
+
+  // Player Avatar
+  var curInv = getInv();
+  drawCurupiraAvatar(player.x, player.y, prof.element, prof.name, curInv.activeAura, player.step, true);
+
+  // Floating rewards
+  for(var fi=0; fi<floaters.length; fi++){
+    var f = floaters[fi];
+    ctx.globalAlpha = Math.min(1, f.life * 1.4);
+    ctx.font = "900 14px system-ui,sans-serif";
+    ctx.fillStyle = f.color;
+    ctx.textAlign = "center";
+    ctx.fillText(f.text, f.x, f.y);
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.restore();
+
+  // Minimap
+  mctx.fillStyle = "#0B1120";
+  mctx.fillRect(0, 0, mm.width, mm.height);
+  var sx = mm.width / WORLD_W, sy = mm.height / WORLD_H;
+  for(var mk in ZONES){
+    var mz = ZONES[mk];
+    mctx.fillStyle = mz.color;
+    mctx.globalAlpha = 0.35;
+    mctx.fillRect(mz.x*sx, mz.y*sy, mz.w*sx, mz.h*sy);
+    mctx.globalAlpha = 1;
+  }
+  mctx.fillStyle = "#FBBF24";
+  mctx.beginPath(); mctx.arc(player.x*sx, player.y*sy, 3.5, 0, Math.PI*2); mctx.fill();
+}
+
+function loop(now){
+  var dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+window.addEventListener("storage", refreshHUD);
+})();
+</script>
+</body>
+</html>
