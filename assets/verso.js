@@ -701,6 +701,15 @@ function renderCofre(ctx){
     +'</section>'
 
     +'<section class="blk no-print" style="padding-top:10px">'
+      +'<div class="panel" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;border-left:3px solid #22C55E">'
+        +'<div><span class="tag" style="border-color:rgba(34,197,94,.45);color:#86EFAC">'+(pt?"Comunidade de Membros · WhatsApp":"Members Community · WhatsApp")+'</span>'
+        +'<h3 style="margin:8px 0 4px">ROCKET.VERSO — Hall dos Viajantes</h3>'
+        +'<p class="kv" style="margin:0">'+(pt?"Grupo oficial no WhatsApp para membros trocarem ideias, acompanharem bastidores, Provas de Navegação e novidades da ROCKET.DEV.":"Official WhatsApp group for members to connect, follow behind-the-scenes updates, Navigation Trials and ROCKET.DEV releases.")+'</p></div>'
+        +'<a class="btn" href="https://chat.whatsapp.com/Hoyxj1stT5rI8Fzhz7MGHG" target="_blank" rel="noopener noreferrer">'+(pt?"Entrar no grupo dos membros":"Join members group")+'</a>'
+      +'</div>'
+    +'</section>'
+
+    +'<section class="blk no-print" style="padding-top:10px">'
       +'<div class="sec-h"><div><h2>'+(pt?"Votação de Roadmap":"Roadmap Voting")+'</h2><p>'+(pt?"Escolha o que você gostaria de ver primeiro. Seu voto fica salvo neste dispositivo (sem contagens inventadas).":"Pick what you want to see first. Your vote is saved on this device (no invented vote counts).")+'</p></div></div>'
       +'<div class="rv-roadmap" id="rvRoadmap">'+ROADMAP_ITEMS.map(function(it){
         var on = votes.indexOf(it.id) >= 0;
