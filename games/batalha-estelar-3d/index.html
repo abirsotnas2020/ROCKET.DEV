@@ -444,4 +444,6 @@ function frame(now){requestAnimationFrame(frame);if(!lastNow){lastNow=now;return
 addEventListener("resize",resize);resize();updTxt();setState("menu");requestAnimationFrame(frame);
 window.__bg={st:function(){return{state:state,stage:stage,T:T,shield:shield,score:score,boss:boss?{hp:boss.hp,mh:boss.mh,go:boss.go}:null,qf:qf,ents:E.filter(function(e){return e.a}).length,w:W,h:H}},start:startStage,god:function(v){god=v},speed:function(n){ts=n},fire:function(){firing=false;shoot()},skip:function(s){T=s},killBoss:function(){if(boss)killE(boss,true)},setAuto:function(v){save.auto=v},move:function(x,y){inp.tx=x;inp.ty=y},save:save,E:E,get px(){return px},get py(){return py}};
 })();
-</script></body></html>
+</script><script src="../../assets/verso-coins-bridge.js" defer></script>
+<script src="../../assets/verso-chat.js" defer></script>
+</body></html>

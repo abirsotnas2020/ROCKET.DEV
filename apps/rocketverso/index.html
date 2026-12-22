@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ROCKET.VERSO — App do Viajante</title>
 <meta name="theme-color" content="#0B0E17">
-<meta name="description" content="App instalável do ROCKET.VERSO: Mundo Aberto Social, Avatar, Rocket Coins, Equipamentos e Chat Universal.">
+<meta name="description" content="App instalável do ROCKET.VERSO: Salão de Jogos, Avatar, Rocket Coins, Equipamentos e Chat Universal.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <style>
@@ -40,7 +40,7 @@
     <div class="row">
       <button type="button" class="btn ghost sm" id="btnInstall" style="display:none">📲 Instalar App</button>
       <a class="btn ghost sm" href="../../index.html#/cofre">🔐 Cofre</a>
-      <a class="btn ghost sm" href="../../index.html#/mural">🗺️ Mapa</a>
+      <a class="btn ghost sm" href="../../index.html#/mural">🎮 Jogos</a>
     </div>
   </header>
 
@@ -81,10 +81,10 @@ function paint(){
   if(!prof){
     app.innerHTML = '<section class="card" style="text-align:center;padding:32px">'
       +'<h1>'+(pt?"Bem-vindo ao ROCKET.VERSO":"Welcome to ROCKET.VERSO")+'</h1>'
-      +'<p class="muted">'+(pt?"Entre gratuitamente como Viajante no Portal para receber 50 Rocket Coins, seu Avatar e explorar o Mundo Aberto.":"Join free as a Traveler in the Portal to receive 50 Rocket Coins, your Avatar, and explore the Open World.")+'</p>'
+      +'<p class="muted">'+(pt?"Entre gratuitamente como Viajante no Portal para receber 50 Rocket Coins e seu Avatar. Depois é só jogar no Salão de Jogos para ganhar mais Rocket Coins.":"Join free as a Traveler in the Portal to receive 50 Rocket Coins and your Avatar. Then play in the Game Hall to earn more Rocket Coins.")+'</p>'
       +'<div class="row" style="justify-content:center;margin-top:16px">'
       +'<a class="btn" href="../../index.html#/portal">🌌 '+(pt?"Entrar no Portal (Gratuito)":"Enter Portal (Free)")+'</a>'
-      +'<a class="btn ghost" href="../../games/verso-mundo/index.html">🌿 '+(pt?"Abrir Mundo Aberto":"Open World")+'</a></div></section>';
+      +'<a class="btn ghost" href="../../index.html#/mural">🎮 '+(pt?"Ver Salão de Jogos":"See Game Hall")+'</a></div></section>';
     return;
   }
 
@@ -94,14 +94,15 @@ function paint(){
   var up = RV.getUpgrades();
   var seed = prof.avatarSeed || prof.key || prof.serial;
   var ROMAN = ["","I","II","III","IV"];
-  var zones = RV.WORLD_ZONES || RV.PLANETS;
+  var games = RV.GAMES || [];
 
-  var zoneCards = zones.map(function(z){
+  var gameCards = games.map(function(g){
     return '<div class="zone">'
-      +'<div class="row" style="justify-content:space-between"><b>'+(z.icon||"🌿")+' '+esc(pt?z.namePt:z.nameEn)+'</b><span class="tag" style="color:#34D399">'+(pt?"Livre":"Free")+'</span></div>'
-      +'<span class="muted">'+esc(pt?z.descPt:z.descEn)+'</span>'
+      +'<div class="row" style="justify-content:space-between"><b>'+(g.icon||"🎮")+' '+esc(pt?g.namePt:g.nameEn)+'</b><span class="tag" style="color:#34D399">'+(pt?"Livre":"Free")+'</span></div>'
+      +'<span class="muted">'+esc(pt?g.subPt:g.subEn)+'</span>'
+      +'<span style="font-size:12.5px;color:#FDE68A">🪙 '+esc(pt?g.earnPt:g.earnEn)+'</span>'
       +'<div class="row" style="margin-top:auto">'
-        +'<a class="btn sm" href="../../'+esc(z.dest)+'">'+(pt?"Entrar na Zona":"Enter Zone")+'</a>'
+        +'<a class="btn sm" href="../../games/'+esc(g.id)+'/index.html">🎮 '+(pt?"Jogar e ganhar RC":"Play & earn RC")+'</a>'
       +'</div></div>';
   }).join("");
 
@@ -122,29 +123,22 @@ function paint(){
         +'<div><span class="tag" style="color:'+rk.color+'">'+esc(pt?rk.pt:rk.en)+'</span><span class="tag" style="color:'+el.color+'">'+esc(pt?el.pt:el.en)+'</span></div>'
         +'<div class="rc">🪙 '+coins.balance+' RC</div>'
         +'<div class="muted">'+(coins.totalEarned||coins.balance)+' RC '+(pt?"acumulados":"earned")+' · '+coins.multiplier+'x</div>'
-        +'<div class="row" style="margin-top:10px"><a class="btn" href="../../games/verso-mundo/index.html">🌍 '+(pt?"Entrar no Mundo Aberto":"Enter Open World")+'</a></div>'
+        +'<div class="row" style="margin-top:10px"><a class="btn" href="../../games/malandragem/index.html">🃏 '+(pt?"Jogar Malandragem (Cartas)":"Play Malandragem (Cards)")+'</a>'
+        +'<a class="btn ghost" href="../../index.html#/mural">🎮 '+(pt?"Salão de Jogos":"Game Hall")+'</a></div>'
       +'</div>'
     +'</section>'
 
     +'<section class="card">'
-      +'<h2 style="margin:0 0 6px;font-size:18px">🗺️ '+(pt?"5 Zonas do Mundo Aberto":"5 Open World Zones")+'</h2>'
-      +'<p class="muted">'+(pt?"Ambiente pacífico e sociável com trabalho, mercado, cartas, damas e arena opcional. Entrada 100% livre.":"Peaceful social hub with work, market, cards, checkers, and optional arena. 100% free entry.")+'</p>'
-      +'<div class="grid">'+zoneCards+'</div>'
+      +'<h2 style="margin:0 0 6px;font-size:18px">🎮 '+(pt?"Jogos do ROCKET.VERSO — jogue e ganhe Rocket Coins":"ROCKET.VERSO Games — play and earn Rocket Coins")+'</h2>'
+      +'<p class="muted">'+(pt?"Todos os jogos têm entrada livre e o Chat Universal (público e privado). Os RC ganhos recebem seu multiplicador e o total acumulado sobe sua patente.":"Every game has free entry and the Universal Chat (public & private). Earned RC gets your multiplier and total earned RC raises your rank.")+'</p>'
+      +'<div class="grid">'+gameCards+'</div>'
     +'</section>'
 
     +'<section class="card">'
       +'<h2 style="margin:0 0 6px;font-size:18px">🛡️ '+(pt?"Equipamentos & Insígnias":"Equipment & Badges")+'</h2>'
-      +'<p class="muted">'+(pt?"Upgrades aplicados na Floresta Selvagem (Arena opcional).":"Upgrades active in the Wild Forest (optional Arena).")+'</p>'
+      +'<p class="muted">'+(pt?"Evolua Armas e Escudos com Rocket Coins e desbloqueie insígnias que aparecem no chat.":"Upgrade Weapons and Shields with Rocket Coins and unlock badges shown in chat.")+'</p>'
       +'<div class="grid">'+upRow("weapon","Armas","Weapons")+upRow("shield","Escudos","Shields")+'</div>'
       +'<div id="upBox" class="muted" style="margin-top:8px"></div>'
-    +'</section>'
-
-    +'<section class="card">'
-      +'<h2 style="margin:0 0 6px;font-size:18px">🕹️ '+(pt?"Mesas Arcade Clássicas (Bônus)":"Classic Arcade Tables (Bonus)")+'</h2>'
-      +'<div class="row">'
-        +'<a class="btn ghost sm" href="../../games/verso-orbita/index.html">🌀 '+(pt?"Corrida Orbital":"Orbital Run")+'</a>'
-        +'<a class="btn ghost sm" href="../../games/verso-constelacao/index.html">✨ '+(pt?"Constelação":"Constellation")+'</a>'
-      +'</div>'
     +'</section>';
 
   app.querySelectorAll("[data-up]").forEach(function(b){

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1a14">
+<title>Malandragem — Pôquer de Boteco</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="su-h" viewBox="0 0 100 100"><path fill="currentColor" d="M50 92 C22 68 2 50 2 30 C2 14 14 3 28 3 C38 3 46 9 50 18 C54 9 62 3 72 3 C86 3 98 14 98 30 C98 50 78 68 50 92 Z"/></symbol>
+    <symbol id="su-d" viewBox="0 0 100 100"><path fill="currentColor" d="M50 2 L88 50 L50 98 L12 50 Z"/></symbol>
+    <symbol id="su-s" viewBox="0 0 100 100"><path fill="currentColor" d="M50 2 C62 22 98 40 98 62 C98 77 87 86 74 86 C65 86 58 82 54 76 C55 87 60 94 68 98 L32 98 C40 94 45 87 46 76 C42 82 35 86 26 86 C13 86 2 77 2 62 C2 40 38 22 50 2 Z"/></symbol>
+    <symbol id="su-c" viewBox="0 0 100 100"><g fill="currentColor"><circle cx="50" cy="27" r="23"/><circle cx="25" cy="58" r="23"/><circle cx="75" cy="58" r="23"/><path d="M46 58 C46 78 40 90 32 98 L68 98 C60 90 54 78 54 58 Z"/></g></symbol>
+  </defs>
+</svg>
+<div id="wrap">
+<canvas id="bg"></canvas>
+<div id="stage" class="L">
+  <div id="shake">
+    <div id="panel" class="hidden">
+      <div id="blindBox">
+        <div id="blindName"></div>
+        <div class="blindRow"><img id="blindPic" alt=""><div><div class="lbl" data-t="target"></div><div id="targetV">300</div><div id="rewardV"></div></div></div>
+        <div id="bossRule"></div>
+      </div>
+      <div id="scoreBox"><div class="lbl" data-t="score"></div><div id="scoreV">0</div></div>
+      <div id="hmBox">
+        <div id="hmName">&nbsp;</div>
+        <div class="hmRow"><div id="chipsV" class="chipsBox">0</div><div class="times">×</div><div id="multV" class="multBox">0</div></div>
+      </div>
+      <div id="cntBox">
+        <div class="cnt hands"><div class="lbl" data-t="hands"></div><div id="handsV">4</div></div>
+        <div class="cnt discards"><div class="lbl" data-t="discards"></div><div id="discV">3</div></div>
+        <div class="cnt money"><div class="lbl" data-t="money"></div><div id="moneyV">$4</div></div>
+        <div class="cnt ante"><div class="lbl" data-t="ante"></div><div id="anteV">1/6</div></div>
+      </div>
+    </div>
+    <div id="jokers" class="hidden"></div>
+    <div id="jokCount" class="hidden">0/5</div>
+    <div id="handLabel"></div>
+    <div id="cards"></div>
+    <div id="deckPile" class="hidden"><div class="back"></div><div class="back b2"></div><div class="back b3"></div><span id="deckCount">52/52</span></div>
+    <div id="actions" class="hidden">
+      <button id="btnPlayHand" class="act play" data-t="playHand"></button>
+      <div class="sortBox"><div class="lbl" data-t="sort"></div><button id="btnSortR" class="act sort" data-t="sortRank"></button><button id="btnSortS" class="act sort" data-t="sortSuit"></button></div>
+      <button id="btnDiscard" class="act disc" data-t="discard"></button>
+    </div>
+    <div id="hudBtns" class="hidden">
+      <button id="btnTable" class="hud" data-t="hands"></button>
+      <button id="btnPause" class="hud icon" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      <button id="btnMute" class="hud icon" aria-label="Sound"></button>
+    </div>
+    <!-- in-run overlays -->
+    <div id="blindSel" class="ov region hidden"></div>
+    <div id="cashout" class="ov region hidden"></div>
+    <div id="shop" class="ov region hidden"></div>
+    <div id="tutor" class="hidden"><img id="tutorPic" alt=""><div><p id="tutorTxt"></p><button id="tutorBtn" data-t="gotIt"></button></div></div>
+  </div>
+  <canvas id="fx"></canvas>
+  <div id="popups"></div>
+  <div id="tip" class="hidden"></div>
+  <!-- full screens -->
+  <div id="title" class="ov full">
+    <div id="titleCards"></div>
+    <h1 id="logo"></h1>
+    <p id="tagline" class="tagline" data-t="tagline"></p>
+    <p id="storyT" class="story" data-t="story"></p>
+    <div class="tbtns">
+      <button id="btnPlay" class="big" data-t="play"></button>
+      <div class="row"><button id="btnHow" class="btn2" data-t="how"></button><button id="btnAlbum" class="btn2" data-t="album"></button></div>
+    </div>
+    <p id="statsLine" class="stats"></p>
+    <div class="row small"><button id="btnLang" class="pill">PT | EN</button><button id="btnSoundT" class="pill"></button></div>
+    <p class="credit"><a href="https://roketdev.itch.io" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">ROKET.DEV</a> · v1.0</p>
+  </div>
+  <div id="deckSel" class="ov full hidden"></div>
+  <div id="album" class="ov full hidden"></div>
+  <div id="how" class="ov full hidden"></div>
+  <div id="handTbl" class="ov full dim hidden"></div>
+  <div id="pick" class="ov full dim hidden"></div>
+  <div id="pause" class="ov full dim hidden"></div>
+  <div id="over" class="ov full dim hidden"></div>
+  <div id="toast" class="hidden"></div>
+</div>
+</div>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+<script src="../../assets/verso-coins-bridge.js" defer></script>
+<script src="../../assets/verso-chat.js" defer></script>
+</body>
+</html>

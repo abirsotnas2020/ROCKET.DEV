@@ -1,4 +1,4 @@
-const CACHE = "rocketverso-pwa-v2";
+const CACHE = "rocketverso-pwa-v3";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "../../assets/verso.js", "../../assets/verso-chat.js"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
