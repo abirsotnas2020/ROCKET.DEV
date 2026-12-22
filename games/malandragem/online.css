@@ -1,0 +1,122 @@
+/* MALANDRAGEM ONLINE — lobby + mesa PVP (dentro do #stage escalado) */
+#moRoot{position:absolute;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 45%,#1d4a36 0,#0d241b 55%,#06100c 100%);color:#fff;font-family:inherit;display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+#moRoot.hidden{display:none}
+#moRoot button{font-family:inherit}
+.moTitleRow .btn2{font-size:17px;padding:10px 18px}
+.P .moTitleRow .btn2{font-size:21px;padding:12px 20px}
+.moTitleRow .moOn{background:linear-gradient(#3f8fe0,#2459a8);box-shadow:0 4px 0 #12294f}
+.moTitleRow .moRm{background:linear-gradient(#b45ad8,#7a2fa0);box-shadow:0 4px 0 #3d1552}
+.moTitleRow .moSt{background:#2a3a48}
+#moOnlineBadge{position:absolute;top:18px;right:22px;font-weight:900;font-size:15px;letter-spacing:2px;color:#7dffb0;background:rgba(0,0,0,.45);border:2px solid #7dffb0;border-radius:20px;padding:4px 12px;animation:moPulse 1.8s ease-in-out infinite}
+.P #moOnlineBadge{top:14px;right:14px;font-size:18px}
+.moPanel{width:min(92%,860px);max-height:94%;overflow:auto;background:rgba(8,16,22,.92);border:3px solid #e8a33a;border-radius:22px;padding:22px 26px;box-shadow:0 14px 40px rgba(0,0,0,.65);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;animation:rise .3s}
+.moPanel h2{font-size:32px;font-weight:900;color:#ffd23a;text-shadow:0 3px 0 rgba(0,0,0,.5)}
+.P .moPanel h2{font-size:38px}
+.moBig{font-size:24px;font-weight:900}.P .moBig{font-size:30px}
+.moSmall{font-size:15px;opacity:.85}.P .moSmall{font-size:20px}
+.moWarn{color:#ffd23a;font-weight:800}
+.moBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center}
+.moSpin{display:inline-block;animation:moSpin 2.2s linear infinite}
+@keyframes moSpin{to{transform:rotate(360deg)}}
+@keyframes moPulse{0%,100%{opacity:1}50%{opacity:.45}}
+.moPulse{animation:moPulse 1.4s ease-in-out infinite}
+.moPriv{display:flex;gap:22px;width:100%;justify-content:center}
+.moCol{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;background:rgba(255,255,255,.05);border-radius:16px;padding:16px;min-width:0}
+.P .moPriv{flex-direction:column;gap:14px}
+.moSmallBig{font-size:22px!important;padding:12px 28px!important}
+.moLbl{font-size:15px;font-weight:900;letter-spacing:1px;opacity:.85;text-transform:uppercase}.P .moLbl{font-size:20px}
+.moCode{font-family:"Courier New",monospace;font-size:52px;font-weight:900;letter-spacing:10px;color:#fff;background:#0b1220;border:3px dashed #ffd23a;border-radius:14px;padding:6px 10px 6px 20px}
+.P .moCode{font-size:64px}
+#moCodeIn{font-family:"Courier New",monospace;font-size:40px;font-weight:900;letter-spacing:10px;text-align:center;width:240px;max-width:100%;padding:6px;border-radius:12px;border:3px solid #3f8fe0;background:#0b1220;color:#fff;text-transform:uppercase}
+.P #moCodeIn{font-size:52px;width:300px}
+.moPanel .pill{cursor:pointer}
+/* table */
+.moTable{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:10px 14px;gap:6px}
+.moTop{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.moPlayer{display:flex;align-items:center;gap:10px;background:rgba(8,16,22,.8);border:2px solid var(--ec,#f472b6);border-radius:16px;padding:6px 12px;min-width:0;max-width:46%;box-shadow:0 0 14px color-mix(in srgb,var(--ec,#f472b6) 40%,transparent)}
+.moAv{position:relative;width:64px;height:64px;flex:none}
+.moAv svg{display:block;border-radius:50%}
+.moPInfo{min-width:0;text-align:left}
+.moName{font-weight:900;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.moName small{opacity:.6;font-size:13px}
+.moRank{font-size:13px;color:#ffd23a;font-weight:800;white-space:nowrap}
+.moBadges{font-size:16px;line-height:1.1;min-height:18px}
+.moWins{font-size:34px;font-weight:900;color:#fff;background:rgba(255,255,255,.1);border-radius:12px;padding:2px 12px;margin-left:auto}
+.moMid{display:flex;flex-direction:column;align-items:center;font-weight:900;flex:none}
+.moRound{font-size:20px;color:#ffd23a}
+.moPot{font-size:16px;opacity:.9}
+.moScore{font-size:24px}
+.moExit{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;background:#5a2020;font-size:18px;z-index:3}
+.moTop .moPlayer.opp{margin-right:44px}
+.moBubble{position:absolute;left:70px;top:-14px;white-space:nowrap;background:#fff8e6;color:#2a1a10;font-weight:900;font-size:18px;padding:6px 12px;border-radius:14px;border:3px solid #e8a33a;box-shadow:0 6px 16px rgba(0,0,0,.5);z-index:5;animation:moBub .35s cubic-bezier(.2,.9,.3,1.4)}
+.moPlayer.me .moBubble{top:auto;bottom:66px}
+@keyframes moBub{from{transform:scale(.3);opacity:0}}
+.moBubble.hidden{display:none}
+.moOppCards,.moMyCards{display:flex;justify-content:center;gap:8px;flex:none}
+.moCard{position:relative;width:96px;height:134px;border-radius:10px;background:#fbf7ee;color:var(--sc,#111);box-shadow:0 4px 0 rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.4);cursor:pointer;transition:transform .15s;flex:none;border:2px solid #d8d0c0}
+.moCard .rk{position:absolute;left:7px;top:3px;font-weight:900;font-size:24px;font-family:Impact,"Arial Black",sans-serif}
+.moCard .st{position:absolute;left:8px;top:32px;width:18px;height:18px;color:var(--sc)}
+.moCard .bigst{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:44px;height:44px;color:var(--sc)}
+.moCard.sel{transform:translateY(-18px);border-color:#ffd23a;box-shadow:0 0 0 3px #ffd23a,0 8px 18px rgba(0,0,0,.5)}
+.moCard.back{background:repeating-linear-gradient(45deg,#8a1f2d 0 8px,#6e1622 8px 16px);border:3px solid #f3e6c8;cursor:default}
+.moCard.back.committed{border-color:#7dffb0}
+.moCard.sm{width:62px;height:86px;border-radius:7px}
+.moCard.sm .rk{font-size:17px;left:5px}
+.moCard.sm .st{width:12px;height:12px;left:6px;top:24px}
+.moCard.sm .bigst{width:30px;height:30px}
+.moMyCards.locked .moCard{cursor:default}
+.moEv{font-size:17px;font-weight:800;background:rgba(0,0,0,.4);border-radius:10px;padding:2px 12px}
+.moEv b{color:#ffd23a;font-size:20px}
+.moOk{color:#7dffb0}
+.moStatus{font-size:20px;font-weight:800;text-align:center;min-height:26px}
+.moStatus b{color:#ffd23a}
+.moCoins{min-height:22px;color:#fde68a;font-weight:900;font-size:18px;text-shadow:0 0 10px rgba(251,191,36,.6)}
+.moCoins.big{font-size:22px}
+.moActions{display:flex;gap:12px;justify-content:center;align-items:center;min-height:54px}
+.moBtn{font-size:19px;font-weight:900;padding:11px 22px;border-radius:13px;color:#fff}
+.moBtn.play{background:linear-gradient(#ffb03a,#e2742a);box-shadow:0 5px 0 #7a3a10}
+.moBtn.disc{background:linear-gradient(#e2574c,#a32d26);box-shadow:0 5px 0 #5a1512}
+.moBtn.raise{background:linear-gradient(#b45ad8,#7a2fa0);box-shadow:0 5px 0 #3d1552}
+.moBtn.call{background:linear-gradient(#3ac07a,#1e7a46);box-shadow:0 5px 0 #0e3d22}
+.moBtn.fold{background:#3a4654;box-shadow:0 5px 0 #1a222b}
+.moBtn:disabled{opacity:.4;cursor:default}
+.moBtn:active{transform:translateY(3px)}
+.moWait{font-size:18px;font-weight:800;opacity:.85}
+.moBottom{width:100%;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:auto}
+.moReacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
+.moReact{font-size:15px;font-weight:800;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.18)}
+.moReact:active{transform:scale(.94)}
+/* portrait (mobile) */
+.P .moTable{padding:10px}
+.P .moPlayer{max-width:60%;padding:6px 10px}
+.P .moName{font-size:22px;max-width:230px}
+.P .moRank{font-size:15px}
+.P .moCard{width:80px;height:112px}
+.P .moMyCards{flex-wrap:wrap;gap:8px;max-width:700px}
+.P .moMyCards .moCard{width:150px;height:120px}
+.P .moMyCards .moCard .bigst{width:50px;height:50px}
+.P .moMyCards .moCard .rk{font-size:30px}
+.P .moOppCards .moCard.sm{width:70px;height:98px}
+.P .moStatus{font-size:23px}
+.P .moBtn{font-size:23px;padding:14px 22px}
+.P .moBottom{flex-direction:column;align-items:stretch;gap:8px}
+.P .moBottom .moPlayer{max-width:100%}
+.P .moReacts{max-width:100%;justify-content:center}
+.P .moReact{font-size:19px;padding:9px 12px}
+.P .moPlayer.me .moBubble{bottom:auto;top:-30px}
+/* end */
+.moEndVs{display:flex;align-items:center;gap:14px;justify-content:center;width:100%}
+.moEndVs .moPlayer{max-width:44%}
+.P .moEndVs{flex-direction:column}
+.P .moEndVs .moPlayer{max-width:90%}
+.moVS{font-size:30px;font-weight:900;color:#ffd23a}
+.moGold{color:#ffe27a!important;text-shadow:0 0 18px #ffd23a,0 3px 0 rgba(0,0,0,.5)!important}
+.moRematchRow{flex-direction:column}
+.moHist,.moRankList{width:100%;display:flex;flex-direction:column;gap:4px}
+.moHRow{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.06);border-radius:8px;padding:5px 12px;font-weight:800;font-size:16px}
+.P .moHRow{font-size:20px}
+.moHRow .r-win{color:#7dffb0}.moHRow .r-loss{color:#ff8a80}.moHRow .r-draw{color:#ffd23a}
+
+/* evita sobrepor o botão do Chat Universal (canto inferior direito) */
+.moReacts{padding-right:110px}
+.P .moReacts{padding-right:0;padding-bottom:64px}

@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1a14">
-<title>Malandragem — Pôquer de Boteco</title>
+<link rel="icon" href="data:,">
+<title>Malandragem Online — Pôquer de Boteco</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="online.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
@@ -74,7 +76,7 @@
     </div>
     <p id="statsLine" class="stats"></p>
     <div class="row small"><button id="btnLang" class="pill">PT | EN</button><button id="btnSoundT" class="pill"></button></div>
-    <p class="credit"><a href="https://roketdev.itch.io" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">ROKET.DEV</a> · v1.0</p>
+    <p class="credit"><a href="https://roketdev.itch.io" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">ROCKET.DEV</a> · v2.0 Online</p>
   </div>
   <div id="deckSel" class="ov full hidden"></div>
   <div id="album" class="ov full hidden"></div>
@@ -84,13 +86,17 @@
   <div id="pause" class="ov full dim hidden"></div>
   <div id="over" class="ov full dim hidden"></div>
   <div id="toast" class="hidden"></div>
+  <div id="moRoot" class="hidden" aria-live="polite"></div>
 </div>
 </div>
 <script src="data.js"></script>
 <script src="art.js"></script>
 <script src="audio.js"></script>
 <script src="game.js"></script>
+<script src="online.js"></script>
+<script src="../../assets/roket-storage.js" defer></script>
 <script src="../../assets/verso-coins-bridge.js" defer></script>
+<script src="../../assets/roket-p2p.js" defer></script>
 <script src="../../assets/verso-chat.js" defer></script>
 </body>
 </html>

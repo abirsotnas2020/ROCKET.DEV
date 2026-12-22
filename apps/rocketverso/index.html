@@ -27,6 +27,13 @@
   .btn.ghost{background:#182238;color:var(--fg);border:1px solid var(--border)}
   .btn.sm{padding:8px 12px;font-size:12px}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .rv-muted{color:var(--muted)}
+  .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:0;font-weight:800}
+  .rv-planets-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .rv-pvp-arena .cta-row{display:flex;gap:8px;flex-wrap:wrap}
+  .rv-pvp-arena .panel{background:#0D1322;border:1px solid var(--border);border-radius:14px;padding:14px}
+  .rv-pvp-arena h2,.rv-pvp-arena h3{color:var(--fg)}
+  .tag.green{color:#34D399}
   .alert{margin-top:10px;padding:10px 12px;border-radius:12px;background:#1E293B;border:1px solid #F59E0B;color:#FDE68A;font-size:13px}
 </style>
 </head>
@@ -131,7 +138,7 @@ function paint(){
     +'</section>'
 
     +'<section class="card" style="border-color:#FBBF24"><div class="row" style="justify-content:space-between"><p style="margin:0;font-weight:700;flex:1;min-width:220px">⭐ '+(pt?"Modo solo/amostra livre para conhecer; PVP Online com amigos + jogos completos exclusivos para membros — Torne-se membro e divirta-se com seus amigos no ROCKET.VERSO":"Solo/sample mode free to explore; Online PVP with friends + full games exclusive to members — Become a member and have fun with your friends in ROCKET.VERSO")+'</p><a class="btn sm" href="../../index.html#/apoiar">'+(pt?"Torne-se membro":"Become a member")+'</a></div></section>'
-    +'<section class="card" style="border-color:#FBBF24"><div class="row" style="justify-content:space-between"><p style="margin:0;font-weight:700;flex:1;min-width:220px">⭐ '+(pt?"Modo solo/amostra livre para conhecer; PVP Online com amigos + jogos completos exclusivos para membros — Torne-se membro e divirta-se com seus amigos no ROCKET.VERSO":"Solo/sample mode free to explore; Online PVP with friends + full games exclusive to members — Become a member and have fun with your friends in ROCKET.VERSO")+'</p><a class="btn sm" href="../../index.html#/apoiar">'+(pt?"Torne-se membro":"Become a member")+'</a></div></section>'
+    + (typeof RV.pvpArenaHTML === "function" ? RV.pvpArenaHTML(pt, "../../", "../../index.html#/apoiar", prof) : "")
     +'<section class="card">'
       +'<h2 style="margin:0 0 6px;font-size:18px">🎮 '+(pt?"Jogos do ROCKET.VERSO — jogue e ganhe Rocket Coins":"ROCKET.VERSO Games — play and earn Rocket Coins")+'</h2>'
       +'<p class="muted">'+(pt?"Todos os jogos têm entrada livre e o Chat Universal (público e privado). Os RC ganhos recebem seu multiplicador e o total acumulado sobe sua patente.":"Every game has free entry and the Universal Chat (public & private). Earned RC gets your multiplier and total earned RC raises your rank.")+'</p>'

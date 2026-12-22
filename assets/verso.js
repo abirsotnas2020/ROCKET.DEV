@@ -658,6 +658,54 @@ function renderApoiar(ctx){
   +'</div>';
 }
 
+/* ---------- Arena PVP Online (exclusivo para membros) ---------- */
+function isPaidMemberProfile(prof){
+  var p = prof || getProfile();
+  if(!p) return false;
+  var t = String(p.tier || "").toLowerCase();
+  if(t === "apoiador" || t === "membro" || t === "fundador") return true;
+  if(p.member === true || p.isMember === true) return true;
+  try{ if(window.RoketP2P && typeof RoketP2P.isMember === "function") return !!RoketP2P.isMember(); }catch(e){}
+  return false;
+}
+function pvpArenaHTML(pt, base, supportHref, prof){
+  base = base || "";
+  supportHref = supportHref || "#/apoiar";
+  var member = isPaidMemberProfile(prof);
+  var promise = pt
+    ? "Modo solo/amostra livre para conhecer; PVP Online com amigos + jogos completos exclusivos para membros."
+    : "Solo/sample mode free to explore; Online PVP with friends + full games exclusive to members.";
+  var lock = '<span class="tag" style="background:rgba(251,191,36,.16);color:#FBBF24;border:1px solid #FBBF24">🔒 '+(pt?"Membros":"Members")+'</span>';
+  function small(icon, href, name, desc){
+    return '<article class="panel" style="display:flex;flex-direction:column;gap:8px;border-color:#3B4A6B">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0;font-size:16px">'+icon+' '+name+'</h3>'+lock+'</div>'
+      +'<p class="rv-muted" style="margin:0;font-size:13.5px">'+desc+'</p>'
+      +'<div class="cta-row" style="margin-top:auto"><a class="btn ghost sm" href="'+base+href+'">⚔️ '+(pt?"Jogar PVP":"Play PVP")+'</a></div>'
+    +'</article>';
+  }
+  return '<section class="panel rv-pvp-arena" id="rvPvpArena" style="margin:22px 0;border:1px solid #FBBF24;background:linear-gradient(135deg,rgba(251,191,36,.10),rgba(56,189,248,.06))">'
+    +'<p class="eyebrow" style="color:#FBBF24">⚔️ '+(pt?"Arena PVP Online · Exclusivo para Membros":"Online PVP Arena · Members Only")+'</p>'
+    +'<h2 style="margin:4px 0 8px">'+(pt?"Torne-se membro e divirta-se com seus amigos no ROCKET.VERSO":"Become a member and have fun with your friends in ROCKET.VERSO")+'</h2>'
+    +'<div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px"><p style="margin:0;flex:1;min-width:220px">'+promise+'</p>'
+    +(member ? '<span class="tag green">✓ '+(pt?"Você é membro: PVP Online liberado":"You are a member: Online PVP unlocked")+'</span>'
+             : '<a class="btn sm" href="'+supportHref+'">⭐ '+(pt?"Torne-se membro":"Become a member")+'</a>')
+    +'</div>'
+    +'<div class="rv-planets-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">'
+      +'<article class="panel" style="grid-column:1/-1;display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:2px solid #FBBF24;background:linear-gradient(135deg,rgba(249,115,22,.18),rgba(251,191,36,.08));box-shadow:0 0 24px rgba(251,191,36,.18)">'
+        +'<img src="'+base+'assets/img/covers/malandragem.png" alt="Malandragem Online" loading="lazy" style="width:200px;max-width:100%;aspect-ratio:630/500;object-fit:cover;border-radius:12px">'
+        +'<div style="flex:1;min-width:220px">'
+          +'<span class="tag" style="background:#FBBF24;color:#0B0E17;font-weight:900">⭐ FLAGSHIP PVP</span> '+lock
+          +'<h3 style="margin:8px 0 4px;font-size:22px">🃏 Malandragem Online</h3>'
+          +'<p class="rv-muted" style="margin:0 0 10px">'+(pt?"O carro-chefe do PVP: pôquer de boteco 1v1 em tempo real contra seus amigos, com salas privadas por código e partida rápida.":"The PVP flagship: real-time 1v1 street-smart poker against your friends, with private rooms by code and quick match.")+'</p>'
+          +'<div class="cta-row"><a class="btn" href="'+base+'games/malandragem/index.html">⚔️ '+(pt?"Jogar Malandragem Online":"Play Malandragem Online")+'</a></div>'
+        +'</div>'
+      +'</article>'
+      + small("🚀", "games/naves-pvp/index.html", pt?"Naves PVP Online":"Ships Online PVP", pt?"Batalha de naves 1v1 em tempo real contra um amigo ou adversário aleatório.":"Real-time 1v1 ship battle against a friend or a random opponent.")
+      + small("♟️", "games/damas-pvp/index.html", pt?"Damas Online PVP":"Checkers Online PVP", pt?"Partidas de damas online com amigos por código de sala ou partida rápida.":"Online checkers matches with friends by room code or quick match.")
+    +'</div>'
+  +'</section>';
+}
+
 function renderMural(ctx){
   var pt = ctx.lang === "pt";
   var prof = getProfile();
@@ -723,6 +771,8 @@ function renderMural(ctx){
     +'<a class="btn ghost" href="#/portal">✨ '+(pt?"Criar / Editar Avatar":"Create / Edit Avatar")+'</a>'
     +'<a class="btn ghost" href="#/cofre">🔐 '+(pt?"Cofre do Viajante":"Traveler Vault")+'</a></div></div>'
     + memberPromiseBanner(pt, true)
+
+    + pvpArenaHTML(pt, "", "#/apoiar", prof)
 
     +'<div class="rv-mural-bar">'
       +'<div class="rv-filters" id="rvMapFilters"><button type="button" class="on" data-el="all">'+(pt?"Todas":"All")+'</button>'
@@ -1280,6 +1330,7 @@ var api = {
   renderPrivacy: renderPrivacy, renderTerms: renderTerms, bindVerso: bindVerso
 };
 
+api.pvpArenaHTML = pvpArenaHTML; api.isPaidMemberProfile = isPaidMemberProfile;
 window.ROCKET_VERSO = api;
 window.ROCKETVERSO = {
   getProfile: getProfile, getCoins: getCoins, addCoins: addCoins, spendCoins: spendCoins,

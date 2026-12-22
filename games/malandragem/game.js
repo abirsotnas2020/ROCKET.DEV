@@ -1,5 +1,5 @@
 'use strict';
-/* MALANDRAGEM — Pôquer de Boteco · ROKET.DEV · vanilla JS */
+/* MALANDRAGEM — Pôquer de Boteco · ROCKET.DEV · vanilla JS */
 (() => {
 const $ = id => document.getElementById(id);
 const DEBUG = /[?&]debug/.test(location.search);
