@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROCKET.VERSO — App do Viajante</title>
+<meta name="theme-color" content="#0B0E17">
+<meta name="description" content="App instalável do ROCKET.VERSO: Avatar, Rocket Coins, Planetas, Hangar e Chat Universal.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0B0E17;color:#EEF2F8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding-bottom:84px}
+a{color:#38BDF8;text-decoration:none}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:#0F1420;border-bottom:1px solid #222B3F;position:sticky;top:0;z-index:20}
+.brand{font-weight:900;letter-spacing:1px;font-size:16px;color:#EEF2F8}
+.brand b{color:#FBBF24}
+.card{background:#111728;border:1px solid #24304A;border-radius:16px;padding:16px;margin-top:14px}
+.hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#1A243B;color:#FBBF24;margin-right:6px;margin-bottom:4px}
+.tag.green{background:rgba(52,211,153,.15);color:#34D399}
+.rc{font-size:24px;font-weight:800;color:#FBBF24;margin:8px 0 4px}
+.muted{color:#94A3B8;font-size:13.5px;line-height:1.5;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 15px;border-radius:10px;border:0;background:linear-gradient(135deg,#38BDF8,#60A5FA);color:#0B0E17;font-weight:800;font-size:13.5px;cursor:pointer}
+.btn.ghost{background:#162036;color:#EEF2F8;border:1px solid #2A3856}
+.btn.sm{padding:8px 12px;font-size:12.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
+.pl{background:#0C111E;border:1px solid #24304A;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.pl-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:6px}
+.alert{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(249,115,22,.16);border:1px solid rgba(249,115,22,.5);color:#FDE68A;font-size:13.5px}
+.gate{text-align:center;padding:42px 20px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">ROCKET.<b>VERSO</b></div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button type="button" class="btn sm" id="pwaInstallBtn" style="display:none">📲 Instalar</button>
+    <a class="btn ghost sm" href="../../index.html#/cofre">Cofre</a>
+    <a class="btn ghost sm" href="../../index.html#/mural">Mapa</a>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<script src="../../assets/verso.js"></script>
+<script src="../../assets/verso-chat.js" defer></script>
+<script>
+(function(){
+"use strict";
+if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(function(){});
+
+var deferredPrompt = null;
+var installBtn = document.getElementById("pwaInstallBtn");
+window.addEventListener("beforeinstallprompt", function(e){
+  e.preventDefault();
+  deferredPrompt = e;
+  if(installBtn) installBtn.style.display = "inline-flex";
+});
+if(installBtn) installBtn.onclick = function(){
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.finally(function(){ deferredPrompt = null; installBtn.style.display = "none"; });
+};
+
+var ROMAN = ["","I","II","III","IV"];
+var COSTS = { 1:150, 2:400, 3:900 };
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+function paint(){
+  var app = document.getElementById("app");
+  var RV = window.ROCKETVERSO;
+  var pt = true;
+  try { pt = localStorage.getItem("roket_lang") !== "en"; } catch(e){}
+  var prof = RV ? RV.getProfile() : null;
+
+  if(!prof){
+    app.innerHTML = '<div class="card gate">'
+      +'<h1>🚀 ROCKET.VERSO</h1>'
+      +'<p class="muted" style="max-width:460px;margin:10px auto 18px">'+(pt
+        ? "Este aplicativo é exclusivo para participantes do ROCKET.VERSO. Entre gratuitamente como Viajante no Portal para receber 50 Rocket Coins, seu Avatar e liberar o App."
+        : "This app is for ROCKET.VERSO participants. Join for free as a Traveler in the Portal to receive 50 Rocket Coins, your Avatar and unlock the App.")+'</p>'
+      +'<a class="btn" href="../../index.html#/portal">'+(pt?"Entrar gratuitamente no Portal":"Join free in Portal")+' →</a>'
+      +'</div>';
+    return;
+  }
+
+  var coins = RV.getCoins(prof);
+  var rk = RV.getRank(prof);
+  var el = RV.ELEMENTS[prof.element] || RV.ELEMENTS.eter;
+  var up = RV.getUpgrades();
+  var seed = prof.avatarSeed || prof.key || prof.serial;
+
+  function upCard(kind, title){
+    var lvl = up[kind], cost = COSTS[lvl];
+    return '<div class="pl"><div class="pl-h"><b>'+esc(title)+' · '+ROMAN[lvl]+'</b>'
+      +(cost ? '<button type="button" class="btn sm" data-up="'+kind+'">'+ROMAN[lvl]+'→'+ROMAN[lvl+1]+' ('+cost+' RC)</button>' : '<span class="tag green">MAX</span>')
+      +'</div></div>';
+  }
+
+  app.innerHTML =
+    '<section class="card hero">'
+      +'<div>'+RV.renderAvatarSVG(seed, prof.element, rk.key, 108)+'</div>'
+      +'<div style="flex:1;min-width:200px">'
+        +'<div><span class="tag" style="color:'+rk.color+'">'+esc(pt?rk.pt:rk.en)+'</span><span class="tag" style="color:'+el.color+'">'+esc(pt?el.pt:el.en)+'</span><span class="tag">'+esc(prof.serial)+'</span></div>'
+        +'<h1 style="margin:4px 0 0;font-size:22px">'+esc(prof.name)+'</h1>'
+        +'<div class="rc">🪙 '+coins.balance+' RC <span class="muted">('+coins.multiplier+'x · '+(coins.totalEarned||coins.balance)+' RC '+(pt?"acumulados":"earned")+')</span></div>'
+        +'<div class="row"><a class="btn ghost sm" href="../../index.html#/cofre">'+(pt?"Abrir Cofre":"Open Vault")+'</a>'
+        +'<a class="btn ghost sm" href="../../index.html#/mural">'+(pt?"Mapa Estelar":"Star Map")+'</a>'
+        +'<a class="btn ghost sm" href="../../index.html#/apoiar">'+(pt?"Planos":"Plans")+'</a></div>'
+      +'</div>'
+    +'</section>'
+
+    +'<section class="card">'
+      +'<h2 style="margin:0 0 6px;font-size:18px">🪐 '+(pt?"4 Planetas (Combustível em RC)":"4 Planets (RC Fuel)")+'</h2>'
+      +'<p class="muted">'+(pt?"Planeta Floresta é o Planeta Base gratuito (0 RC) para minerar combustível.":"Forest Planet is the free Base Planet (0 RC) to mine fuel.")+'</p>'
+      +'<div class="grid">' + RV.PLANETS.map(function(pl){
+        return '<div class="pl"><div class="pl-h"><b><span class="dot" style="background:'+pl.color+'"></span>'+esc(pt?pl.namePt:pl.nameEn)+'</b>'
+          +'<span class="tag '+(pl.fuel===0?"green":"")+'">'+(pl.fuel===0?"0 RC · Base":pl.fuel+" RC")+'</span></div>'
+          +'<p class="muted">'+esc(pt?pl.descPt:pl.descEn)+'</p>'
+          +'<div class="row"><button type="button" class="btn sm" data-pl="'+pl.id+'">🚀 '+(pt?"Viajar":"Travel")+'</button>'
+          +'<a class="btn ghost sm" href="../../'+esc(pl.dest)+'">'+(pt?"Direto":"Direct")+'</a></div></div>';
+      }).join("") + '</div>'
+      +'<div id="fuelBox" class="alert" style="display:none"></div>'
+    +'</section>'
+
+    +'<section class="card">'
+      +'<h2 style="margin:0 0 6px;font-size:18px">⚙️ '+(pt?"Hangar de Upgrades":"Upgrade Hangar")+'</h2>'
+      +'<div class="grid">'+upCard("weapon", pt?"Armas da Nave":"Ship Weapons")+upCard("shield", pt?"Escudos da Nave":"Ship Shields")+'</div>'
+      +'<div id="upBox" class="muted" style="margin-top:8px"></div>'
+    +'</section>'
+
+    +'<section class="card">'
+      +'<h2 style="margin:0 0 6px;font-size:16px">📲 '+(pt?"Instalar na Tela Inicial":"Install on Home Screen")+'</h2>'
+      +'<p class="muted">'+(pt?"Android/Chrome: toque no botão <b>Instalar</b> no topo ou menu ⋮ → <i>Instalar app</i>. iOS/Safari: toque em Compartilhar → <i>Adicionar à Tela de Início</i>.":"Android/Chrome: tap <b>Install</b> at the top or ⋮ menu → <i>Install app</i>. iOS/Safari: tap Share → <i>Add to Home Screen</i>.")+'</p>'
+    +'</section>';
+
+  app.querySelectorAll("[data-pl]").forEach(function(b){
+    b.onclick = function(){
+      var id = b.getAttribute("data-pl");
+      var pl = RV.PLANETS.filter(function(p){ return p.id === id; })[0];
+      if(!pl) return;
+      var fb = document.getElementById("fuelBox");
+      if(pl.fuel > 0){
+        var sp = RV.spendCoins(pl.fuel, (pt?"Combustível: ":"Fuel: ")+(pt?pl.namePt:pl.nameEn), "pwa-travel");
+        if(!sp.ok){
+          fb.style.display = "block";
+          fb.innerHTML = '<b>'+(pt?"Combustível insuficiente: faltam "+sp.missing+" RC. Minere no Planeta Base gratuitamente!":"Insufficient fuel: need "+sp.missing+" more RC. Mine free on the Base Planet!")+'</b> '
+            +'<a class="btn sm" style="margin-left:6px" href="../../games/verso-viagem/index.html?dest='+encodeURIComponent(RV.PLANETS[0].dest)+'&planet='+encodeURIComponent(RV.PLANETS[0].namePt)+'&fuel=0">🌿 '+(pt?"Planeta Base (0 RC)":"Base Planet (0 RC)")+'</a>';
+          return;
+        }
+      }
+      location.href = "../../games/verso-viagem/index.html?dest=" + encodeURIComponent(pl.dest) + "&planet=" + encodeURIComponent(pl.namePt) + "&fuel=" + pl.fuel;
+    };
+  });
+
+  app.querySelectorAll("[data-up]").forEach(function(b){
+    b.onclick = function(){
+      var res = RV.buyUpgrade(b.getAttribute("data-up"));
+      var ub = document.getElementById("upBox");
+      if(!res.ok){
+        if(ub) ub.textContent = res.reason==="coins" ? (pt?"Saldo insuficiente: faltam "+res.missing+" RC.":"Insufficient RC: need "+res.missing+" more RC.") : (pt?"Nível máximo atingido.":"Max level reached.");
+        return;
+      }
+      paint();
+    };
+  });
+}
+
+paint();
+window.addEventListener("storage", paint);
+})();
+</script>
+</body>
+</html>

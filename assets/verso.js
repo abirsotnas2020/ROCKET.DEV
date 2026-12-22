@@ -1,3 +1,4 @@
+/* ROCKET.VERSO v2 — Freemium, Patentes, Rocket Coins, Quiz, Avatar Curupira, Planetas, Hangar & Pacote do Viajante */
 (function(){
 "use strict";
 
@@ -11,485 +12,570 @@ var ELEMENTS = {
 var ELEMENT_KEYS = ["fogo","agua","terra","ar","eter"];
 
 var TIERS = {
-  fundador: { key:"fundador", pt:"Fundador", en:"Founder", color:"#FBBF24", price:"R$ 30/mês", priceEn:"R$ 30/mo" },
-  membro:   { key:"membro",   pt:"Membro",   en:"Member",  color:"#38BDF8", price:"R$ 15/mês", priceEn:"R$ 15/mo" },
-  apoiador: { key:"apoiador", pt:"Apoiador", en:"Supporter", color:"#34D399", price:"R$ 5/mês", priceEn:"R$ 5/mo" },
-  preview:  { key:"preview",  pt:"Prévia",   en:"Preview", color:"#A78BFA", price:"Demo", priceEn:"Demo" }
+  fundador: { key:"fundador", pt:"Fundador", en:"Founder", color:"#FBBF24", price:"R$ 30/mês", priceEn:"R$ 30/mo", startRC:5000, mult:2.0, minRank:"comandante" },
+  membro:   { key:"membro",   pt:"Membro",   en:"Member",  color:"#38BDF8", price:"R$ 15/mês", priceEn:"R$ 15/mo", startRC:1500, mult:1.5, minRank:"navegador" },
+  apoiador: { key:"apoiador", pt:"Apoiador", en:"Supporter", color:"#34D399", price:"R$ 5/mês", priceEn:"R$ 5/mo", startRC:500, mult:1.25, minRank:"explorador" },
+  viajante: { key:"viajante", pt:"Viajante", en:"Traveler", color:"#A78BFA", price:"Gratuito", priceEn:"Free", startRC:50, mult:1.0, minRank:"viajante" },
+  preview:  { key:"preview",  pt:"Prévia",   en:"Preview", color:"#A78BFA", price:"Demo", priceEn:"Demo", startRC:50, mult:1.0, minRank:"viajante" }
 };
 
+var RANKS = [
+  { key:"viajante",   order:1, minEarned:0,    mult:1.0,  color:"#A78BFA", pt:"Viajante",           en:"Traveler" },
+  { key:"explorador", order:2, minEarned:400,  mult:1.25, color:"#34D399", pt:"Explorador",         en:"Explorer" },
+  { key:"navegador",  order:3, minEarned:1200, mult:1.5,  color:"#38BDF8", pt:"Navegador",          en:"Navigator" },
+  { key:"guardiao",   order:4, minEarned:3000, mult:1.75, color:"#F472B6", pt:"Guardião",           en:"Guardian" },
+  { key:"comandante", order:5, minEarned:7000, mult:2.0,  color:"#FBBF24", pt:"Comandante Estelar", en:"Star Commander" }
+];
+
+var PLANETS = [
+  { id:"floresta", namePt:"Planeta Floresta", nameEn:"Forest Planet", subPt:"Planeta Base · Mineração Livre", subEn:"Base Planet · Free Mining", fuel:0, levelPt:"Planeta Base", levelEn:"Base Planet", dest:"games/verso-planeta-floresta/index.html", color:"#34D399", color2:"#A3E635", x:140, y:305, r:19, descPt:"Explore em 8 direções com seu Avatar e minere Rocket Coins gratuitamente para abastecer sua nave.", descEn:"Explore in 8 directions with your Avatar and mine Rocket Coins for free to fuel your starship." },
+  { id:"orbita", namePt:"Planeta Órbita", nameEn:"Orbit Planet", subPt:"Nível 1 · Corrida Orbital", subEn:"Level 1 · Orbital Run", fuel:15, levelPt:"Nível 1", levelEn:"Level 1", dest:"games/verso-orbita/index.html", color:"#38BDF8", color2:"#60A5FA", x:365, y:125, r:17, descPt:"Desvie de detritos em alta órbita, colete energia e acumule Rocket Coins com multiplicador.", descEn:"Dodge orbital debris, collect energy and stack Rocket Coins with your multiplier." },
+  { id:"constelacao", namePt:"Planeta Constelação", nameEn:"Constellation Planet", subPt:"Nível 2 · Pulso Estelar", subEn:"Level 2 · Star Pulse", fuel:30, levelPt:"Nível 2", levelEn:"Level 2", dest:"games/verso-constelacao/index.html", color:"#A78BFA", color2:"#F472B6", x:645, y:118, r:18, descPt:"Conecte nós celestes em ritmo crescente e conquiste bônus de temporada no Mapa Estelar.", descEn:"Connect celestial nodes at rising speed and earn seasonal bonuses on the Star Map." },
+  { id:"starlance", namePt:"Planeta Cânion Escarlate", nameEn:"Crimson Canyon Planet", subPt:"Nível 3 · Starlance", subEn:"Level 3 · Starlance", fuel:50, levelPt:"Nível 3", levelEn:"Level 3", dest:"games/starlance/index.html", color:"#F97316", color2:"#FBBF24", x:865, y:300, r:20, descPt:"Combate espacial de alta intensidade no cânion escarlate. Recomenda-se upgrades no Hangar.", descEn:"High-intensity space combat in the crimson canyon. Hangar upgrades recommended." }
+];
+
+var UPGRADE_COSTS = { 1: 150, 2: 400, 3: 900 }; // current level -> cost to next level (max 4)
+var ROMAN = ["", "I", "II", "III", "IV"];
+
+var QUIZ_QUESTIONS = [
+  { qPt:"1. Ao encontrar um sistema desconhecido, o que você faz primeiro?", qEn:"1. When facing an unknown system, what do you do first?", opts:[
+    { el:"fogo", pt:"Testo na prática e parto para a ação", en:"Test it hands-on and jump into action" },
+    { el:"agua", pt:"Observo o fluxo e entendo como reage", en:"Observe the flow and see how it reacts" },
+    { el:"terra", pt:"Mapeio a estrutura e garanto uma base segura", en:"Map the structure and secure a solid base" },
+    { el:"ar", pt:"Conecto ideias de longe para achar atalhos", en:"Zoom out and connect ideas for shortcuts" },
+    { el:"eter", pt:"Busco o padrão oculto que liga tudo", en:"Look for the hidden pattern linking it all" }
+  ]},
+  { qPt:"2. Qual papel você prefere em uma expedição espacial?", qEn:"2. Which role do you prefer on a space expedition?", opts:[
+    { el:"fogo", pt:"Piloto de linha de frente", en:"Frontline pilot" },
+    { el:"agua", pt:"Estrategista de rotas e adaptação", en:"Route & adaptation strategist" },
+    { el:"terra", pt:"Engenheiro de escudos e manutenção", en:"Shield & systems engineer" },
+    { el:"ar", pt:"Batedor e explorador de horizontes", en:"Scout and horizon explorer" },
+    { el:"eter", pt:"Cartógrafo de relíquias e síntese", en:"Relic cartographer and synthesizer" }
+  ]},
+  { qPt:"3. Qual ambiente cósmico mais combina com você?", qEn:"3. Which cosmic environment fits you best?", opts:[
+    { el:"fogo", pt:"Cânions solares e forjas estelares", en:"Solar canyons and star forges" },
+    { el:"agua", pt:"Mares lunares calmos e profundos", en:"Calm, deep lunar seas" },
+    { el:"terra", pt:"Florestas densas e asteroides minerais", en:"Dense forests and mineral asteroids" },
+    { el:"ar", pt:"Nebulosas abertas e ventos orbitais", en:"Open nebulae and orbital winds" },
+    { el:"eter", pt:"O núcleo silencioso entre constelações", en:"The quiet core between constellations" }
+  ]},
+  { qPt:"4. Como você prefere evoluir sua nave no ROCKET.VERSO?", qEn:"4. How do you prefer to upgrade your ship in ROCKET.VERSO?", opts:[
+    { el:"fogo", pt:"Poder de fogo máximo nas armas", en:"Maximum weapon firepower" },
+    { el:"agua", pt:"Manobrabilidade e ritmo constante", en:"Maneuverability and steady rhythm" },
+    { el:"terra", pt:"Escudos reforçados e resistência", en:"Reinforced shields and resilience" },
+    { el:"ar", pt:"Velocidade e exploração rápida de planetas", en:"Speed and rapid planet exploration" },
+    { el:"eter", pt:"Equilíbrio total entre tecnologia e relíquias", en:"Full balance of tech and relics" }
+  ]},
+  { qPt:"5. O que mais te motiva a fazer parte da comunidade?", qEn:"5. What motivates you most to join the community?", opts:[
+    { el:"fogo", pt:"Desafios, recordes e conquistas", en:"Challenges, records and achievements" },
+    { el:"agua", pt:"Trocar ideias no chat e evoluir junto", en:"Chatting and growing together" },
+    { el:"terra", pt:"Usar ferramentas práticas no dia a dia", en:"Using practical tools day to day" },
+    { el:"ar", pt:"Descobrir novidades e testar protótipos", en:"Discovering updates and testing prototypes" },
+    { el:"eter", pt:"Construir algo duradouro desde o início", en:"Building something lasting from the start" }
+  ]}
+];
+
 var FOUNDER_ONE = {
-  name: "Abir",
-  rolePt: "Guardião da ROCKET.DEV",
-  roleEn: "Guardian of ROCKET.DEV",
-  serial: "#0001",
-  tier: "fundador",
-  element: "eter",
-  key: "RK-F001-ABIR",
-  createdAt: "2026-12-21"
+  name:"Abir", rolePt:"Guardião da ROCKET.DEV", roleEn:"Guardian of ROCKET.DEV",
+  serial:"#0001", tier:"fundador", element:"eter", key:"RK-F001-ABIR", createdAt:"2026-12-21", avatarSeed:"RK-F001-ABIR"
 };
 
 var ROADMAP_ITEMS = [
-  { id:"win-sign", pt:"Assinatura digital oficial para os executáveis Windows", en:"Official digital code signing for Windows executables", descPt:"Elimina o aviso do Windows SmartScreen nos instaladores e ferramentas portáteis.", descEn:"Removes the Windows SmartScreen prompt on portable tools." },
-  { id:"android-pwa", pt:"Novos apps Android & Mobile-First (PWA offline)", en:"New Android & Mobile-First apps (offline PWA)", descPt:"Expansão da linha iniciada com o OS Mobile Pro para agenda, estoque móvel e checklists.", descEn:"Expanding the line started with OS Mobile Pro for scheduling, mobile inventory and checklists." },
-  { id:"fiscal-reports", pt:"Módulos extras de relatórios financeiros e DRE", en:"Extra financial & income statement (DRE) report modules", descPt:"Mais indicadores, comparativos mensais e modelos prontos de exportação para contabilidade.", descEn:"More indicators, monthly comparisons and accounting-ready export templates." },
-  { id:"verso-s2", pt:"Temporada 2 do ROCKET.VERSO e novos jogos exclusivos", en:"ROCKET.VERSO Season 2 & new exclusive games", descPt:"Novas relíquias visuais, desafios sazonais e mini-jogos leves no Cofre.", descEn:"New visual relics, seasonal challenges and lightweight mini-games inside the Vault." },
-  { id:"backup-sync", pt:"Sincronização opcional criptografada de backups", en:"Optional encrypted backup sync", descPt:"Camada opcional mantendo privacidade local em primeiro lugar.", descEn:"Optional layer keeping local-first privacy." }
+  { id:"win-sign", pt:"Assinatura digital oficial para executáveis Windows", en:"Official digital code signing for Windows executables", descPt:"Elimina o aviso do SmartScreen nos aplicativos portáteis.", descEn:"Removes SmartScreen prompts on portable Windows apps." },
+  { id:"android-pwa", pt:"Novos apps Android & Mobile-First (PWA offline)", en:"New Android & Mobile-First apps (offline PWA)", descPt:"Expansão da linha iniciada com o OS Mobile Pro.", descEn:"Expanding the line started with OS Mobile Pro." },
+  { id:"fiscal-reports", pt:"Módulos extras de relatórios financeiros e DRE", en:"Extra financial & DRE report modules", descPt:"Indicadores mensais e exportação pronta para contabilidade.", descEn:"Monthly indicators and accounting-ready exports." },
+  { id:"verso-s2", pt:"Novos Planetas e Temporada 2 do ROCKET.VERSO", en:"New Planets & ROCKET.VERSO Season 2", descPt:"Novos mundos jogáveis, relíquias e chat realtime.", descEn:"New playable worlds, relics and realtime chat." },
+  { id:"backup-sync", pt:"Sincronização opcional criptografada de backups", en:"Optional encrypted backup sync", descPt:"Camada opcional mantendo privacidade local primeiro.", descEn:"Optional layer keeping local-first privacy." }
 ];
 
 var DEVLOG_ENTRIES = [
-  { date:"21/12/2026", titlePt:"Lançamento do ROCKET.VERSO", titleEn:"ROCKET.VERSO launch", bodyPt:"Estreia do Mapa Estelar interativo com 5 constelações, Portal com Ritual de Entrada, Cofre do Viajante, Identidade Cósmica procedural em SVG e planos de apoio transparentes.", bodyEn:"Launch of the interactive Star Map with 5 constellations, Portal with Entry Ritual, Traveler Vault, procedural SVG Cosmic Identity and transparent support tiers." },
-  { date:"21/12/2026", titlePt:"OS Mobile Pro v1.0.0 — linha Android & Mobile-First", titleEn:"OS Mobile Pro v1.0.0 — Android & Mobile-First line", bodyPt:"Primeiro PWA instalável da ROCKET.DEV, hospedado online em apps/os-mobile-free/, 100% offline, com assinatura por toque, fotos comprimidas e projeto Kotlin/WebView.", bodyEn:"First installable ROCKET.DEV PWA, hosted online at apps/os-mobile-free/, 100% offline, with touch signature, compressed photos and a Kotlin/WebView project." },
-  { date:"21/12/2026", titlePt:"BackupVault Pro v1.0.0 — cofres AES-256-GCM", titleEn:"BackupVault Pro v1.0.0 — AES-256-GCM vaults", bodyPt:"Ferramenta Windows portátil em Go puro para backup criptografado, manifesto SHA-256, verificação de integridade, proteção anti-Zip-Slip e agendamento.", bodyEn:"Portable Windows tool in pure Go for encrypted backups, SHA-256 manifests, integrity verification, anti-Zip-Slip restore and scheduling." },
-  { date:"21/12/2026", titlePt:"Gestão Pro v1.0.0 — caixa, estoque, PDV e DRE", titleEn:"Gestão Pro v1.0.0 — cash flow, inventory, POS & DRE", bodyPt:"Aplicativo local Windows com interface web embutida, baixa automática de estoque, CMV/lucro, alertas de reposição, 3 CSVs e backups automáticos.", bodyEn:"Local Windows app with embedded web UI, automatic stock deduction, COGS/profit, restock alerts, 3 CSVs and automatic backups." },
-  { date:"21/12/2026", titlePt:"NetWatch Pro v1.0.0 & SecAudit Pro v1.0.0", titleEn:"NetWatch Pro v1.0.0 & SecAudit Pro v1.0.0", bodyPt:"Ferramentas portáteis de TI e auditoria para Windows com modo somente leitura, baseline/diff, pontuação 0–100 e relatórios executivos HTML/PDF.", bodyEn:"Portable Windows IT and audit tools with read-only mode, baseline/diff, 0–100 scoring and executive HTML/PDF reports." }
+  { date:"2026-12-21", pt:"ROCKET.VERSO v2: entrada gratuita como Viajante, Rocket Coins, Patentes, Avatar Curupira, 4 Planetas, Hangar de Upgrades, Chat Universal e App PWA.", en:"ROCKET.VERSO v2: free Traveler entry, Rocket Coins, Ranks, Curupira Avatar, 4 Planets, Upgrade Hangar, Universal Chat and PWA App." },
+  { date:"2026-12-21", pt:"Lançamento do ROCKET.VERSO: Portal, Cofre do Viajante, Mapa Estelar SVG e Identidade Cósmica procedural.", en:"ROCKET.VERSO launch: Portal, Traveler Vault, SVG Star Map and procedural Cosmic Identity." },
+  { date:"2026-12-21", pt:"Publicação do OS Mobile Pro v1.0.0 (PWA offline) e da suíte Desktop (SecAudit, NetWatch, Gestão e BackupVault Pro).", en:"Published OS Mobile Pro v1.0.0 (offline PWA) and Desktop suite (SecAudit, NetWatch, Gestão and BackupVault Pro)." }
 ];
 
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]});}
-
-/* ---------- deterministic PRNG ---------- */
+/* ---------- helpers ---------- */
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
 function hashFNV1a(str){
   var h = 2166136261 >>> 0;
-  var s = String(str || "ROCKET");
-  for(var i=0;i<s.length;i++){
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619) >>> 0;
-  }
+  for(var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
   return h >>> 0;
 }
 function mulberry32(a){
   return function(){
-    var t = (a += 0x6D2B79F5) >>> 0;
+    var t = a += 0x6D2B79F5;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-
-/* ---------- procedural SVG generators ---------- */
-function cosmicFingerprintSVG(seedStr, elementKey, size){
-  var el = ELEMENTS[elementKey] || ELEMENTS.eter;
-  var sz = size || 160;
-  var h = hashFNV1a("FP:" + seedStr + ":" + el.key);
-  var rnd = mulberry32(h);
-  var uid = "fp" + (h & 0xffffff).toString(16);
-  var cx = 100, cy = 100;
-  var paths = [];
-  var nodes = [];
-  var rings = 7 + Math.floor(rnd()*3); // 7..9 rings
-  var waveFreq1 = 2 + Math.floor(rnd()*4);
-  var waveFreq2 = 3 + Math.floor(rnd()*5);
-  var phase1 = rnd() * Math.PI * 2;
-  var phase2 = rnd() * Math.PI * 2;
-
-  for(var rIdx=0; rIdx<rings; rIdx++){
-    var baseR = 16 + rIdx * (74 / rings);
-    var segs = 2 + Math.floor(rnd()*3);
-    var offsetA = rnd() * Math.PI * 2;
-    var gapTotal = 0.35 + rnd()*0.55;
-    var segSpan = (Math.PI * 2 - gapTotal) / segs;
-    for(var s=0; s<segs; s++){
-      var a0 = offsetA + s * (segSpan + gapTotal/segs);
-      var a1 = a0 + segSpan * (0.72 + rnd()*0.28);
-      var steps = 22;
-      var d = "";
-      var sx=0, sy=0, ex=0, ey=0;
-      for(var k=0; k<=steps; k++){
-        var t = k / steps;
-        var ang = a0 + (a1 - a0) * t;
-        var wobble = Math.sin(ang * waveFreq1 + phase1 + rIdx*0.5) * (1.8 + rIdx*0.28)
-                   + Math.cos(ang * waveFreq2 + phase2 - rIdx*0.35) * 1.4;
-        var rr = baseR + wobble;
-        var px = cx + Math.cos(ang) * rr;
-        var py = cy + Math.sin(ang) * rr;
-        d += (k===0 ? "M" : "L") + px.toFixed(1) + " " + py.toFixed(1) + " ";
-        if(k===0){sx=px;sy=py;}
-        if(k===steps){ex=px;ey=py;}
-      }
-      var op = (0.45 + (rIdx / rings) * 0.45).toFixed(2);
-      var sw = (1.2 + (rIdx % 2 === 0 ? 0.5 : 0)).toFixed(1);
-      paths.push('<path d="'+d.trim()+'" fill="none" stroke="url(#'+uid+')" stroke-width="'+sw+'" stroke-linecap="round" opacity="'+op+'"/>');
-      if(rnd() > 0.58){
-        nodes.push('<circle cx="'+ex.toFixed(1)+'" cy="'+ey.toFixed(1)+'" r="'+(1.5+rnd()*1.5).toFixed(1)+'" fill="'+el.color2+'" opacity="0.92"/>');
-      }
-      if(rIdx===rings-1 && s===0){
-        nodes.push('<circle cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="2.6" fill="#EEF2F8" opacity="0.9"/>');
-      }
-    }
-  }
-  return '<svg class="rv-svg rv-fp" viewBox="0 0 200 200" width="'+sz+'" height="'+sz+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Impressão Digital Cósmica">'
-    +'<defs><linearGradient id="'+uid+'" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="'+el.color+'"/><stop offset="100%" stop-color="'+el.color2+'"/></linearGradient></defs>'
-    +'<circle cx="100" cy="100" r="95" fill="#0B101D" stroke="'+el.color+'" stroke-opacity="0.28" stroke-width="1.2"/>'
-    +'<circle cx="100" cy="100" r="6" fill="'+el.color+'" opacity="0.85"/>'
-    +'<circle cx="100" cy="100" r="2.4" fill="#EEF2F8"/>'
-    +paths.join("")+nodes.join("")+'</svg>';
-}
-
-function cosmicGlyphSVG(seedStr, elementKey, size){
-  var el = ELEMENTS[elementKey] || ELEMENTS.eter;
-  var sz = size || 120;
-  var h = hashFNV1a("GL:" + seedStr + ":" + el.key);
-  var rnd = mulberry32(h);
-  var uid = "gl" + (h & 0xffffff).toString(16);
-  var sides = 5 + Math.floor(rnd()*4); // 5..8 symmetry
-  var rot = (rnd() * Math.PI) / sides;
-  var outerR = 76;
-  var midR = 42 + rnd()*16;
-  var innerR = 18 + rnd()*12;
-  var ptsOuter = [], ptsStar = [], spokes = [], dots = [];
-
-  for(var i=0;i<sides;i++){
-    var a = rot + (i * Math.PI * 2) / sides;
-    var aMid = a + Math.PI / sides;
-    var ox = 100 + Math.cos(a) * outerR;
-    var oy = 100 + Math.sin(a) * outerR;
-    var mx = 100 + Math.cos(aMid) * midR;
-    var my = 100 + Math.sin(aMid) * midR;
-    var ix = 100 + Math.cos(a) * innerR;
-    var iy = 100 + Math.sin(a) * innerR;
-    ptsOuter.push(ox.toFixed(1)+","+oy.toFixed(1));
-    ptsStar.push(ox.toFixed(1)+","+oy.toFixed(1), mx.toFixed(1)+","+my.toFixed(1));
-    spokes.push('<line x1="100" y1="100" x2="'+ox.toFixed(1)+'" y2="'+oy.toFixed(1)+'" stroke="'+el.color+'" stroke-opacity="0.35" stroke-width="1"/>');
-    dots.push('<circle cx="'+ox.toFixed(1)+'" cy="'+oy.toFixed(1)+'" r="3.2" fill="'+el.color2+'"/>');
-    if(i%2===0){
-      dots.push('<circle cx="'+ix.toFixed(1)+'" cy="'+iy.toFixed(1)+'" r="2.1" fill="#EEF2F8" opacity="0.85"/>');
-    }
-  }
-  var orbitTilt = Math.floor(rnd()*180);
-  var extraRing = rnd() > 0.4 ? '<ellipse cx="100" cy="100" rx="84" ry="'+(30+Math.floor(rnd()*28))+'" transform="rotate('+orbitTilt+' 100 100)" fill="none" stroke="'+el.color2+'" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="4 4"/>' : "";
-
-  return '<svg class="rv-svg rv-glyph" viewBox="0 0 200 200" width="'+sz+'" height="'+sz+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Glifo Único">'
-    +'<defs><linearGradient id="'+uid+'" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="'+el.color+'"/><stop offset="100%" stop-color="'+el.color2+'"/></linearGradient></defs>'
-    +'<circle cx="100" cy="100" r="94" fill="#0B101D" stroke="'+el.color+'" stroke-opacity="0.32" stroke-width="1.4"/>'
-    +'<circle cx="100" cy="100" r="84" fill="none" stroke="'+el.color+'" stroke-opacity="0.16" stroke-width="1"/>'
-    +extraRing
-    +spokes.join("")
-    +'<polygon points="'+ptsOuter.join(" ")+'" fill="none" stroke="url(#'+uid+')" stroke-width="1.6" opacity="0.6"/>'
-    +'<polygon points="'+ptsStar.join(" ")+'" fill="'+el.color+'" fill-opacity="0.12" stroke="url(#'+uid+')" stroke-width="2"/>'
-    +'<circle cx="100" cy="100" r="'+innerR.toFixed(1)+'" fill="#0F1420" stroke="'+el.color2+'" stroke-width="1.8"/>'
-    +'<circle cx="100" cy="100" r="5" fill="'+el.color+'"/>'
-    +dots.join("")+'</svg>';
-}
-
-function certificateSVG(profile, lang){
-  var el = ELEMENTS[profile.element] || ELEMENTS.eter;
-  var tr = TIERS[profile.tier] || TIERS.preview;
-  var isPt = lang !== "en";
-  var title = isPt ? "CERTIFICADO DE RELÍQUIA CÓSMICA" : "COSMIC RELIC CERTIFICATE";
-  var sub = isPt ? ("ROCKET.VERSO · " + tr.pt.toUpperCase()) : ("ROCKET.VERSO · " + tr.en.toUpperCase());
-  var issued = isPt ? "Emitido em " : "Issued on ";
-  var dateStr = (profile.createdAt || new Date().toISOString().slice(0,10)).slice(0,10);
-  var elemLabel = isPt ? el.pt : el.en;
-  var sigLabel = isPt ? "Abir — Guardião da ROCKET.DEV" : "Abir — Guardian of ROCKET.DEV";
-  var fp = cosmicFingerprintSVG(profile.key || profile.serial, profile.element, 150)
-    .replace('<svg ','<svg x="60" y="210" ');
-  var gl = cosmicGlyphSVG(profile.key || profile.serial, profile.element, 150)
-    .replace('<svg ','<svg x="690" y="210" ');
-
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560">'
-    +'<defs><linearGradient id="cbg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0B0F19"/><stop offset="100%" stop-color="#171D2C"/></linearGradient>'
-    +'<linearGradient id="cbar" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#60A5FA"/><stop offset="25%" stop-color="#34D399"/><stop offset="50%" stop-color="#FBBF24"/><stop offset="75%" stop-color="#FB7185"/><stop offset="100%" stop-color="#A78BFA"/></linearGradient></defs>'
-    +'<rect width="900" height="560" rx="22" fill="url(#cbg)"/>'
-    +'<rect x="16" y="16" width="868" height="528" rx="16" fill="none" stroke="'+tr.color+'" stroke-opacity="0.45" stroke-width="2"/>'
-    +'<rect x="26" y="26" width="848" height="4" rx="2" fill="url(#cbar)"/>'
-    +'<text x="450" y="80" text-anchor="middle" fill="'+el.color2+'" font-family="sans-serif" font-size="14" font-weight="700" letter-spacing="4">'+esc(sub)+'</text>'
-    +'<text x="450" y="122" text-anchor="middle" fill="#EEF2F8" font-family="sans-serif" font-size="30" font-weight="800">'+esc(title)+'</text>'
-    +'<text x="450" y="160" text-anchor="middle" fill="#A3ADC2" font-family="sans-serif" font-size="15">'+(isPt?"Este documento certifica a identidade cósmica de":"This document certifies the cosmic identity of")+'</text>'
-    +'<text x="450" y="232" text-anchor="middle" fill="#EEF2F8" font-family="sans-serif" font-size="40" font-weight="800">'+esc(profile.name)+'</text>'
-    +'<rect x="330" y="256" width="240" height="36" rx="18" fill="'+tr.color+'" fill-opacity="0.14" stroke="'+tr.color+'" stroke-opacity="0.55"/>'
-    +'<text x="450" y="279" text-anchor="middle" fill="'+tr.color+'" font-family="monospace" font-size="16" font-weight="700">'+esc(profile.serial)+' · '+esc(isPt?tr.pt:tr.en)+'</text>'
-    +'<text x="450" y="330" text-anchor="middle" fill="'+el.color+'" font-family="sans-serif" font-size="16" font-weight="700">'+(isPt?"Elemento de Origem: ":"Origin Element: ")+esc(elemLabel)+'</text>'
-    +'<text x="450" y="362" text-anchor="middle" fill="#A3ADC2" font-family="monospace" font-size="13">'+(isPt?"Chave: ":"Key: ")+esc(profile.key || "—")+' · '+esc(issued+dateStr)+'</text>'
-    +fp+gl
-    +'<line x1="290" y1="455" x2="610" y2="455" stroke="#A3ADC2" stroke-opacity="0.35"/>'
-    +'<text x="450" y="482" text-anchor="middle" fill="#EEF2F8" font-family="sans-serif" font-size="16" font-weight="700">'+esc(sigLabel)+'</text>'
-    +'<text x="450" y="508" text-anchor="middle" fill="#A3ADC2" font-family="sans-serif" font-size="12">ROCKET.DEV · ROCKET.VERSO</text>'
-    +'</svg>';
-}
-
-/* ---------- relic key parser ---------- */
-function parseRelicKey(raw){
-  var k = String(raw || "").trim().toUpperCase().replace(/\s+/g,"");
-  if(!/^RK-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(k)) return null;
-  if(k === "RK-DEMO-0001"){
-    return { key:k, tier:"preview", serial:"DEMO-0001", isDemo:true };
-  }
-  var parts = k.split("-");
-  var p1 = parts[1], p2 = parts[2];
-  var h = hashFNV1a("KEY:" + k);
-  var num = String(2 + (h % 99)).padStart(4,"0");
-  if(p1 === "FND1" || p1 === "FND0" || /^F0\d\d$/.test(p1) || p1 === "F100" || p1.indexOf("FND")===0){
-    var m = p1.match(/^F(0\d\d|100)$/);
-    var ser = m ? ("#" + ("0" + m[1]).slice(-4)) : ("#" + num);
-    if(ser === "#0001") ser = "#0002";
-    return { key:k, tier:"fundador", serial:ser, isDemo:false };
-  }
-  if(p1.indexOf("MEM") === 0){
-    return { key:k, tier:"membro", serial:"MEM-" + p2, isDemo:false };
-  }
-  if(p1.indexOf("APO") === 0){
-    return { key:k, tier:"apoiador", serial:"APO-" + p2, isDemo:false };
-  }
-  return { key:k, tier:"apoiador", serial:"RV-" + p2, isDemo:false };
-}
-
-/* ---------- storage helpers ---------- */
 function getJSON(k, fb){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
-function setJSON(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
-function getProfile(){ return getJSON("rocketverso_profile", null); }
-function saveProfile(p){ return setJSON("rocketverso_profile", p); }
-function clearProfile(){ try{ localStorage.removeItem("rocketverso_profile"); }catch(e){} }
+function setJSON(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+
+/* ---------- profile, coins, ranks, upgrades ---------- */
+function getProfile(){
+  var p = getJSON("rocketverso_profile", null);
+  if(!p || !p.name) return null;
+  if(!p.avatarSeed) p.avatarSeed = p.key || (p.name + ":" + p.serial);
+  return p;
+}
+function getCoins(profile){
+  var p = profile || getProfile();
+  var t = (p && TIERS[p.tier]) || TIERS.viajante;
+  var c = getJSON("rocketverso_coins", null);
+  if(!c || typeof c.balance !== "number"){
+    var start = p ? (typeof p.coins === "number" ? p.coins : t.startRC) : 0;
+    c = { balance: start, totalEarned: start, multiplier: t.mult, history: [] };
+    if(p) setJSON("rocketverso_coins", c);
+  }
+  if(typeof c.totalEarned !== "number") c.totalEarned = Math.max(c.balance, p ? t.startRC : 0);
+  if(!Array.isArray(c.history)) c.history = [];
+  var rk = computeRank(p, c);
+  c.multiplier = Math.max(t.mult, rk.mult);
+  return c;
+}
+function computeRank(profile, coins){
+  var p = profile || getProfile();
+  var earned = coins ? (coins.totalEarned || coins.balance || 0) : 0;
+  var best = RANKS[0];
+  for(var i = 0; i < RANKS.length; i++){
+    if(earned >= RANKS[i].minEarned) best = RANKS[i];
+  }
+  var t = p && TIERS[p.tier];
+  if(t && t.minRank){
+    for(var j = 0; j < RANKS.length; j++){
+      if(RANKS[j].key === t.minRank && RANKS[j].order > best.order) best = RANKS[j];
+    }
+  }
+  return best;
+}
+function getRank(profile){
+  var p = profile || getProfile();
+  var c = getCoins(p);
+  return computeRank(p, c);
+}
+function syncProfileState(c){
+  var p = getProfile();
+  if(!p) return;
+  var rk = computeRank(p, c);
+  p.coins = c.balance;
+  p.rank = rk.key;
+  c.multiplier = Math.max((TIERS[p.tier]||TIERS.viajante).mult, rk.mult);
+  setJSON("rocketverso_coins", c);
+  setJSON("rocketverso_profile", p);
+}
+function addCoins(amount, reason, source, rawOverride){
+  var n = Number(amount) || 0;
+  if(!n) return getCoins();
+  var p = getProfile();
+  var c = getCoins(p);
+  var delta = n > 0 && !rawOverride ? Math.round(n * (c.multiplier || 1)) : Math.round(n);
+  c.balance = Math.max(0, c.balance + delta);
+  if(delta > 0) c.totalEarned = (c.totalEarned || 0) + delta;
+  c.history.unshift({ amount: delta, reason: String(reason || (delta > 0 ? "Mineração" : "Gasto")), source: String(source || "verso"), date: new Date().toISOString() });
+  if(c.history.length > 50) c.history = c.history.slice(0, 50);
+  syncProfileState(c);
+  return c;
+}
+function spendCoins(cost, reason, source){
+  var n = Math.max(0, Math.round(Number(cost) || 0));
+  var c = getCoins();
+  if(n === 0) return { ok:true, balance:c.balance, missing:0 };
+  if(c.balance < n) return { ok:false, balance:c.balance, missing: n - c.balance };
+  c = addCoins(-n, reason, source, true);
+  return { ok:true, balance:c.balance, missing:0 };
+}
+function getUpgrades(){
+  var u = getJSON("rocketverso_upgrades", null);
+  if(!u || typeof u !== "object") u = { weapon:1, shield:1, badges:[], visited:[] };
+  u.weapon = Math.max(1, Math.min(4, Number(u.weapon) || 1));
+  u.shield = Math.max(1, Math.min(4, Number(u.shield) || 1));
+  if(!Array.isArray(u.badges)) u.badges = [];
+  if(!Array.isArray(u.visited)) u.visited = [];
+  return u;
+}
+function saveUpgrades(u){ setJSON("rocketverso_upgrades", u); return u; }
+function buyUpgrade(kind){
+  if(kind !== "weapon" && kind !== "shield") return { ok:false, reason:"invalid" };
+  var u = getUpgrades();
+  var cur = u[kind];
+  if(cur >= 4) return { ok:false, reason:"max" };
+  var cost = UPGRADE_COSTS[cur];
+  var sp = spendCoins(cost, (kind==="weapon"?"Upgrade Armas ":"Upgrade Escudos ") + ROMAN[cur] + "→" + ROMAN[cur+1], "hangar");
+  if(!sp.ok) return { ok:false, reason:"coins", missing:sp.missing };
+  u[kind] = cur + 1;
+  if(u.badges.indexOf("hangar-1") < 0) u.badges.push("hangar-1");
+  if(u.weapon >= 4 && u.shield >= 4 && u.badges.indexOf("hangar-max") < 0) u.badges.push("hangar-max");
+  saveUpgrades(u);
+  return { ok:true, level:u[kind], balance:sp.balance };
+}
+function markPlanetVisited(planetId){
+  var u = getUpgrades();
+  if(u.visited.indexOf(planetId) < 0){ u.visited.push(planetId); saveUpgrades(u); }
+}
 function getScores(){
-  var s = getJSON("rocketverso_scores", null);
-  if(!s || typeof s !== "object") return { orbita:[], constelacao:[] };
-  return {
-    orbita: Array.isArray(s.orbita) ? s.orbita : [],
-    constelacao: Array.isArray(s.constelacao) ? s.constelacao : []
-  };
+  var s = getJSON("rocketverso_scores", {});
+  return { orbita: Array.isArray(s.orbita) ? s.orbita : [], constelacao: Array.isArray(s.constelacao) ? s.constelacao : [] };
 }
-function getRoadmapVotes(){
-  var v = getJSON("rocketverso_roadmap_votes", []);
-  return Array.isArray(v) ? v : [];
-}
+function getRoadmapVotes(){ var v = getJSON("rocketverso_roadmap_votes", []); return Array.isArray(v) ? v : []; }
 function toggleRoadmapVote(id){
   var v = getRoadmapVotes();
-  var idx = v.indexOf(id);
-  if(idx >= 0) v.splice(idx, 1); else v.push(id);
+  var i = v.indexOf(id);
+  if(i >= 0) v.splice(i,1); else v.push(id);
   setJSON("rocketverso_roadmap_votes", v);
   return v;
 }
-function getNewsletter(){ return getJSON("rocketverso_newsletter", null); }
 
-/* ---------- star map geometry ---------- */
+/* ---------- key parsing ---------- */
+function parseRelicKey(raw){
+  var k = String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+  if(k === "RK-DEMO-0001") return { valid:true, key:k, tier:"preview", serial:"DEMO-0001" };
+  var m = k.match(/^RK-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
+  if(!m) return { valid:false };
+  var p1 = m[1], p2 = m[2], tier = "apoiador", serial = "#" + p2;
+  if(/^F0dd$/.test(p1) || p1 === "FND1" || p1.slice(0,3) === "FND"){
+    tier = "fundador";
+    var num = parseInt(p1.replace(/D/g,"") || p2.replace(/D/g,""), 10);
+    serial = (num >= 1 && num <= 100) ? "#" + String(num).padStart(4,"0") : "#F-" + p2;
+  } else if(p1.slice(0,3) === "MEM"){ tier = "membro"; serial = "M-" + p2; }
+  else if(p1.slice(0,3) === "APO"){ tier = "apoiador"; serial = "A-" + p2; }
+  else { tier = "membro"; serial = "V-" + p2; }
+  return { valid:true, key:k, tier:tier, serial:serial };
+}
+
+/* ---------- deterministic SVGs: Fingerprint, Glyph, Curupira Avatar ---------- */
+function cosmicFingerprintSVG(seed, elementKey, size){
+  var el = ELEMENTS[elementKey] || ELEMENTS.eter;
+  var sz = size || 160;
+  var rnd = mulberry32(hashFNV1a("FP:" + String(seed) + ":" + el.key));
+  var cx = 100, cy = 100, rings = 7 + Math.floor(rnd()*3), out = [];
+  out.push('<svg viewBox="0 0 200 200" width="'+sz+'" height="'+sz+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Impressão Digital Cósmica">');
+  out.push('<defs><radialGradient id="fp_'+hashFNV1a(seed+el.key)+'" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="'+el.color+'" stop-opacity="0.28"/><stop offset="100%" stop-color="#0B0E17" stop-opacity="0"/></radialGradient></defs>');
+  out.push('<circle cx="100" cy="100" r="96" fill="url(#fp_'+hashFNV1a(seed+el.key)+')"/>');
+  for(var i = 0; i < rings; i++){
+    var baseR = 16 + i * ((78 / rings));
+    var segs = 2 + Math.floor(rnd()*3);
+    var offset = rnd() * Math.PI * 2;
+    var wobA = 1.6 + rnd()*3.2, wobF = 2 + Math.floor(rnd()*4);
+    for(var s = 0; s < segs; s++){
+      var a0 = offset + (s / segs) * Math.PI * 2 + 0.14;
+      var a1 = offset + ((s + 1) / segs) * Math.PI * 2 - (0.22 + rnd()*0.28);
+      if(a1 <= a0) continue;
+      var pts = [], steps = 18;
+      for(var k = 0; k <= steps; k++){
+        var a = a0 + (a1 - a0) * (k / steps);
+        var r = baseR + Math.sin(a * wobF + i) * wobA;
+        pts.push((cx + Math.cos(a)*r).toFixed(1) + "," + (cy + Math.sin(a)*r).toFixed(1));
+      }
+      var col = (i + s) % 3 === 0 ? el.color2 : el.color;
+      out.push('<polyline fill="none" stroke="'+col+'" stroke-width="'+(1.3 + (i%2)*0.5).toFixed(1)+'" stroke-linecap="round" opacity="'+(0.55 + rnd()*0.4).toFixed(2)+'" points="'+pts.join(" ")+'"/>');
+      if(rnd() > 0.45){
+        var end = pts[pts.length - 1].split(",");
+        out.push('<circle cx="'+end[0]+'" cy="'+end[1]+'" r="'+(1.8 + rnd()*1.4).toFixed(1)+'" fill="'+el.color2+'"/>');
+      }
+    }
+  }
+  out.push('<circle cx="100" cy="100" r="4.5" fill="'+el.color2+'"/><circle cx="100" cy="100" r="8.5" fill="none" stroke="'+el.color+'" stroke-width="1.2" opacity="0.7"/>');
+  out.push('</svg>');
+  return out.join("");
+}
+
+function cosmicGlyphSVG(seed, elementKey, size){
+  var el = ELEMENTS[elementKey] || ELEMENTS.eter;
+  var sz = size || 120;
+  var rnd = mulberry32(hashFNV1a("GL:" + String(seed) + ":" + el.key));
+  var sides = [4,5,6,8][Math.floor(rnd()*4)];
+  var rot = rnd() * Math.PI;
+  var out = [];
+  out.push('<svg viewBox="0 0 160 160" width="'+sz+'" height="'+sz+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Glifo Único">');
+  out.push('<circle cx="80" cy="80" r="70" fill="none" stroke="'+el.color+'" stroke-width="1.2" opacity="0.35" stroke-dasharray="4 4"/>');
+  out.push('<circle cx="80" cy="80" r="54" fill="none" stroke="'+el.color2+'" stroke-width="1" opacity="0.35"/>');
+  var poly1 = [], poly2 = [];
+  for(var i = 0; i < sides; i++){
+    var a = rot + (i / sides) * Math.PI * 2;
+    var r1 = 56 + (i%2 ? 4 : -4), r2 = 30 + rnd()*10;
+    poly1.push((80 + Math.cos(a)*r1).toFixed(1)+","+(80 + Math.sin(a)*r1).toFixed(1));
+    poly2.push((80 + Math.cos(a + Math.PI/sides)*r2).toFixed(1)+","+(80 + Math.sin(a + Math.PI/sides)*r2).toFixed(1));
+    out.push('<line x1="80" y1="80" x2="'+(80+Math.cos(a)*62).toFixed(1)+'" y2="'+(80+Math.sin(a)*62).toFixed(1)+'" stroke="'+el.color+'" stroke-width="1" opacity="0.35"/>');
+    out.push('<circle cx="'+(80+Math.cos(a)*62).toFixed(1)+'" cy="'+(80+Math.sin(a)*62).toFixed(1)+'" r="3" fill="'+el.color2+'"/>');
+  }
+  out.push('<polygon points="'+poly1.join(" ")+'" fill="'+el.color+'" fill-opacity="0.14" stroke="'+el.color+'" stroke-width="2"/>');
+  out.push('<polygon points="'+poly2.join(" ")+'" fill="'+el.color2+'" fill-opacity="0.22" stroke="'+el.color2+'" stroke-width="1.6"/>');
+  out.push('<circle cx="80" cy="80" r="7" fill="'+el.color2+'" stroke="#0B0E17" stroke-width="2"/>');
+  out.push('</svg>');
+  return out.join("");
+}
+
+function renderAvatarSVG(seed, elementKey, rankKey, size){
+  var el = ELEMENTS[elementKey] || ELEMENTS.eter;
+  var sz = size || 120;
+  var rk = RANKS.filter(function(r){ return r.key === rankKey; })[0] || RANKS[0];
+  var h = hashFNV1a("AV:" + String(seed || "viajante") + ":" + el.key);
+  var rnd = mulberry32(h);
+  var skinTones = ["#F2C6A0","#E5B083","#D4956A","#C07D54","#F7D6B8"];
+  var skin = skinTones[Math.floor(rnd()*skinTones.length)];
+  var acc = Math.floor(rnd()*3); // 0 visor, 1 scarf, 2 floating orb
+  var crestShift = (rnd() - 0.5) * 8;
+  var stars = rk.order;
+  var gid = "av_" + h;
+  var out = [];
+  out.push('<svg viewBox="0 0 160 160" width="'+sz+'" height="'+sz+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Avatar Cósmico">');
+  out.push('<defs><radialGradient id="'+gid+'" cx="50%" cy="48%" r="52%"><stop offset="0%" stop-color="'+el.color+'" stop-opacity="0.42"/><stop offset="100%" stop-color="#0B0E17" stop-opacity="0"/></radialGradient></defs>');
+  // Aura
+  out.push('<circle cx="80" cy="80" r="74" fill="url(#'+gid+')"/>');
+  out.push('<circle cx="80" cy="80" r="68" fill="none" stroke="'+rk.color+'" stroke-width="'+(rk.order>=4?2.5:1.5)+'" stroke-dasharray="'+(rk.order>=5?'none':'6 4')+'" opacity="0.7"/>');
+  // Cloak / Tunic (chibi body)
+  out.push('<path d="M44 136 Q80 152 116 136 L108 98 Q80 90 52 98 Z" fill="#182238" stroke="'+el.color+'" stroke-width="2.2"/>');
+  out.push('<path d="M56 102 Q80 116 104 102 L98 134 Q80 142 62 134 Z" fill="'+el.color+'" opacity="0.28"/>');
+  // Element emblem on chest
+  out.push('<polygon points="80,108 88,118 80,128 72,118" fill="'+el.color2+'" stroke="#0B0E17" stroke-width="1.5"/>');
+  // Curupira-style flame/crest hair (back)
+  out.push('<path d="M40 72 C32 40, 56 18, '+(74+crestShift).toFixed(0)+' 14 C84 26, 92 12, 104 22 C122 30, 128 52, 120 74 C112 58, 98 46, 80 46 C62 46, 48 58, 40 72 Z" fill="'+el.color+'" stroke="'+el.color2+'" stroke-width="2"/>');
+  // Head
+  out.push('<circle cx="80" cy="72" r="28" fill="'+skin+'" stroke="#0B0E17" stroke-width="2"/>');
+  // Front flame bangs
+  out.push('<path d="M50 62 C58 40, 74 36, 80 48 C88 34, 104 42, 110 62 C100 52, 90 50, 80 56 C70 50, 60 52, 50 62 Z" fill="'+el.color2+'"/>');
+  // Expressive eyes
+  out.push('<ellipse cx="69" cy="74" rx="4.2" ry="5.2" fill="#0B0E17"/><circle cx="70.5" cy="72.2" r="1.5" fill="#FFFFFF"/>');
+  out.push('<ellipse cx="91" cy="74" rx="4.2" ry="5.2" fill="#0B0E17"/><circle cx="92.5" cy="72.2" r="1.5" fill="#FFFFFF"/>');
+  // Smile
+  out.push('<path d="M73 85 Q80 91 87 85" fill="none" stroke="#0B0E17" stroke-width="2.2" stroke-linecap="round"/>');
+  // Thematic accessory
+  if(acc === 0){
+    out.push('<rect x="57" y="67" width="46" height="12" rx="6" fill="'+el.color2+'" opacity="0.28" stroke="'+el.color2+'" stroke-width="1.5"/>');
+  } else if(acc === 1){
+    out.push('<path d="M54 96 Q80 107 106 96 L102 106 Q80 115 58 106 Z" fill="'+el.color2+'"/>');
+  } else {
+    out.push('<circle cx="126" cy="54" r="7" fill="'+el.color2+'" stroke="#EEF2F8" stroke-width="1.5"/><circle cx="126" cy="54" r="12" fill="none" stroke="'+el.color+'" stroke-width="1" opacity="0.6"/>');
+  }
+  // Rank star pips at bottom
+  for(var s = 0; s < stars; s++){
+    var sx = 80 + (s - (stars - 1)/2) * 14;
+    out.push('<circle cx="'+sx.toFixed(1)+'" cy="148" r="3.4" fill="'+rk.color+'" stroke="#0B0E17" stroke-width="1"/>');
+  }
+  out.push('</svg>');
+  return out.join("");
+}
+
+/* ---------- Travel URL builder & Fuel helper ---------- */
+function travelUrl(planet, prefix){
+  var pre = prefix || "";
+  return pre + "games/verso-viagem/index.html?dest=" + encodeURIComponent(planet.dest) + "&planet=" + encodeURIComponent(planet.namePt) + "&fuel=" + planet.fuel;
+}
+
+/* ---------- Standalone Traveler Pack HTML generator ---------- */
+function buildTravelerPackHTML(prof, coins, upgrades, votes, lang){
+  var pt = lang === "pt";
+  var el = ELEMENTS[prof.element] || ELEMENTS.eter;
+  var rk = computeRank(prof, coins);
+  var t = TIERS[prof.tier] || TIERS.viajante;
+  var seed = prof.avatarSeed || prof.key || prof.serial;
+  var backupObj = {
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    profile: prof,
+    coins: coins,
+    upgrades: upgrades,
+    roadmapVotes: votes
+  };
+  var safeJson = JSON.stringify(backupObj).replace(/<\//g, "<\\/");
+  return '<!doctype html><html lang="'+(pt?'pt-BR':'en')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    +'<title>ROCKET.VERSO — '+(pt?'Pacote do Viajante':'Traveler Pack')+' '+esc(prof.serial)+'</title>'
+    +'<style>body{margin:0;background:#0B0E17;color:#EEF2F8;font-family:system-ui,-apple-system,sans-serif;padding:24px}main{max-width:860px;margin:0 auto;background:#111728;border:1px solid #24304A;border-radius:20px;padding:28px}'
+    +'.top{display:flex;gap:20px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #24304A;padding-bottom:20px;margin-bottom:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}'
+    +'.card{background:#0C111E;border:1px solid #24304A;border-radius:14px;padding:16px;text-align:center}.tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#1B2742;color:#FBBF24;margin-right:6px}'
+    +'.cert{margin-top:20px;padding:22px;border:2px solid #FBBF24;border-radius:16px;background:linear-gradient(135deg,#131B2E,#0B0E17);text-align:center}.muted{color:#94A3B8;font-size:13px}@media print{body{background:#fff;color:#111}main{border:1px solid #ccc;background:#fff}}</style></head><body><main>'
+    +'<div class="top"><div>'+renderAvatarSVG(seed, prof.element, rk.key, 128)+'</div><div>'
+    +'<p class="muted" style="margin:0 0 6px">ROCKET.VERSO · '+(pt?'PACOTE DO VIAJANTE':'TRAVELER PACK')+'</p>'
+    +'<h1 style="margin:0 0 8px">'+esc(prof.name)+' <span style="color:#FBBF24">'+esc(prof.serial)+'</span></h1>'
+    +'<div><span class="tag">'+esc(pt?rk.pt:rk.en)+'</span><span class="tag" style="color:'+el.color+'">'+esc(pt?el.pt:el.en)+'</span><span class="tag">'+esc(pt?t.pt:t.en)+'</span></div>'
+    +'<p class="muted" style="margin:10px 0 0">Rocket Coins: <b>'+coins.balance+' RC</b> ('+(coins.totalEarned||coins.balance)+' RC '+(pt?'acumulados':'earned')+') · '+(pt?'Hangar':'Hangar')+': '+(pt?'Armas':'Weapons')+' '+ROMAN[upgrades.weapon]+' / '+(pt?'Escudos':'Shields')+' '+ROMAN[upgrades.shield]+'</p>'
+    +'</div></div>'
+    +'<div class="grid">'
+      +'<div class="card"><h3>'+(pt?'Impressão Digital Cósmica':'Cosmic Fingerprint')+'</h3>'+cosmicFingerprintSVG(seed, prof.element, 160)+'</div>'
+      +'<div class="card"><h3>'+(pt?'Glifo Único':'Unique Glyph')+'</h3>'+cosmicGlyphSVG(seed, prof.element, 140)+'</div>'
+      +'<div class="card"><h3>'+(pt?'Avatar Cósmico':'Cosmic Avatar')+'</h3>'+renderAvatarSVG(seed, prof.element, rk.key, 140)+'</div>'
+    +'</div>'
+    +'<div class="cert"><p class="muted" style="letter-spacing:2px;margin:0 0 6px">ROCKET.DEV · ROCKET.VERSO</p>'
+      +'<h2 style="margin:0 0 8px">'+(pt?'Certificado Oficial de ':'Official Certificate of ')+esc(pt?t.pt:t.en)+'</h2>'
+      +'<p>'+(pt?'Certificamos que':'This certifies that')+' <b>'+esc(prof.name)+'</b> ('+esc(prof.serial)+') '+(pt?'integra o ROCKET.VERSO na patente':'is part of ROCKET.VERSO at rank')+' <b>'+esc(pt?rk.pt:rk.en)+'</b>, '+(pt?'sob o elemento':'under the element')+' <b>'+esc(pt?el.pt:el.en)+'</b>.</p>'
+      +'<p class="muted">'+(pt?'Emitido em ':'Issued on ')+esc(prof.createdAt||todayISO())+' — Abir, '+(pt?'Guardião da ROCKET.DEV':'Guardian of ROCKET.DEV')+'</p>'
+    +'</div>'
+    +'<p class="muted" style="margin-top:16px;text-align:center">'+(pt?'Este arquivo contém seu backup portátil completo. Importe-o no Cofre (#/cofre) para restaurar seu perfil em outro dispositivo.':'This file contains your complete portable backup. Import it in the Vault (#/cofre) to restore your profile on another device.')+'</p>'
+    +'<script type="application/json" id="rocketverso-backup">'+safeJson+'</script>'
+    +'</main></body></html>';
+}
+
+/* ---------- Star map geometry ---------- */
 function buildStarMapData(profile){
-  // 100 founder slots: #0001 occupied by Abir, #0002..#0100 open (unless local profile is a founder with that serial)
   var stars = [];
-  // Founder #0001 at center of Eter
-  stars.push({
-    id:"f-0001", occupied:true, isFounderOne:true,
-    name: FOUNDER_ONE.name, rolePt: FOUNDER_ONE.rolePt, roleEn: FOUNDER_ONE.roleEn,
-    serial: FOUNDER_ONE.serial, tier: "fundador", element: "eter", key: FOUNDER_ONE.key,
-    x: 500, y: 275
-  });
-
-  var localSerial = profile ? profile.serial : null;
-  var localPlaced = false;
-
-  for(var n=2; n<=100; n++){
+  stars.push({ id:"f-0001", occupied:true, isFounderOne:true, name:FOUNDER_ONE.name, rolePt:FOUNDER_ONE.rolePt, roleEn:FOUNDER_ONE.roleEn, serial:FOUNDER_ONE.serial, tier:"fundador", element:"eter", key:FOUNDER_ONE.key, x:500, y:275 });
+  var localSerial = profile ? profile.serial : null, localPlaced = false;
+  for(var n = 2; n <= 100; n++){
     var ser = "#" + String(n).padStart(4,"0");
     var elKey = ELEMENT_KEYS[(n - 2) % 5];
     var el = ELEMENTS[elKey];
     var rnd = mulberry32(hashFNV1a("SLOT:" + ser));
-    var angle = ((n - 2) / 5) * 2.39996 + rnd()*0.35; // golden angle spread per constellation
-    var dist = 34 + Math.sqrt(((n - 2) % 20 + 1) / 20) * (elKey === "eter" ? 96 : 118);
-    var x = Math.max(42, Math.min(958, el.cx + Math.cos(angle) * dist * 1.18));
-    var y = Math.max(46, Math.min(514, el.cy + Math.sin(angle) * dist * 0.88));
+    var angle = ((n - 2) / 5) * 2.39996 + rnd()*0.35;
+    var dist = 34 + Math.sqrt(((n - 2) % 20 + 1) / 20) * (elKey === "eter" ? 92 : 112);
+    var x = Math.max(42, Math.min(958, el.cx + Math.cos(angle) * dist * 1.15));
+    var y = Math.max(46, Math.min(514, el.cy + Math.sin(angle) * dist * 0.85));
     if(profile && profile.tier === "fundador" && localSerial === ser){
       localPlaced = true;
-      stars.push({
-        id:"local", occupied:true, isLocal:true,
-        name: profile.name, serial: profile.serial, tier: profile.tier, element: profile.element, key: profile.key,
-        x: x, y: y
-      });
+      stars.push({ id:"local", occupied:true, isLocal:true, name:profile.name, serial:profile.serial, tier:profile.tier, element:profile.element, key:profile.key, x:x, y:y });
     } else {
-      stars.push({
-        id:"slot-"+n, occupied:false, serial: ser, tier:"fundador", element: elKey,
-        x: x, y: y
-      });
+      stars.push({ id:"slot-"+n, occupied:false, serial:ser, tier:"fundador", element:elKey, x:x, y:y });
     }
   }
-
   if(profile && !localPlaced){
     var pel = ELEMENTS[profile.element] || ELEMENTS.eter;
     var prnd = mulberry32(hashFNV1a("LOCAL:" + (profile.key || profile.serial)));
-    var pa = prnd() * Math.PI * 2;
-    var pd = 42 + prnd() * 55;
-    stars.push({
-      id:"local", occupied:true, isLocal:true,
-      name: profile.name, serial: profile.serial, tier: profile.tier, element: profile.element, key: profile.key,
-      x: Math.max(46, Math.min(954, pel.cx + Math.cos(pa)*pd)),
-      y: Math.max(48, Math.min(512, pel.cy + Math.sin(pa)*pd))
-    });
+    var pa = prnd() * Math.PI * 2, pd = 44 + prnd()*42;
+    stars.push({ id:"local", occupied:true, isLocal:true, name:profile.name, serial:profile.serial, tier:profile.tier, element:profile.element, key:profile.key, x:Math.max(48,Math.min(952,pel.cx+Math.cos(pa)*pd)), y:Math.max(52,Math.min(508,pel.cy+Math.sin(pa)*pd)) });
   }
   return stars;
 }
 
-/* ---------- shared UI blocks ---------- */
+/* ---------- Reusable blocks ---------- */
 function renderBehind(ctx){
   var pt = ctx.lang === "pt";
-  var glyph = cosmicGlyphSVG(FOUNDER_ONE.key, FOUNDER_ONE.element, 88);
-  return '<section class="blk"><div class="wrap"><div class="rv-behind">'
-    +'<div class="rv-behind-avatar">'+glyph+'<span class="rv-badge-gold">'+(pt?"Fundador #0001":"Founder #0001")+'</span></div>'
-    +'<div class="rv-behind-body">'
-    +'<p class="eyebrow">'+(pt?"Quem está por trás":"Who is behind ROCKET.DEV")+'</p>'
-    +'<h2>'+(pt?"Abir — criador e Guardião da ROCKET.DEV":"Abir — creator and Guardian of ROCKET.DEV")+'</h2>'
-    +'<p>'+(pt
-      ?"A ROCKET.DEV é um estúdio independente brasileiro criado e mantido por Abir. O foco é direto: desenvolver ferramentas práticas de gestão, TI, segurança e produtividade para Windows, Android e Web — leves, sem mensalidades abusivas e com amostra gratuita para você testar antes de decidir."
-      :"ROCKET.DEV is an independent Brazilian studio created and maintained by Abir. The focus is straightforward: practical management, IT, security and productivity tools for Windows, Android and Web — lightweight, free of inflated subscriptions and always offering a free sample to test first.")+'</p>'
-    +'<p class="rv-muted">'+(pt
-      ?"Sem investidores anônimos, sem números inflados e sem promessas irreais. Cada ferramenta publicada aqui é construída, testada e documentada com transparência."
-      :"No anonymous investors, no inflated numbers and no unrealistic promises. Every tool published here is built, tested and documented transparently.")+'</p>'
-    +'<div class="cta-row" style="margin-top:14px"><a class="btn sm" href="#/apoiar">'+(pt?"Apoiar o projeto":"Support the project")+'</a><a class="btn ghost sm" href="#/mural">'+(pt?"Ver no Mapa Estelar":"View on Star Map")+'</a><a class="btn ghost sm" href="mailto:abirsotnas2014@gmail.com">abirsotnas2014@gmail.com</a></div>'
+  return '<section class="sec"><div class="wrap"><div class="panel rv-behind">'
+    +'<div class="rv-behind-av">'+cosmicGlyphSVG(FOUNDER_ONE.key, "eter", 96)+'<span class="tag gold">FUNDADOR #0001</span></div>'
+    +'<div class="rv-behind-body"><p class="eyebrow">'+(pt?"Quem está por trás":"Who is behind it")+'</p>'
+    +'<h2>Abir — '+(pt?"Criador e Guardião da ROCKET.DEV":"Creator & Guardian of ROCKET.DEV")+'</h2>'
+    +'<p>'+(pt?"Desenvolvedor independente brasileiro focado em software prático de gestão, utilitários de TI e produtos digitais acessíveis — sem burocracia, sem mensalidades abusivas e com evolução contínua financiada pela própria comunidade.":"Independent Brazilian developer focused on practical management software, IT utilities and accessible digital products — no bureaucracy, no inflated subscriptions, continuously improved with community support.")+'</p>'
+    +'<div class="cta-row"><a class="btn sm" href="#/apoiar">'+(pt?"Conhecer os planos":"Explore plans")+'</a><a class="btn ghost sm" href="#/portal">'+(pt?"Entrar grátis no ROCKET.VERSO":"Join ROCKET.VERSO free")+'</a></div>'
     +'</div></div></div></section>';
 }
 
 function renderNewsletter(ctx, idSuffix){
-  var pt = ctx.lang === "pt";
-  var saved = getNewsletter();
-  var sid = "nl_" + (idSuffix || "main");
-  return '<section class="blk" style="padding-top:10px"><div class="wrap"><div class="rv-news">'
-    +'<div><p class="eyebrow">'+(pt?"Lista de avisos · Lançamentos & Vagas":"Updates list · Releases & Openings")+'</p>'
-    +'<h3>'+(pt?"Receba avisos de novas ferramentas e abertura de assinaturas":"Get notified about new tools and membership openings")+'</h3>'
-    +'<p class="rv-muted">'+(pt?"Sem spam. Usamos seu e-mail apenas para avisar lançamentos da ROCKET.DEV e novidades do ROCKET.VERSO.":"No spam. We only use your email for ROCKET.DEV releases and ROCKET.VERSO updates.")+'</p></div>'
-    +'<form class="rv-news-form" data-nl-form="'+sid+'">'
-    +'<input type="email" required placeholder="'+(pt?"seu@email.com":"you@email.com")+'" aria-label="Email" value="'+(saved&&saved.email?esc(saved.email):"")+'">'
-    +'<button class="btn sm" type="submit">'+(pt?"Quero ser avisado":"Notify me")+'</button>'
-    +'</form>'
-    +'<div class="rv-news-msg" data-nl-msg="'+sid+'">'+(saved&&saved.email?(pt
-      ?'✓ E-mail salvo neste dispositivo (<b>'+esc(saved.email)+'</b>). Para confirmar direto na caixa do Guardião: <a href="mailto:abirsotnas2014@gmail.com?subject=Lista%20de%20avisos%20ROCKET.DEV&body=Quero%20receber%20avisos%20no%20e-mail%20'+encodeURIComponent(saved.email)+'">enviar confirmação por e-mail</a>.'
-      :'✓ Email saved on this device (<b>'+esc(saved.email)+'</b>). To confirm directly with the Guardian: <a href="mailto:abirsotnas2014@gmail.com?subject=ROCKET.DEV%20Updates%20List&body=Please%20add%20'+encodeURIComponent(saved.email)+'">send email confirmation</a>.'):"")+'</div>'
+  var pt = ctx.lang === "pt", sid = "nl-" + (idSuffix || "main");
+  return '<section class="sec"><div class="wrap"><div class="panel rv-nl">'
+    +'<div><p class="eyebrow">'+(pt?"Lista de avisos":"Updates list")+'</p>'
+    +'<h2>'+(pt?"Receba avisos de novos softwares e planetas":"Get notified of new software and planets")+'</h2>'
+    +'<p class="rv-muted">'+(pt?"Sem spam. Apenas lançamentos de ferramentas Windows/Android/Web e novidades do ROCKET.VERSO.":"No spam. Only new Windows/Android/Web releases and ROCKET.VERSO updates.")+'</p></div>'
+    +'<form class="rv-nl-form" data-nl-form="'+sid+'">'
+    +'<input type="email" required placeholder="'+(pt?"Seu melhor e-mail":"Your best email")+'" aria-label="Email">'
+    +'<button type="submit" class="btn">'+(pt?"Quero receber":"Subscribe")+'</button>'
+    +'</form><div class="rv-nl-msg" data-nl-msg="'+sid+'"></div>'
     +'</div></div></section>';
 }
 
 function renderVersoTeaser(ctx){
   var pt = ctx.lang === "pt";
-  var prof = getProfile();
-  return '<section class="blk" style="padding-top:12px"><div class="wrap"><div class="rv-teaser">'
-    +'<div class="rv-teaser-text">'
-    +'<p class="eyebrow">ROCKET.VERSO · '+(pt?"Comunidade & Relíquias":"Community & Relics")+'</p>'
-    +'<h2>'+(pt?"Apoie a ROCKET.DEV e forje sua Identidade Cósmica":"Support ROCKET.DEV and forge your Cosmic Identity")+'</h2>'
-    +'<p>'+(pt
-      ?"Membros e Fundadores desbloqueiam versões completas das ferramentas, ganham uma estrela numerada no Mapa Estelar público, Impressão Digital Cósmica e Glifo Único em SVG, certificado imprimível, voto no roadmap e acesso ao Cofre."
-      :"Members and Founders unlock full versions of ROCKET.DEV tools, earn a numbered star on the public Star Map, a procedural SVG Cosmic Fingerprint and Unique Glyph, printable certificate, roadmap voting and Vault access.")+'</p>'
-    +'<div class="cta-row"><a class="btn" href="#/apoiar">'+(pt?"Conhecer os planos":"Explore plans")+'</a>'
-    +'<a class="btn ghost" href="#/portal">'+(prof?(pt?"Entrar no Cofre":"Open Vault"):(pt?"Testar Portal (RK-DEMO-0001)":"Try Portal (RK-DEMO-0001)"))+'</a>'
-    +'<a class="btn ghost" href="#/mural">'+(pt?"Explorar Mapa Estelar":"Explore Star Map")+'</a></div>'
-    +'</div>'
-    +'<div class="rv-teaser-art">'+cosmicFingerprintSVG("RK-DEMO-0001","eter",128)+cosmicGlyphSVG("RK-DEMO-0001","ar",108)+'</div>'
+  return '<section class="sec"><div class="wrap"><div class="panel rv-teaser">'
+    +'<div><p class="eyebrow">ROCKET.VERSO · '+(pt?"Comunidade Freemium":"Freemium Community")+'</p>'
+    +'<h2>'+(pt?"Entre grátis como Viajante, ganhe Rocket Coins e explore 4 Planetas":"Join free as a Traveler, earn Rocket Coins & explore 4 Planets")+'</h2>'
+    +'<p>'+(pt?"Qualquer pessoa pode entrar gratuitamente no Portal, fazer o Quiz Cósmico, receber 50 Rocket Coins, Avatar próprio, Mapa Estelar, Planeta Base e Chat Universal. Quem apoia desbloqueia patentes mais altas, multiplicadores de mineração e licenças completas das ferramentas.":"Anyone can join the Portal for free, take the Cosmic Quiz, receive 50 Rocket Coins, a custom Avatar, Star Map, Base Planet and Universal Chat. Supporters unlock higher ranks, mining multipliers and full tool licenses.")+'</p>'
+    +'<div class="cta-row"><a class="btn" href="#/portal">'+(pt?"Entrar grátis como Viajante":"Join free as Traveler")+' →</a><a class="btn ghost" href="#/mural">'+(pt?"Explorar Mapa Estelar":"Explore Star Map")+'</a><a class="btn ghost" href="#/apoiar">'+(pt?"Planos & Relíquias":"Plans & Relics")+'</a></div></div>'
+    +'<div class="rv-teaser-art">'+renderAvatarSVG(FOUNDER_ONE.key, "eter", "comandante", 124)+'</div>'
     +'</div></div></section>';
 }
 
-/* ---------- views ---------- */
+/* ---------- Views ---------- */
 function renderApoiar(ctx){
   var pt = ctx.lang === "pt";
-  var plans = ctx.plans || {};
+  var plans = ctx.checkoutPlans || {};
   function planBtn(key, labelPt, labelEn, cls){
     var url = plans[key] || "";
-    var label = pt ? labelPt : labelEn;
-    if(url) return '<a class="btn '+(cls||"")+' block" href="'+esc(url)+'" target="_blank" rel="noopener">'+label+' →</a>';
-    return '<button type="button" class="btn '+(cls||"")+' block" data-plan-modal="'+key+'">'+label+' →</button>';
+    if(url) return '<a class="btn '+(cls||"")+'" href="'+esc(url)+'" target="_blank" rel="noopener">'+(pt?labelPt:labelEn)+'</a>';
+    return '<button type="button" class="btn '+(cls||"")+'" data-plan-modal="'+key+'">'+(pt?labelPt:labelEn)+'</button>';
   }
-
   return '<div class="wrap">'
-    +'<div class="page-h"><p class="eyebrow">ROCKET.VERSO · '+(pt?"Apoio & Membros":"Support & Members")+'</p>'
-    +'<h1>'+(pt?"Apoie o desenvolvimento independente da ROCKET.DEV":"Support independent development at ROCKET.DEV")+'</h1>'
-    +'<p>'+(pt?"Sua assinatura financia diretamente novas ferramentas Windows, Android e Web, infraestrutura, atualizações contínuas e projetos abertos — com transparência total e relíquias exclusivas no ROCKET.VERSO.":"Your membership directly funds new Windows, Android and Web tools, infrastructure, ongoing updates and open projects — with full transparency and exclusive ROCKET.VERSO relics.")+'</p></div>'
-
-    +'<div class="rv-transparency">'
-    +'<div class="rv-tr-item"><b>'+(pt?"Para onde vai o apoio":"Where support goes")+'</b><p>'+(pt?"Infraestrutura e domínio próprio, assinatura digital dos executáveis Windows, tempo dedicado para novas ferramentas e manutenção contínua das existentes.":"Infrastructure and custom domain, digital code signing for Windows executables, dedicated time for new tools and continuous maintenance.")+'</p></div>'
-    +'<div class="rv-tr-item"><b>'+(pt?"Metas transparentes":"Transparent milestones")+'</b><p>'+(pt?"10 membros: domínio e infraestrutura dedicados · 30 membros: certificado de assinatura Windows · 100 Fundadores: expansão completa da Temporada 2.":"10 members: dedicated domain & infra · 30 members: Windows code-signing cert · 100 Founders: full Season 2 expansion.")+'</p></div>'
-    +'<div class="rv-tr-item"><b>'+(pt?"Estado real dos Fundadores":"Real Founder count")+'</b><p>'+(pt?"<b>1 de 100</b> ocupado (#0001 — Abir, Guardião). <b>99 vagas numeradas abertas</b> (#0002 a #0100). Sem números inflados.":"<b>1 of 100</b> claimed (#0001 — Abir, Guardian). <b>99 numbered spots open</b> (#0002 to #0100). No inflated numbers.")+'</p></div>'
-    +'</div>'
-
-    +'<div class="sec-h" style="margin-top:34px"><div><h2>'+(pt?"Planos do ROCKET.VERSO":"ROCKET.VERSO Plans")+'</h2><p>'+(pt?"Escolha o nível de apoio e garanta sua Relíquia Cósmica.":"Choose your support tier and claim your Cosmic Relic.")+'</p></div><a class="btn ghost sm" href="#/portal">'+(pt?"Já tenho uma Chave de Relíquia":"I already have a Relic Key")+'</a></div>'
+    +'<div class="page-h"><p class="eyebrow">ROCKET.VERSO · '+(pt?"Modelo Freemium & Planos":"Freemium Model & Plans")+'</p>'
+    +'<h1>'+(pt?"Entre grátis ou apoie para acelerar sua jornada":"Join free or support to accelerate your journey")+'</h1>'
+    +'<p>'+(pt?"O ROCKET.VERSO é aberto a todos no modo Viajante Gratuito (50 RC, Avatar, Mapa Estelar, Planeta Base e Chat). Os planos pagos financiam o desenvolvimento independente das ferramentas ROCKET.DEV e desbloqueiam bônus iniciais de Rocket Coins, multiplicadores de mineração e versões completas dos softwares.":"ROCKET.VERSO is open to everyone in Free Traveler mode (50 RC, Avatar, Star Map, Base Planet and Chat). Paid plans fund independent ROCKET.DEV software development and unlock starting Rocket Coin bonuses, mining multipliers and full software versions.")+'</p>'
+    +'<div class="cta-row"><a class="btn" href="#/portal">'+(pt?"Entrar grátis agora (50 RC)":"Join free now (50 RC)")+' →</a><a class="btn ghost" href="#/mural">'+(pt?"Ver Mapa Estelar":"View Star Map")+'</a></div></div>'
 
     +'<div class="rv-tiers">'
-    +'<article class="card rv-tier">'
-      +'<div class="bd"><span class="tag" style="align-self:flex-start">'+(pt?"Nível 1 · Comunidade":"Tier 1 · Community")+'</span>'
-      +'<h3>'+(pt?"Apoiador":"Supporter")+'</h3>'
-      +'<div class="price">R$ 5<small>'+(pt?"/mês":"/mo")+'</small></div>'
-      +'<p>'+(pt?"Para incentivar o projeto e gravar sua estrela no Mapa Estelar público.":"To back the project and place your star on the public Star Map.")+'</p>'
-      +'<ul class="rv-ul"><li>'+(pt?"Nome e estrela no Mapa Estelar público":"Name & star on the public Star Map")+'</li><li>'+(pt?"Impressão Digital Cósmica + Glifo Único SVG":"Cosmic Fingerprint + Unique Glyph SVG")+'</li><li>'+(pt?"Acesso ao Portal e ao Cofre":"Portal & Vault access")+'</li><li>'+(pt?"Certificado digital de Apoiador":"Digital Supporter Certificate")+'</li></ul>'
-      +planBtn("apoiador","Assinar plano","Subscribe","ghost")+'</div></article>'
+      +'<article class="panel rv-tier"><span class="tag">'+(pt?"Entrada Livre":"Free Entry")+'</span><h3>'+(pt?"Viajante":"Traveler")+'</h3><p class="rv-price">R$ 0</p>'
+      +'<ul><li>'+(pt?"50 Rocket Coins iniciais (1x mineração)":"50 starting Rocket Coins (1x mining)")+'</li><li>'+(pt?"Quiz Cósmico + Avatar Curupira SVG":"Cosmic Quiz + Curupira Avatar SVG")+'</li><li>'+(pt?"Planeta Base gratuito + Mapa Estelar + Chat":"Free Base Planet + Star Map + Chat")+'</li><li>'+(pt?"Sobe por todas as patentes jogando":"Climb every rank purely by playing")+'</li></ul>'
+      +'<a class="btn ghost" href="#/portal">'+(pt?"Entrar gratuitamente":"Join for free")+'</a></article>'
 
-    +'<article class="card rv-tier rv-tier-pop">'
-      +'<div class="bd"><span class="tag" style="align-self:flex-start">'+(pt?"Nível 2 · Recomendado":"Tier 2 · Recommended")+'</span>'
-      +'<h3>'+(pt?"Membro":"Member")+'</h3>'
-      +'<div class="price">R$ 15<small>'+(pt?"/mês":"/mo")+'</small></div>'
-      +'<p>'+(pt?"Acesso completo às ferramentas ROCKET.DEV e às experiências do ROCKET.VERSO.":"Full access to ROCKET.DEV tools and ROCKET.VERSO experiences.")+'</p>'
-      +'<ul class="rv-ul"><li>'+(pt?"Tudo do plano Apoiador":"Everything in Supporter")+'</li><li>'+(pt?"Versões completas das ferramentas ROCKET.DEV":"Full versions of ROCKET.DEV tools")+'</li><li>'+(pt?"Acesso antecipado a lançamentos":"Early access to releases")+'</li><li>'+(pt?"Jogos exclusivos do ROCKET.VERSO":"Exclusive ROCKET.VERSO games")+'</li><li>'+(pt?"Voto no roadmap e Devlog exclusivo":"Roadmap voting & exclusive Devlog")+'</li></ul>'
-      +planBtn("membro","Tornar-se Membro","Become a Member","")+'</div></article>'
+      +'<article class="panel rv-tier"><span class="tag" style="color:#34D399">'+(pt?"Patente Explorador":"Explorer Rank")+'</span><h3>'+(pt?"Apoiador":"Supporter")+'</h3><p class="rv-price">'+(pt?"R$ 5/mês":"R$ 5/mo")+'</p>'
+      +'<ul><li>'+(pt?"500 Rocket Coins iniciais · 1,25x mineração":"500 starting Rocket Coins · 1.25x mining")+'</li><li>'+(pt?"Patente inicial Explorador":"Starting rank: Explorer")+'</li><li>'+(pt?"Estrela pública no Mapa Estelar + Relíquias SVG":"Public star on Star Map + SVG Relics")+'</li><li>'+(pt?"Certificado digital + Pacote do Viajante":"Digital certificate + Traveler Pack")+'</li></ul>'
+      +planBtn("apoiador","Assinar plano","Subscribe","sm")+'</article>'
 
-    +'<article class="card rv-tier rv-tier-gold">'
-      +'<div class="bd"><span class="tag" style="align-self:flex-start">'+(pt?"Nível 3 · Limitado a 100 vagas":"Tier 3 · Limited to 100 spots")+'</span>'
-      +'<h3>'+(pt?"Fundador":"Founder")+'</h3>'
-      +'<div class="price">R$ 30<small>'+(pt?"/mês":"/mo")+'</small></div>'
-      +'<p>'+(pt?"Edição numerada perpétua (#0002 a #0100 abertas · #0001 ocupado por Abir).":"Perpetual numbered edition (#0002–#0100 open · #0001 claimed by Abir).")+'</p>'
-      +'<ul class="rv-ul"><li>'+(pt?"Tudo do plano Membro":"Everything in Member")+'</li><li>'+(pt?"Estrela dourada maior de Fundador no Mapa Estelar":"Larger golden Founder star on the Star Map")+'</li><li>'+(pt?"Número de série perpétuo gravado (#0002–#0100)":"Perpetual serial number engraved (#0002–#0100)")+'</li><li>'+(pt?"Certificado de Fundador + créditos permanentes no site":"Founder Certificate + permanent site credits")+'</li><li>'+(pt?"Acesso vitalício às relíquias da 1ª temporada":"Lifetime access to Season 1 relics")+'</li></ul>'
-      +planBtn("fundador","Tornar-se Fundador","Become a Founder","")+'</div></article>'
+      +'<article class="panel rv-tier feat"><span class="tag" style="color:#38BDF8">'+(pt?"Mais popular · Navegador":"Most popular · Navigator")+'</span><h3>'+(pt?"Membro":"Member")+'</h3><p class="rv-price">'+(pt?"R$ 15/mês":"R$ 15/mo")+'</p>'
+      +'<ul><li>'+(pt?"1.500 Rocket Coins iniciais · 1,5x mineração":"1,500 starting Rocket Coins · 1.5x mining")+'</li><li>'+(pt?"Patente inicial Navegador":"Starting rank: Navigator")+'</li><li>'+(pt?"Versões completas das ferramentas ROCKET.DEV":"Full versions of ROCKET.DEV tools")+'</li><li>'+(pt?"Acesso antecipado + voto no roadmap + devlog":"Early access + roadmap vote + devlog")+'</li></ul>'
+      +planBtn("membro","Tornar-se Membro","Become a Member","")+'</article>'
+
+      +'<article class="panel rv-tier gold"><span class="tag gold">'+(pt?"Limitado: 99 vagas (#0002–#0100)":"Limited: 99 slots (#0002–#0100)")+'</span><h3>'+(pt?"Fundador":"Founder")+'</h3><p class="rv-price">'+(pt?"R$ 30/mês":"R$ 30/mo")+'</p>'
+      +'<ul><li>'+(pt?"5.000 Rocket Coins iniciais · 2x mineração":"5,000 starting Rocket Coins · 2x mining")+'</li><li>'+(pt?"Patente inicial Comandante Estelar":"Starting rank: Star Commander")+'</li><li>'+(pt?"Estrela dourada numerada + créditos perpétuos":"Numbered golden star + permanent credits")+'</li><li>'+(pt?"Tudo de Membro + relíquias vitalícias da T1":"All Member perks + lifetime S1 relics")+'</li></ul>'
+      +planBtn("fundador","Tornar-se Fundador","Become a Founder","")+'</article>'
     +'</div>'
 
-    +'<div class="sec-h" style="margin-top:38px"><div><h2>'+(pt?"Comparativo de Relíquias e Benefícios":"Relics & Benefits Comparison")+'</h2></div></div>'
-    +'<div class="rv-table-wrap"><table class="rv-table"><thead><tr><th>'+(pt?"Benefício / Relíquia":"Benefit / Relic")+'</th><th>'+(pt?"Apoiador (R$ 5)":"Supporter (R$ 5)")+'</th><th>'+(pt?"Membro (R$ 15)":"Member (R$ 15)")+'</th><th>'+(pt?"Fundador (R$ 30)":"Founder (R$ 30)")+'</th></tr></thead><tbody>'
-    +'<tr><td>'+(pt?"Estrela no Mapa Estelar público":"Star on public Star Map")+'</td><td>✓</td><td>✓</td><td>'+(pt?"★ Dourada maior":"★ Larger gold")+'</td></tr>'
-    +'<tr><td>'+(pt?"Impressão Digital Cósmica + Glifo SVG":"Cosmic Fingerprint + Glyph SVG")+'</td><td>✓</td><td>✓</td><td>✓</td></tr>'
-    +'<tr><td>'+(pt?"Portal, Cofre e Certificado imprimível":"Portal, Vault & printable Certificate")+'</td><td>✓</td><td>✓</td><td>'+(pt?"✓ Certificado Fundador":"✓ Founder Cert")+'</td></tr>'
-    +'<tr><td>'+(pt?"Versões completas das ferramentas ROCKET.DEV":"Full versions of ROCKET.DEV tools")+'</td><td>—</td><td>✓</td><td>✓</td></tr>'
-    +'<tr><td>'+(pt?"Acesso antecipado, Devlog e voto no Roadmap":"Early access, Devlog & Roadmap voting")+'</td><td>—</td><td>✓</td><td>✓</td></tr>'
-    +'<tr><td>'+(pt?"Jogos exclusivos do ROCKET.VERSO":"Exclusive ROCKET.VERSO games")+'</td><td>—</td><td>✓</td><td>✓</td></tr>'
-    +'<tr><td>'+(pt?"Número de série perpétuo (#0002–#0100) + créditos":"Perpetual serial (#0002–#0100) + credits")+'</td><td>—</td><td>—</td><td>✓</td></tr>'
-    +'<tr><td>'+(pt?"Acesso vitalício às relíquias da 1ª temporada":"Lifetime access to Season 1 relics")+'</td><td>—</td><td>—</td><td>✓</td></tr>'
-    +'</tbody></table></div>'
+    +'<div class="panel" style="margin-top:24px"><h2>'+(pt?"Progressão justa por mérito (mesmo sem pagar)":"Fair merit progression (even without paying)")+'</h2>'
+    +'<p class="rv-muted">'+(pt?"Seu total acumulado de Rocket Coins minerados nunca diminui quando você gasta em combustível ou upgrades no Hangar:":"Your total earned Rocket Coins never decreases when you spend on fuel or Hangar upgrades:")+'</p>'
+    +'<div class="rv-rank-strip">' + RANKS.map(function(r){
+      return '<div class="rv-rank-chip" style="border-color:'+r.color+'"><b style="color:'+r.color+'">'+esc(pt?r.pt:r.en)+'</b><span>'+r.minEarned.toLocaleString("pt-BR")+'+ RC · '+r.mult+'x</span></div>';
+    }).join("") + '</div></div>'
 
-    +'<div class="panel" style="margin-top:26px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">'
-      +'<div><h3 style="margin-bottom:4px">'+(pt?"Prefere testar o ROCKET.VERSO antes?":"Want to preview ROCKET.VERSO first?")+'</h3>'
-      +'<p class="kv" style="margin:0">'+(pt?"Use a chave pública de prévia <code>RK-DEMO-0001</code> no Portal para forjar sua identidade cósmica e conhecer o Cofre.":"Use the public preview key <code>RK-DEMO-0001</code> in the Portal to forge your cosmic identity and explore the Vault.")+'</p></div>'
-      +'<a class="btn ghost sm" href="#/portal">'+(pt?"Abrir Portal":"Open Portal")+' →</a>'
-    +'</div>'
-    +'</div>'
-    +renderNewsletter(ctx, "apoiar")
-    +'<div class="rv-modal" id="rvPlanModal" aria-hidden="true"><div class="rv-modal-box">'
-      +'<button type="button" class="rv-modal-x" data-close-modal aria-label="Fechar">✕</button>'
-      +'<p class="eyebrow">ROCKET.VERSO</p>'
-      +'<h3 id="rvPlanModalTitle"></h3>'
-      +'<p id="rvPlanModalText" class="kv"></p>'
-      +'<div class="cta-row" style="margin-top:16px"><a class="btn sm" id="rvPlanMail" href="mailto:abirsotnas2014@gmail.com">'+(pt?"Reservar por e-mail":"Reserve by email")+'</a><a class="btn ghost sm" href="#/portal">'+(pt?"Testar com RK-DEMO-0001":"Try with RK-DEMO-0001")+'</a></div>'
-    +'</div></div>';
+    + renderNewsletter(ctx, "apoiar")
+    + '<div class="rv-modal" id="rvPlanModal" aria-hidden="true"><div class="rv-modal-box panel">'
+      +'<h3>'+(pt?"Assinatura em preparação":"Subscription opening soon")+'</h3>'
+      +'<p id="rvPlanModalMsg"></p>'
+      +'<div class="cta-row"><a class="btn sm" href="#/portal">'+(pt?"Entrar grátis como Viajante agora":"Join free as Traveler now")+'</a>'
+      +'<a class="btn ghost sm" href="mailto:abirsotnas2014@gmail.com?subject=ROCKET.VERSO%20-%20Reserva%20de%20Plano">'+(pt?"Reservar por e-mail":"Reserve by email")+'</a>'
+      +'<button type="button" class="btn ghost sm" data-close-modal>'+(pt?"Fechar":"Close")+'</button></div>'
+    +'</div></div>'
+  +'</div>';
 }
 
 function renderMural(ctx){
   var pt = ctx.lang === "pt";
-  var profile = getProfile();
-  var stars = buildStarMapData(profile);
+  var prof = getProfile();
+  var coins = getCoins(prof);
+  var stars = buildStarMapData(prof);
   var scores = getScores();
 
-  // Constellation connecting lines (connect first 6 points of each element)
   var lines = [];
   ELEMENT_KEYS.forEach(function(ek){
     var el = ELEMENTS[ek];
     var group = stars.filter(function(s){ return s.element === ek; }).slice(0, 7);
-    for(var i=0;i<group.length-1;i++){
-      lines.push('<line class="rv-cline" data-el="'+ek+'" x1="'+group[i].x.toFixed(1)+'" y1="'+group[i].y.toFixed(1)+'" x2="'+group[i+1].x.toFixed(1)+'" y2="'+group[i+1].y.toFixed(1)+'" stroke="'+el.color+'" stroke-opacity="0.22" stroke-width="1"/>');
+    for(var i = 0; i < group.length - 1; i++){
+      lines.push('<line class="rv-cline" data-el="'+ek+'" x1="'+group[i].x.toFixed(1)+'" y1="'+group[i].y.toFixed(1)+'" x2="'+group[i+1].x.toFixed(1)+'" y2="'+group[i+1].y.toFixed(1)+'" stroke="'+el.color+'" stroke-width="0.9" opacity="0.18"/>');
     }
   });
-
-  // Labels
   var labels = ELEMENT_KEYS.map(function(ek){
     var el = ELEMENTS[ek];
-    return '<text class="rv-clabel" data-el="'+ek+'" x="'+el.cx+'" y="'+(el.cy - (ek==="eter"?115:125))+'" text-anchor="middle" fill="'+el.color+'" font-size="12" font-weight="700" letter-spacing="1.6">'+esc((pt?el.pt:el.en).toUpperCase())+'</text>';
+    return '<text class="rv-clabel" data-el="'+ek+'" x="'+el.cx+'" y="'+(el.cy - (ek==="eter"?108:118))+'" text-anchor="middle" fill="'+el.color+'" font-size="11.5" font-weight="700" letter-spacing="1.4">'+esc((pt?el.pt:el.en).toUpperCase())+'</text>';
   });
-
-  // Star nodes (render open slots first, occupied stars on top)
   var ordered = stars.filter(function(s){return !s.occupied}).concat(stars.filter(function(s){return s.occupied}));
   var nodes = ordered.map(function(s){
     var el = ELEMENTS[s.element] || ELEMENTS.eter;
     if(s.occupied){
       var isGold = s.tier === "fundador";
       var fill = isGold ? "#FBBF24" : el.color;
-      var r = isGold ? 9 : (s.tier === "membro" ? 6.5 : 5);
+      var r = isGold ? 9 : (s.tier === "membro" ? 6.5 : 5.5);
       return '<g class="rv-star occupied" tabindex="0" role="button" data-star-id="'+s.id+'" data-el="'+s.element+'" aria-label="'+esc(s.name+" "+s.serial)+'">'
         +'<circle cx="'+s.x.toFixed(1)+'" cy="'+s.y.toFixed(1)+'" r="'+(r+7)+'" fill="'+fill+'" opacity="0.22" pointer-events="none"/>'
         +'<circle cx="'+s.x.toFixed(1)+'" cy="'+s.y.toFixed(1)+'" r="'+r+'" fill="'+fill+'" stroke="#EEF2F8" stroke-width="1.4"/>'
-        +'<text x="'+s.x.toFixed(1)+'" y="'+(s.y+r+15).toFixed(1)+'" text-anchor="middle" fill="#EEF2F8" font-size="11" font-weight="700" pointer-events="none">'+esc(s.name)+' '+esc(s.serial)+'</text>'
-        +'</g>';
+        +'<text x="'+s.x.toFixed(1)+'" y="'+(s.y+r+15).toFixed(1)+'" text-anchor="middle" fill="#EEF2F8" font-size="11" font-weight="700" pointer-events="none">'+esc(s.name)+' '+esc(s.serial)+'</text></g>';
     }
     return '<g class="rv-star open" tabindex="0" role="button" data-star-id="'+s.id+'" data-el="'+s.element+'" aria-label="'+esc((pt?"Vaga ":"Slot ")+s.serial)+'">'
       +'<circle cx="'+s.x.toFixed(1)+'" cy="'+s.y.toFixed(1)+'" r="2.6" fill="'+el.color+'" opacity="0.34" pointer-events="none"/>'
-      +'<circle cx="'+s.x.toFixed(1)+'" cy="'+s.y.toFixed(1)+'" r="7" fill="transparent"/>'
+      +'<circle cx="'+s.x.toFixed(1)+'" cy="'+s.y.toFixed(1)+'" r="7" fill="transparent"/></g>';
+  });
+
+  // 4 Interactive Planets on the SVG Star Map
+  var planetNodes = PLANETS.map(function(pl){
+    return '<g class="rv-planet-node" tabindex="0" role="button" data-planet-id="'+pl.id+'" aria-label="'+esc(pt?pl.namePt:pl.nameEn)+'">'
+      +'<ellipse cx="'+pl.x+'" cy="'+pl.y+'" rx="'+(pl.r+11)+'" ry="'+(pl.r*0.42)+'" fill="none" stroke="'+pl.color2+'" stroke-width="1.4" opacity="0.65" transform="rotate(-14 '+pl.x+' '+pl.y+')" pointer-events="none"/>'
+      +'<circle cx="'+pl.x+'" cy="'+pl.y+'" r="'+(pl.r+5)+'" fill="'+pl.color+'" opacity="0.18" pointer-events="none"/>'
+      +'<circle cx="'+pl.x+'" cy="'+pl.y+'" r="'+pl.r+'" fill="'+pl.color+'" stroke="#EEF2F8" stroke-width="1.8"/>'
+      +'<circle cx="'+(pl.x-pl.r*0.3)+'" cy="'+(pl.y-pl.r*0.3)+'" r="'+(pl.r*0.28).toFixed(1)+'" fill="'+pl.color2+'" opacity="0.85" pointer-events="none"/>'
+      +'<text x="'+pl.x+'" y="'+(pl.y+pl.r+16)+'" text-anchor="middle" fill="#EEF2F8" font-size="11.5" font-weight="800" pointer-events="none">'+esc(pt?pl.namePt:pl.nameEn)+'</text>'
+      +'<text x="'+pl.x+'" y="'+(pl.y+pl.r+29)+'" text-anchor="middle" fill="#FBBF24" font-size="10.5" font-weight="700" pointer-events="none">'+(pl.fuel===0?(pt?"BASE · 0 RC":"BASE · 0 RC"):pl.fuel+" RC")+'</text>'
       +'</g>';
   });
 
-  // Season ranking preview
-  function renderMiniScores(list, gameName){
+  function renderMiniScores(list){
     if(!list.length) return '<p class="rv-muted" style="margin:6px 0 0">'+(pt?"Nenhuma pontuação registrada neste dispositivo ainda.":"No scores recorded on this device yet.")+'</p>';
     return '<ol class="rv-score-list">'+list.slice().sort(function(a,b){return (b.score||0)-(a.score||0)}).slice(0,5).map(function(r){
       return '<li><b>'+esc(r.name||"—")+'</b> <span class="rv-muted">('+esc(r.serial||"")+')</span> — <strong>'+esc(r.score)+'</strong></li>';
@@ -497,51 +583,46 @@ function renderMural(ctx){
   }
 
   return '<div class="wrap">'
-    +'<div class="page-h"><p class="eyebrow">ROCKET.VERSO · '+(pt?"Mapa Estelar Público":"Public Star Map")+'</p>'
-    +'<h1>'+(pt?"Mapa Estelar das 5 Constelações":"Star Map of the 5 Constellations")+'</h1>'
-    +'<p>'+(pt?"Cada estrela representa um membro real da ROCKET.DEV ou uma vaga numerada de Fundador (#0002 a #0100). Clique em qualquer estrela para inspecionar sua Relíquia Cósmica ou reservar uma vaga.":"Each star represents a real ROCKET.DEV member or an open numbered Founder slot (#0002 to #0100). Click any star to inspect its Cosmic Relic or claim a slot.")+'</p></div>'
+    +'<div class="page-h"><p class="eyebrow">ROCKET.VERSO · '+(pt?"Mapa Estelar & Planetas":"Star Map & Planets")+'</p>'
+    +'<h1>'+(pt?"Mapa Estelar Público":"Public Star Map")+'</h1>'
+    +'<p>'+(pt?"Explore as 5 constelações, inspecione membros reais ou vagas de Fundador (#0002–#0100) e clique nos 4 Planetas para decolar.":"Explore the 5 constellations, inspect real members or Founder slots (#0002–#0100), and click any of the 4 Planets to launch.")+'</p></div>'
 
-    +'<div class="rv-map-stats">'
-      +'<span class="tag">'+(pt?"Fundadores reais: 1/100 (#0001 Abir)":"Real Founders: 1/100 (#0001 Abir)")+'</span>'
-      +'<span class="tag">'+(pt?"Vagas abertas: #0002–#0100":"Open slots: #0002–#0100")+'</span>'
-      +(profile ? '<span class="tag">'+(pt?"Sua estrela ativa: ":"Your active star: ")+esc(profile.name)+' ('+esc(profile.serial)+')</span>' : '')
+    +'<div class="rv-mural-bar">'
+      +'<div class="rv-filters" id="rvMapFilters"><button type="button" class="on" data-el="all">'+(pt?"Todas":"All")+'</button>'
+      + ELEMENT_KEYS.map(function(ek){ return '<button type="button" data-el="'+ek+'" style="--ec:'+ELEMENTS[ek].color+'">'+esc(pt?ELEMENTS[ek].pt:ELEMENTS[ek].en)+'</button>'; }).join("") +'</div>'
+      +'<div class="rv-rc-pill" id="rvMapRcPill">🪙 <b id="rvMapRcVal">'+coins.balance+'</b> RC</div>'
     +'</div>'
 
-    +'<div class="rv-filters" id="rvMapFilters">'
-      +'<button type="button" class="rv-chip on" data-filter="all">'+(pt?"Todas as Constelações":"All Constellations")+'</button>'
-      +ELEMENT_KEYS.map(function(ek){
-        var el = ELEMENTS[ek];
-        return '<button type="button" class="rv-chip" data-filter="'+ek+'" style="--ec:'+el.color+'"><i class="rv-dot" style="background:'+el.color+'"></i>'+esc(pt?el.pt:el.en)+'</button>';
-      }).join("")
-    +'</div>'
-
-    +'<div class="rv-map-grid">'
-      +'<div class="rv-map-box">'
-        +'<svg id="rvStarMap" viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(pt?"Mapa Estelar ROCKET.VERSO":"ROCKET.VERSO Star Map")+'">'
-        +'<rect width="1000" height="560" rx="14" fill="#090D18"/>'
-        +lines.join("")+labels.join("")+nodes.join("")
-        +'</svg>'
-        +'<div class="rv-legend">'
-          +'<span><i style="background:#FBBF24;width:11px;height:11px"></i>'+(pt?"Fundador":"Founder")+'</span>'
-          +'<span><i style="background:#38BDF8;width:9px;height:9px"></i>'+(pt?"Membro":"Member")+'</span>'
-          +'<span><i style="background:#34D399;width:7px;height:7px"></i>'+(pt?"Apoiador":"Supporter")+'</span>'
-          +'<span><i style="background:#A3ADC2;opacity:.4;width:6px;height:6px"></i>'+(pt?"Vaga de Fundador aberta":"Open Founder slot")+'</span>'
-        +'</div>'
-      +'</div>'
+    +'<div class="rv-mural-layout">'
+      +'<div class="rv-map-wrap panel"><svg id="rvStarMap" viewBox="0 0 1000 560" width="100%" role="img" aria-label="Mapa Estelar ROCKET.VERSO">'
+        +'<rect width="1000" height="560" rx="14" fill="#070B14"/>'
+        + lines.join("") + labels.join("") + nodes.join("") + planetNodes.join("")
+      +'</svg></div>'
       +'<aside class="panel rv-inspector" id="rvInspector">'
-        +'<p class="eyebrow">'+(pt?"Inspetor Estelar":"Star Inspector")+'</p>'
-        +'<h3>'+(pt?"Selecione uma estrela":"Select a star")+'</h3>'
-        +'<p class="kv">'+(pt?"Clique na estrela dourada de <b>Abir (#0001)</b> para ver sua Identidade Cósmica completa, ou clique em qualquer vaga translúcida para garantir seu número de Fundador.":"Click the golden star of <b>Abir (#0001)</b> to view his full Cosmic Identity, or click any translucent slot to claim your Founder number.")+'</p>'
-        +'<button type="button" class="btn sm" data-inspect-id="f-0001">'+(pt?"Inspecionar Fundador #0001":"Inspect Founder #0001")+'</button>'
+        +'<p class="eyebrow">'+(pt?"Painel de Navegação":"Navigation Panel")+'</p>'
+        +'<h3>'+(pt?"Selecione uma estrela ou planeta":"Select a star or planet")+'</h3>'
+        +'<p class="rv-muted">'+(pt?"Clique em <b>Abir (#0001)</b> para ver sua Identidade Cósmica, em uma vaga translúcida de Fundador, ou em um dos <b>4 Planetas</b> para iniciar a viagem espacial.":"Click <b>Abir (#0001)</b> to view his Cosmic Identity, any translucent Founder slot, or one of the <b>4 Planets</b> to launch space travel.")+'</p>'
       +'</aside>'
     +'</div>'
 
-    +'<div class="sec-h" style="margin-top:36px"><div><h2>'+(pt?"Ranking da Temporada":"Season Leaderboard")+'</h2><p>'+(pt?"Pontuações salvas localmente dos jogos exclusivos do ROCKET.VERSO.":"Locally saved scores from exclusive ROCKET.VERSO games.")+'</p></div><a class="btn ghost sm" href="#/cofre">'+(pt?"Abrir Cofre":"Open Vault")+'</a></div>'
-    +'<div class="grid g-3">'
-      +'<div class="panel"><h3>'+(pt?"Órbita":"Orbit")+'</h3>'+renderMiniScores(scores.orbita,"orbita")+'</div>'
-      +'<div class="panel"><h3>'+(pt?"Constelação":"Constellation")+'</h3>'+renderMiniScores(scores.constelacao,"constelacao")+'</div>'
+    +'<h2 style="margin:28px 0 12px">'+(pt?"4 Planetas do ROCKET.VERSO (Combustível em Rocket Coins)":"4 Planets of ROCKET.VERSO (Rocket Coin Fuel)")+'</h2>'
+    +'<div class="rv-planets-grid">' + PLANETS.map(function(pl){
+      return '<article class="panel rv-planet-card" data-planet-id="'+pl.id+'">'
+        +'<div class="rv-pl-top"><span class="rv-pl-dot" style="background:'+pl.color+'"></span><div><h3>'+esc(pt?pl.namePt:pl.nameEn)+'</h3><span class="rv-muted">'+esc(pt?pl.subPt:pl.subEn)+'</span></div>'
+        +'<span class="tag '+(pl.fuel===0?"green":"gold")+'">'+(pl.fuel===0?(pt?"0 RC · Base":"0 RC · Base"):pl.fuel+" RC")+'</span></div>'
+        +'<p class="rv-muted">'+esc(pt?pl.descPt:pl.descEn)+'</p>'
+        +'<div class="cta-row"><button type="button" class="btn sm" data-launch-planet="'+pl.id+'">🚀 '+(pt?"Viajar":"Travel")+' ('+pl.fuel+' RC)</button>'
+        +'<a class="btn ghost sm" href="'+esc(pl.dest)+'">'+(pt?"Acesso direto":"Direct")+'</a></div>'
+      +'</article>';
+    }).join("") + '</div>'
+
+    +'<div id="rvFuelAlert" class="rv-fuel-alert" style="display:none"></div>'
+
+    +'<div class="grid g-2" style="margin-top:24px">'
+      +'<div class="panel"><h3>'+(pt?"Ranking · Órbita":"Leaderboard · Orbit")+'</h3>'+renderMiniScores(scores.orbita)+'</div>'
+      +'<div class="panel"><h3>'+(pt?"Ranking · Constelação":"Leaderboard · Constellation")+'</h3>'+renderMiniScores(scores.constelacao)+'</div>'
     +'</div>'
-    +'</div>';
+  +'</div>';
 }
 
 function renderPortal(ctx){
@@ -549,230 +630,283 @@ function renderPortal(ctx){
   var prof = getProfile();
   return '<div class="rv-portal-bg"><div class="wrap">'
     +'<div class="page-h"><p class="eyebrow">ROCKET.VERSO · '+(pt?"Portal & Ritual de Entrada":"Portal & Entry Ritual")+'</p>'
-    +'<h1>'+(pt?"Ative sua Chave de Relíquia":"Activate your Relic Key")+'</h1>'
-    +'<p>'+(pt?"Insira sua Chave de Relíquia (formato <code>RK-XXXX-XXXX</code>) para forjar sua Impressão Digital Cósmica e entrar no Cofre do Viajante.":"Enter your Relic Key (<code>RK-XXXX-XXXX</code> format) to forge your Cosmic Fingerprint and enter the Traveler Vault.")+'</p></div>'
+    +'<h1>'+(pt?"Entre no ROCKET.VERSO gratuitamente":"Enter ROCKET.VERSO for free")+'</h1>'
+    +'<p>'+(pt?"Comece agora como Viajante Gratuito (50 RC, Avatar Curupira, Planeta Base e Chat) ou ative uma Chave de Relíquia para desbloquear bônus e patentes mais altas.":"Start now as a Free Traveler (50 RC, Curupira Avatar, Base Planet and Chat) or activate a Relic Key to unlock bonuses and higher ranks.")+'</p></div>'
 
-    +(prof ? '<div class="panel" style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b>'+(pt?"Identidade ativa neste dispositivo: ":"Active identity on this device: ")+esc(prof.name)+' ('+esc(prof.serial)+')</b></div><a class="btn sm" href="#/cofre">'+(pt?"Ir para o Cofre":"Go to Vault")+' →</a></div>' : '')
+    +(prof ? '<div class="panel" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b>'+(pt?"Identidade ativa: ":"Active identity: ")+esc(prof.name)+' ('+esc(prof.serial)+')</b></div><a class="btn sm" href="#/cofre">'+(pt?"Ir para o Cofre":"Go to Vault")+' →</a></div>' : '')
 
     +'<div class="rv-ritual panel" id="rvRitual">'
-      +'<div class="rv-steps-ind"><span class="on" data-st="1">1. '+(pt?"Chave":"Key")+'</span><span data-st="2">2. '+(pt?"Identidade & Elemento":"Identity & Element")+'</span><span data-st="3">3. '+(pt?"Forja":"Forge")+'</span></div>'
+      +'<div class="rv-steps-ind"><span class="on" data-st="1">1. '+(pt?"Modo de Entrada":"Entry Mode")+'</span><span data-st="2">2. '+(pt?"Quiz & Avatar":"Quiz & Avatar")+'</span><span data-st="3">3. '+(pt?"Forja":"Forge")+'</span></div>'
 
       +'<div class="rv-step on" data-step="1">'
-        +'<label class="field"><span>'+(pt?"Chave de Relíquia":"Relic Key")+'</span>'
-        +'<input id="rvKeyInput" type="text" placeholder="RK-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="14"></label>'
-        +'<div id="rvKeyErr" class="rv-err"></div>'
-        +'<div class="cta-row"><button type="button" class="btn" id="rvValidateKey">'+(pt?"Validar Chave":"Validate Key")+' →</button>'
-        +'<button type="button" class="btn ghost" id="rvDemoBtn">'+(pt?"Usar chave de prévia: RK-DEMO-0001":"Use preview key: RK-DEMO-0001")+'</button></div>'
-        +'<p class="rv-muted" style="margin-top:14px">'+(pt?"Ainda não tem uma chave? Teste agora com <code>RK-DEMO-0001</code> ou <a href='#/apoiar'>conheça os planos de apoio</a>.":"Don't have a key yet? Test now with <code>RK-DEMO-0001</code> or <a href='#/apoiar'>explore support plans</a>.")+'</p>'
+        +'<div class="rv-entry-modes">'
+          +'<div class="rv-mode-card feat"><h3>🌟 '+(pt?"Entrar gratuitamente como Viajante":"Join free as a Traveler")+'</h3>'
+            +'<p class="rv-muted">'+(pt?"Sem chave paga. Receba 50 Rocket Coins, faça o Quiz Cósmico, crie seu Avatar Curupira SVG e decole para o Planeta Base.":"No paid key needed. Receive 50 Rocket Coins, take the Cosmic Quiz, forge your Curupira SVG Avatar and launch to the Base Planet.")+'</p>'
+            +'<button type="button" class="btn" id="rvFreeStart">'+(pt?"Entrar gratuitamente como Viajante":"Join free as a Traveler")+' →</button>'
+          +'</div>'
+          +'<div class="rv-mode-card"><h3>🔑 '+(pt?"Tenho Chave de Relíquia (Apoiador / Membro / Fundador)":"I have a Relic Key (Supporter / Member / Founder)")+'</h3>'
+            +'<label class="field"><span>'+(pt?"Chave de Relíquia":"Relic Key")+'</span>'
+            +'<input id="rvKeyInput" type="text" placeholder="RK-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="14"></label>'
+            +'<div id="rvKeyErr" class="rv-err"></div>'
+            +'<div class="cta-row"><button type="button" class="btn sm" id="rvValidateKey">'+(pt?"Validar Chave":"Validate Key")+' →</button>'
+            +'<button type="button" class="btn ghost sm" id="rvDemoBtn">'+(pt?"Prévia: RK-DEMO-0001":"Preview: RK-DEMO-0001")+'</button></div>'
+          +'</div>'
+        +'</div>'
       +'</div>'
 
       +'<div class="rv-step" data-step="2">'
-        +'<div class="rv-step2-grid">'
-          +'<div>'
-            +'<div id="rvParsedInfo" class="tag" style="margin-bottom:12px"></div>'
-            +'<label class="field"><span>'+(pt?"Nome do viajante":"Traveler name")+'</span>'
-            +'<input id="rvNameInput" type="text" placeholder="'+(pt?"Como deseja aparecer no Cofre e Mapa":"How you want to appear in Vault & Map")+'" maxlength="36"></label>'
-            +'<p style="font-weight:800;font-size:14px;margin:12px 0 8px">'+(pt?"Escolha seu Elemento de Origem":"Choose your Origin Element")+'</p>'
-            +'<div class="rv-el-grid" id="rvElGrid">'
-              +ELEMENT_KEYS.map(function(ek, idx){
-                var el = ELEMENTS[ek];
-                return '<button type="button" class="rv-el-btn'+(idx===0?' on':'')+'" data-pick-el="'+ek+'" style="--ec:'+el.color+'">'
-                  +'<i class="rv-dot" style="background:'+el.color+'"></i><b>'+esc(pt?el.pt:el.en)+'</b><small>'+esc(pt?el.descPt:el.descEn)+'</small></button>';
-              }).join("")
-            +'</div>'
-            +'<div id="rvStep2Err" class="rv-err"></div>'
-            +'<div class="cta-row" style="margin-top:14px"><button type="button" class="btn ghost sm" id="rvBack1">← '+(pt?"Voltar":"Back")+'</button><button type="button" class="btn" id="rvForgeBtn">'+(pt?"Forjar Relíquia":"Forge Relic")+' ✦</button></div>'
-          +'</div>'
-          +'<div class="rv-live-preview">'
-            +'<p class="eyebrow">'+(pt?"Prévia ao vivo da Relíquia":"Live Relic Preview")+'</p>'
-            +'<div id="rvPreviewSvgs" class="rv-svg-pair"></div>'
-            +'<p class="rv-muted" style="font-size:13px;margin:8px 0 0">'+(pt?"Determinístico: sua chave gera sempre exatamente estes SVGs.":"Deterministic: your key always generates these exact SVGs.")+'</p>'
-          +'</div>'
+        +'<label class="field"><span>'+(pt?"Nome do Viajante":"Traveler Name")+'</span>'
+        +'<input id="rvNameInput" type="text" placeholder="'+(pt?"Como quer aparecer no Mapa Estelar":"How you want to appear on the Star Map")+'" maxlength="28"></label>'
+        +'<div class="rv-quiz" id="rvQuizBox">'
+          +'<h3>'+(pt?"Quiz Cósmico (5 perguntas rápidas)":"Cosmic Quiz (5 quick questions)")+'</h3>'
+          +'<p class="rv-muted">'+(pt?"Responda para descobrir seu Elemento Cósmico — você também pode ajustar manualmente abaixo.":"Answer to discover your Cosmic Element — you can also adjust manually below.")+'</p>'
+          + QUIZ_QUESTIONS.map(function(q, qi){
+            return '<div class="rv-q"><p><b>'+esc(pt?q.qPt:q.qEn)+'</b></p><div class="rv-q-opts">'
+              + q.opts.map(function(o, oi){
+                return '<label class="rv-q-opt"><input type="radio" name="rvq_'+qi+'" value="'+o.el+'"><span>'+esc(pt?o.pt:o.en)+'</span></label>';
+              }).join("") +'</div></div>';
+          }).join("")
         +'</div>'
+        +'<p class="rv-muted" style="margin:12px 0 8px"><b>'+(pt?"Elemento Cósmico (ajustável):":"Cosmic Element (adjustable):")+'</b></p>'
+        +'<div class="rv-el-grid" id="rvElGrid">' + ELEMENT_KEYS.map(function(ek){
+          var el = ELEMENTS[ek];
+          return '<button type="button" class="rv-el-btn'+(ek==="fogo"?" on":"")+'" data-el="'+ek+'" style="--ec:'+el.color+'"><b>'+esc(pt?el.pt:el.en)+'</b><span>'+esc(pt?el.descPt:el.descEn)+'</span></button>';
+        }).join("") + '</div>'
+        +'<div class="rv-preview-row" id="rvLivePreview"></div>'
+        +'<div id="rvNameErr" class="rv-err"></div>'
+        +'<div class="cta-row"><button type="button" class="btn ghost sm" id="rvBack1">← '+(pt?"Voltar":"Back")+'</button>'
+        +'<button type="button" class="btn" id="rvForgeBtn">'+(pt?"Forjar Identidade & Entrar no Cofre":"Forge Identity & Enter Vault")+' →</button></div>'
       +'</div>'
 
-      +'<div class="rv-step" data-step="3">'
-        +'<div class="rv-forging">'
-          +'<div class="rv-forge-ring" id="rvForgeVisual"></div>'
-          +'<h3>'+(pt?"Forjando sua Identidade Cósmica...":"Forging your Cosmic Identity...")+'</h3>'
-          +'<p class="rv-muted">'+(pt?"Gravando Impressão Digital, Glifo Único e preparando seu Cofre.":"Engraving Cosmic Fingerprint, Unique Glyph and preparing your Vault.")+'</p>'
-        +'</div>'
+      +'<div class="rv-step" data-step="3" style="text-align:center;padding:36px 12px">'
+        +'<div class="rv-forge-ring"></div>'
+        +'<h2>'+(pt?"Forjando seu Avatar e Relíquias Cósmicas...":"Forging your Avatar & Cosmic Relics...")+'</h2>'
+        +'<p class="rv-muted">'+(pt?"Alinhando constelações e creditando seus Rocket Coins iniciais.":"Aligning constellations and crediting your starting Rocket Coins.")+'</p>'
       +'</div>'
     +'</div>'
-    +'</div></div>';
+  +'</div></div>';
 }
 
 function renderCofre(ctx){
   var pt = ctx.lang === "pt";
   var prof = getProfile();
   if(!prof){
-    return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.VERSO · '+(pt?"Cofre do Viajante":"Traveler Vault")+'</p>'
-      +'<h1>'+(pt?"Seu Cofre aguarda uma Chave de Relíquia":"Your Vault awaits a Relic Key")+'</h1>'
-      +'<p>'+(pt?"Ative sua chave no Portal para desbloquear sua Identidade Cósmica, Certificado imprimível, Votação de Roadmap, Devlog e Jogos Exclusivos.":"Activate your key in the Portal to unlock your Cosmic Identity, printable Certificate, Roadmap Voting, Devlog and Exclusive Games.")+'</p></div>'
-      +'<div class="panel"><div class="cta-row"><a class="btn" href="#/portal">'+(pt?"Ativar chave no Portal":"Activate key in Portal")+' →</a>'
-      +'<button type="button" class="btn ghost" id="rvQuickDemo">'+(pt?"Testar agora com RK-DEMO-0001":"Try now with RK-DEMO-0001")+'</button>'
-      +'<a class="btn ghost" href="#/apoiar">'+(pt?"Conhecer os planos":"Explore plans")+'</a></div></div></div>';
+    return '<div class="wrap"><div class="panel" style="text-align:center;padding:36px 20px;margin:28px 0">'
+      +'<p class="eyebrow">ROCKET.VERSO · '+(pt?"Cofre do Viajante":"Traveler Vault")+'</p>'
+      +'<h1>'+(pt?"Nenhum viajante ativo neste dispositivo":"No active traveler on this device")+'</h1>'
+      +'<p class="rv-muted">'+(pt?"Entre gratuitamente como Viajante no Portal para receber 50 Rocket Coins, Avatar Curupira SVG, Hangar e Pacote do Viajante, ou importe um pacote salvo.":"Join free as a Traveler in the Portal to get 50 Rocket Coins, Curupira SVG Avatar, Hangar and Traveler Pack, or import a saved pack.")+'</p>'
+      +'<div class="cta-row" style="justify-content:center"><a class="btn" href="#/portal">'+(pt?"Entrar gratuitamente no Portal":"Join free in Portal")+' →</a>'
+      +'<label class="btn ghost" style="cursor:pointer">⬆ '+(pt?"Importar / Restaurar Pacote":"Import / Restore Pack")+'<input type="file" id="rvImportInput" accept=".html,.htm,.json" hidden></label></div>'
+      +'<div id="rvImportMsg" class="rv-muted" style="margin-top:10px"></div>'
+    +'</div></div>';
   }
 
+  var coins = getCoins(prof);
+  var rk = computeRank(prof, coins);
   var el = ELEMENTS[prof.element] || ELEMENTS.eter;
-  var tr = TIERS[prof.tier] || TIERS.preview;
-  var fpSvg = cosmicFingerprintSVG(prof.key || prof.serial, prof.element, 156);
-  var glSvg = cosmicGlyphSVG(prof.key || prof.serial, prof.element, 136);
+  var t = TIERS[prof.tier] || TIERS.viajante;
+  var up = getUpgrades();
   var votes = getRoadmapVotes();
   var scores = getScores();
+  var seed = prof.avatarSeed || prof.key || prof.serial;
 
+  // Next rank progress
+  var nextRk = RANKS.filter(function(r){ return r.order === rk.order + 1; })[0];
+  var progText = nextRk
+    ? (pt ? "Próxima patente: " + nextRk.pt + " (" + (coins.totalEarned||0) + "/" + nextRk.minEarned + " RC acumulados)" : "Next rank: " + nextRk.en + " (" + (coins.totalEarned||0) + "/" + nextRk.minEarned + " earned RC)")
+    : (pt ? "Patente máxima alcançada!" : "Maximum rank reached!");
+
+  // Badges / Achievements
   var badges = [
-    { ok:true, icon:"✦", pt:"Primeiro Passo no Portal", en:"First Step in the Portal", descPt:"Chave validada e entrada concluída.", descEn:"Key validated and entry completed." },
-    { ok:!!(prof.name && prof.element), icon:"◈", pt:"Identidade Forjada", en:"Identity Forged", descPt:"Impressão Digital e Glifo gerados.", descEn:"Fingerprint and Glyph generated." },
-    { ok:votes.length>0, icon:"⚑", pt:"Voto no Roadmap", en:"Roadmap Voter", descPt:"Registrou prioridade de evolução.", descEn:"Recorded a roadmap priority." },
-    { ok:scores.orbita.length>0, icon:"◎", pt:"Piloto de Órbita", en:"Orbit Pilot", descPt:"Pontuação registrada em Órbita.", descEn:"Score recorded in Orbit." },
-    { ok:scores.constelacao.length>0, icon:"✶", pt:"Guardião das Constelações", en:"Constellation Guardian", descPt:"Pontuação registrada em Constelação.", descEn:"Score recorded in Constellation." }
+    { ok:true, icon:"🌌", pt:"Primeiro Passo no Portal", en:"First Step in Portal" },
+    { ok:true, icon:"🔥", pt:"Avatar & Relíquias Forjadas", en:"Avatar & Relics Forged" },
+    { ok:up.visited.length >= 1, icon:"🪐", pt:"Explorador Planetário", en:"Planet Explorer" },
+    { ok:up.weapon >= 2 || up.shield >= 2, icon:"⚙️", pt:"Primeiro Upgrade no Hangar", en:"First Hangar Upgrade" },
+    { ok:votes.length >= 1, icon:"🗳️", pt:"Voto no Roadmap", en:"Roadmap Voter" },
+    { ok:(coins.totalEarned||0) >= 400 || rk.order >= 2, icon:"🧭", pt:"Patente Explorador+", en:"Explorer+ Rank" },
+    { ok:(coins.totalEarned||0) >= 1200 || rk.order >= 3, icon:"🚀", pt:"Patente Navegador+", en:"Navigator+ Rank" },
+    { ok:scores.orbita.length > 0 || scores.constelacao.length > 0, icon:"🏆", pt:"Recorde na Temporada", en:"Season High Score" }
   ];
 
-  var dateStr = (prof.createdAt || new Date().toISOString().slice(0,10)).slice(0,10);
+  function upgradeCard(kind, titlePt, titleEn, descPt, descEn){
+    var lvl = up[kind];
+    var cost = UPGRADE_COSTS[lvl];
+    return '<div class="rv-up-card"><div><b>'+esc(pt?titlePt:titleEn)+' · '+(pt?"Nível ":"Level ")+ROMAN[lvl]+'</b>'
+      +'<p class="rv-muted" style="margin:4px 0 0">'+esc(pt?descPt:descEn)+'</p></div>'
+      +(cost ? '<button type="button" class="btn sm" data-buy-up="'+kind+'">'+(pt?"Evoluir":"Upgrade")+' '+ROMAN[lvl]+'→'+ROMAN[lvl+1]+' ('+cost+' RC)</button>'
+             : '<span class="tag green">'+(pt?"NÍVEL MÁXIMO":"MAX LEVEL")+'</span>')
+      +'</div>';
+  }
 
-  return '<div class="wrap rv-cofre">'
-    +'<div class="page-h no-print"><p class="eyebrow">ROCKET.VERSO · '+(pt?"Cabine do Viajante":"Traveler Cabin")+'</p>'
-    +'<h1>'+(pt?"Bem-vindo ao Cofre, ":"Welcome to the Vault, ")+esc(prof.name)+'</h1>'
-    +'<p>'+(pt?"Sua central pessoal de relíquias, certificado, roadmap, devlog e jogos exclusivos.":"Your personal hub for relics, certificate, roadmap, devlog and exclusive games.")+'</p></div>'
+  return '<div class="wrap">'
+    +'<div class="page-h"><p class="eyebrow">ROCKET.VERSO · '+(pt?"Cofre do Viajante":"Traveler Vault")+'</p>'
+    +'<h1>'+esc(prof.name)+' <span style="color:#FBBF24">'+esc(prof.serial)+'</span></h1></div>'
 
-    +'<section class="panel rv-id-card no-print">'
+    // Identity + Coins + Consolidated Pack Card
+    +'<div class="panel rv-id-card">'
+      +'<div class="rv-id-av">'+renderAvatarSVG(seed, prof.element, rk.key, 132)+'</div>'
       +'<div class="rv-id-info">'
-        +'<div class="tags"><span class="tag" style="color:'+tr.color+';border-color:'+tr.color+'">'+esc(pt?tr.pt:tr.en)+'</span>'
-        +'<span class="tag" style="color:'+el.color+';border-color:'+el.color+'">'+esc(pt?el.pt:el.en)+'</span>'
-        +'<span class="tag">'+esc(prof.serial)+'</span></div>'
-        +'<h2 style="margin:10px 0 6px">'+esc(prof.name)+'</h2>'
-        +'<p class="kv">'+(pt?"Chave ativa: ":"Active key: ")+'<code>'+esc(prof.key || "—")+'</code> · '+(pt?"Forjada em ":"Forged on ")+esc(dateStr)+'</p>'
-        +'<div class="cta-row" style="margin-top:14px">'
-          +'<button type="button" class="btn sm" id="rvDlGlyph">'+(pt?"⬇ Baixar Glifo (.svg)":"⬇ Download Glyph (.svg)")+'</button>'
-          +'<button type="button" class="btn ghost sm" id="rvDlFp">'+(pt?"⬇ Baixar Impressão (.svg)":"⬇ Download Fingerprint (.svg)")+'</button>'
-          +'<a class="btn ghost sm" href="#/portal">'+(pt?"Trocar chave / editar":"Switch key / edit")+'</a>'
-          +'<button type="button" class="btn ghost sm" id="rvSignOut">'+(pt?"Sair":"Sign out")+'</button>'
-        +'</div>'
+        +'<div class="rv-badges-row"><span class="tag" style="color:'+rk.color+'">'+esc(pt?rk.pt:rk.en)+'</span>'
+        +'<span class="tag" style="color:'+el.color+'">'+esc(pt?el.pt:el.en)+'</span>'
+        +'<span class="tag">'+esc(pt?t.pt:t.en)+'</span></div>'
+        +'<div class="rv-rc-box"><div><span class="rv-rc-big">🪙 '+coins.balance+' RC</span> <span class="rv-muted">('+coins.multiplier+'x '+(pt?"mineração":"mining")+')</span></div>'
+        +'<p class="rv-muted" style="margin:4px 0 0">'+esc(progText)+'</p></div>'
+        +'<div class="cta-row">'
+          +'<button type="button" class="btn sm" id="rvDownloadPack">⬇ '+(pt?"Baixar Pacote do Viajante":"Download Traveler Pack")+'</button>'
+          +'<label class="btn ghost sm" style="cursor:pointer">⬆ '+(pt?"Importar / Restaurar Pacote":"Import / Restore Pack")+'<input type="file" id="rvImportInput" accept=".html,.htm,.json" hidden></label>'
+          +'<button type="button" class="btn ghost sm" id="rvPrintCert">🖨️ '+(pt?"Imprimir / PDF":"Print / PDF")+'</button>'
+          +'<button type="button" class="btn ghost sm" id="rvLogoutBtn">'+(pt?"Trocar perfil":"Switch profile")+'</button>'
+        +'</div><div id="rvImportMsg" class="rv-muted" style="margin-top:6px"></div>'
       +'</div>'
-      +'<div class="rv-svg-pair">'+fpSvg+glSvg+'</div>'
-    +'</section>'
+      +'<div class="rv-id-svgs"><div class="rv-mini-svg">'+cosmicFingerprintSVG(seed, prof.element, 108)+'<span>'+(pt?"Impressão Cósmica":"Cosmic Fingerprint")+'</span></div>'
+      +'<div class="rv-mini-svg">'+cosmicGlyphSVG(seed, prof.element, 108)+'<span>'+(pt?"Glifo Único":"Unique Glyph")+'</span></div></div>'
+    +'</div>'
 
-    +'<section class="blk" style="padding-top:26px">'
-      +'<div class="sec-h no-print"><div><h2>'+(pt?"Certificado de Relíquia":"Relic Certificate")+'</h2><p>'+(pt?"Imprima em PDF ou baixe em SVG vetorial.":"Print to PDF or download as vector SVG.")+'</p></div>'
-      +'<div class="cta-row"><button type="button" class="btn sm" id="rvPrintCert">'+(pt?"🖨 Imprimir / Salvar PDF":"🖨 Print / Save PDF")+'</button><button type="button" class="btn ghost sm" id="rvDlCert">'+(pt?"⬇ Baixar Certificado (.svg)":"⬇ Download Certificate (.svg)")+'</button></div></div>'
-      +'<div class="rv-cert-frame" id="rvCertPrint">'
-        +'<div class="rv-cert-inner" style="--tc:'+tr.color+';--ec:'+el.color+'">'
-          +'<div class="rv-cert-bar"></div>'
-          +'<p class="eyebrow" style="text-align:center;margin-top:8px">ROCKET.VERSO · '+esc((pt?tr.pt:tr.en).toUpperCase())+'</p>'
-          +'<h2 style="text-align:center;font-size:clamp(22px,3vw,30px)">'+(pt?"Certificado de Relíquia Cósmica":"Cosmic Relic Certificate")+'</h2>'
-          +'<p class="rv-muted" style="text-align:center">'+(pt?"Certifica a identidade cósmica de":"Certifies the cosmic identity of")+'</p>'
-          +'<div class="rv-cert-name">'+esc(prof.name)+'</div>'
-          +'<div class="rv-cert-meta"><span>'+esc(prof.serial)+' · '+esc(pt?tr.pt:tr.en)+'</span> · <span style="color:'+el.color+'">'+esc(pt?el.pt:el.en)+'</span></div>'
-          +'<div class="rv-cert-svgs">'+cosmicFingerprintSVG(prof.key||prof.serial,prof.element,110)+cosmicGlyphSVG(prof.key||prof.serial,prof.element,110)+'</div>'
-          +'<div class="rv-cert-sig"><div><b>'+(pt?"Abir — Guardião da ROCKET.DEV":"Abir — Guardian of ROCKET.DEV")+'</b><small>'+(pt?"Emitido em ":"Issued on ")+esc(dateStr)+' · ROCKET.DEV</small></div></div>'
-        +'</div>'
-      +'</div>'
-    +'</section>'
+    // PWA Install Card
+    +'<div class="panel rv-pwa-card" style="margin-top:18px"><div><p class="eyebrow">APP PWA · ROCKET.VERSO</p>'
+      +'<h3>📲 '+(pt?"Instalar App ROCKET.VERSO":"Install ROCKET.VERSO App")+'</h3>'
+      +'<p class="rv-muted">'+(pt?"Acesse seu Avatar, saldo de Rocket Coins, Hangar, 4 Planetas e Chat Universal direto da tela inicial do celular ou PC.":"Access your Avatar, Rocket Coins balance, Hangar, 4 Planets and Universal Chat right from your home screen.")+'</p></div>'
+      +'<a class="btn" href="apps/rocketverso/">📲 '+(pt?"Abrir / Instalar App":"Open / Install App")+' →</a></div>'
 
-    +'<section class="blk no-print" style="padding-top:10px">'
-      +'<div class="sec-h"><div><h2>'+(pt?"Relíquias & Conquistas":"Relics & Achievements")+'</h2><p>'+(pt?"Desbloqueadas localmente conforme seu uso do Portal, Roadmap e jogos.":"Unlocked locally as you use the Portal, Roadmap and games.")+'</p></div></div>'
-      +'<div class="rv-badges">'+badges.map(function(b){
-        return '<div class="rv-badge-card'+(b.ok?' on':'')+'"><span>'+b.icon+'</span><div><b>'+esc(pt?b.pt:b.en)+'</b><small>'+esc(pt?b.descPt:b.descEn)+'</small></div></div>';
-      }).join("")+'</div>'
-    +'</section>'
+    // Hangar of Upgrades
+    +'<div class="panel" style="margin-top:18px"><p class="eyebrow">'+(pt?"Hangar da Nave":"Ship Hangar")+'</p>'
+      +'<h2>'+(pt?"Hangar de Upgrades":"Upgrade Hangar")+'</h2>'
+      +'<p class="rv-muted">'+(pt?"Gaste seus Rocket Coins para evoluir Armas e Escudos da nave (aplicados automaticamente na Viagem Espacial e no Planeta Base).":"Spend Rocket Coins to upgrade Ship Weapons and Shields (applied automatically in Space Travel and Base Planet).")+'</p>'
+      +'<div class="rv-up-grid">'
+        + upgradeCard("weapon", "Armas da Nave", "Ship Weapons", "Aumenta dano e cadência de tiro nas viagens espaciais.", "Increases weapon damage and fire rate during space travel.")
+        + upgradeCard("shield", "Escudos da Nave", "Ship Shields", "Concede escudo extra contra asteroides e ameaças.", "Grants extra shielding against asteroids and hazards.")
+      +'</div><div id="rvUpMsg" class="rv-muted" style="margin-top:8px"></div>'
+    +'</div>'
 
-    +'<section class="blk no-print" style="padding-top:10px">'
-      +'<div class="sec-h"><div><h2>'+(pt?"Jogos Exclusivos do ROCKET.VERSO":"Exclusive ROCKET.VERSO Games")+'</h2><p>'+(pt?"Experiências leves em HTML5/Canvas conectadas ao ranking do seu Cofre.":"Lightweight HTML5/Canvas experiences connected to your Vault leaderboard.")+'</p></div></div>'
-      +'<div class="grid g-3">'
-        +'<article class="card"><div class="bd"><span class="tag" style="align-self:flex-start" data-vg-badge="orbita">ROCKET.VERSO</span><h3>'+(pt?"Órbita":"Orbit")+'</h3><p>'+(pt?"Controle orbital de precisão em HTML5 Canvas. Suas pontuações entram no ranking da temporada.":"Precision orbital control in HTML5 Canvas. Your scores feed the season leaderboard.")+'</p><div class="cta-row" style="margin-top:auto"><button type="button" class="btn sm" data-open-vgame="games/verso-orbita/index.html" data-vg-title="'+(pt?"Órbita":"Orbit")+'">▶ '+(pt?"Abrir no Cofre":"Play in Vault")+'</button><a class="btn ghost sm" href="games/verso-orbita/index.html" target="_blank" rel="noopener">'+(pt?"Nova aba":"New tab")+'</a></div></div></article>'
-        +'<article class="card"><div class="bd"><span class="tag" style="align-self:flex-start" data-vg-badge="constelacao">ROCKET.VERSO</span><h3>'+(pt?"Constelação":"Constellation")+'</h3><p>'+(pt?"Conecte estrelas e construa padrões harmônicos. Pontuações salvas localmente no Cofre.":"Connect stars and build harmonic patterns. Scores saved locally in the Vault.")+'</p><div class="cta-row" style="margin-top:auto"><button type="button" class="btn sm" data-open-vgame="games/verso-constelacao/index.html" data-vg-title="'+(pt?"Constelação":"Constellation")+'">▶ '+(pt?"Abrir no Cofre":"Play in Vault")+'</button><a class="btn ghost sm" href="games/verso-constelacao/index.html" target="_blank" rel="noopener">'+(pt?"Nova aba":"New tab")+'</a></div></div></article>'
-      +'</div>'
-      +'<div id="rvGameStage" style="margin-top:16px"></div>'
-    +'</section>'
+    // Badges & Achievements
+    +'<div class="panel" style="margin-top:18px"><p class="eyebrow">'+(pt?"Insígnias & Conquistas":"Badges & Achievements")+'</p>'
+      +'<div class="rv-ach-grid">' + badges.map(function(b){
+        return '<div class="rv-ach'+(b.ok?" on":"")+'"><span>'+b.icon+'</span><b>'+esc(pt?b.pt:b.en)+'</b></div>';
+      }).join("") + '</div></div>'
 
-    +'<section class="blk no-print" style="padding-top:10px">'
-      +'<div class="sec-h"><div><h2>'+(pt?"Ranking por Tier / Temporada":"Leaderboard by Tier / Season")+'</h2><p>'+(pt?"Lido de <code>rocketverso_scores</code> neste dispositivo.":"Read from <code>rocketverso_scores</code> on this device.")+'</p></div></div>'
-      +'<div class="rv-filters" id="rvRankFilters">'
-        +'<button type="button" class="rv-chip on" data-rg="orbita">'+(pt?"Órbita":"Orbit")+'</button>'
-        +'<button type="button" class="rv-chip" data-rg="constelacao">'+(pt?"Constelação":"Constellation")+'</button>'
-        +'<span style="width:12px"></span>'
-        +'<button type="button" class="rv-chip on" data-rt="all">'+(pt?"Todos os tiers":"All tiers")+'</button>'
-        +'<button type="button" class="rv-chip" data-rt="fundador">'+(pt?"Fundador":"Founder")+'</button>'
-        +'<button type="button" class="rv-chip" data-rt="membro">'+(pt?"Membro":"Member")+'</button>'
-        +'<button type="button" class="rv-chip" data-rt="apoiador">'+(pt?"Apoiador":"Supporter")+'</button>'
-      +'</div>'
-      +'<div class="panel" id="rvRankBody"></div>'
-    +'</section>'
+    // 4 Planets / Exclusive Games
+    +'<div class="panel" style="margin-top:18px"><p class="eyebrow">'+(pt?"Planetas & Jogos do ROCKET.VERSO":"ROCKET.VERSO Planets & Games")+'</p>'
+      +'<div class="rv-planets-grid">' + PLANETS.map(function(pl){
+        return '<div class="rv-planet-card" style="padding:14px;background:#0C111E;border:1px solid #24304A;border-radius:12px">'
+          +'<div class="rv-pl-top"><span class="rv-pl-dot" style="background:'+pl.color+'"></span><b>'+esc(pt?pl.namePt:pl.nameEn)+'</b><span class="tag '+(pl.fuel===0?"green":"gold")+'">'+pl.fuel+' RC</span></div>'
+          +'<div class="cta-row" style="margin-top:10px"><button type="button" class="btn sm" data-launch-planet="'+pl.id+'">🚀 '+(pt?"Viajar":"Travel")+'</button>'
+          +'<a class="btn ghost sm" href="'+esc(pl.dest)+'">'+(pt?"Direto":"Direct")+'</a></div></div>';
+      }).join("") + '</div><div id="rvFuelAlert" class="rv-fuel-alert" style="display:none;margin-top:12px"></div></div>'
 
-    +'<section class="blk no-print" style="padding-top:10px">'
-      +'<div class="panel" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;border-left:3px solid #22C55E">'
-        +'<div><span class="tag" style="border-color:rgba(34,197,94,.45);color:#86EFAC">'+(pt?"Comunidade de Membros · WhatsApp":"Members Community · WhatsApp")+'</span>'
-        +'<h3 style="margin:8px 0 4px">ROCKET.VERSO — Hall dos Viajantes</h3>'
-        +'<p class="kv" style="margin:0">'+(pt?"Grupo oficial no WhatsApp para membros trocarem ideias, acompanharem bastidores, Provas de Navegação e novidades da ROCKET.DEV.":"Official WhatsApp group for members to connect, follow behind-the-scenes updates, Navigation Trials and ROCKET.DEV releases.")+'</p></div>'
-        +'<a class="btn" href="https://chat.whatsapp.com/Hoyxj1stT5rI8Fzhz7MGHG" target="_blank" rel="noopener noreferrer">'+(pt?"Entrar no grupo dos membros":"Join members group")+'</a>'
-      +'</div>'
-    +'</section>'
+    // Printable Certificate
+    +'<div class="panel rv-cert-print" id="rvCertPrint" style="margin-top:18px">'
+      +'<p class="eyebrow">ROCKET.DEV · ROCKET.VERSO</p>'
+      +'<h2>'+(pt?"Certificado Oficial de ":"Official Certificate of ")+esc(pt?t.pt:t.en)+'</h2>'
+      +'<p>'+(pt?"Certificamos que ":"This certifies that ")+'<b>'+esc(prof.name)+'</b> ('+esc(prof.serial)+') '+(pt?"integra o ROCKET.VERSO na patente ":"is part of ROCKET.VERSO at rank ")+'<b>'+esc(pt?rk.pt:rk.en)+'</b>, '+(pt?"sob o elemento ":"under the element ")+'<b>'+esc(pt?el.pt:el.en)+'</b>.</p>'
+      +'<div class="rv-cert-svgs">'+renderAvatarSVG(seed, prof.element, rk.key, 86)+cosmicFingerprintSVG(seed, prof.element, 86)+cosmicGlyphSVG(seed, prof.element, 86)+'</div>'
+      +'<p class="rv-muted">'+(pt?"Emitido em ":"Issued on ")+esc(prof.createdAt||todayISO())+' — Abir, '+(pt?"Guardião da ROCKET.DEV":"Guardian of ROCKET.DEV")+'</p>'
+    +'</div>'
 
-    +'<section class="blk no-print" style="padding-top:10px">'
-      +'<div class="sec-h"><div><h2>'+(pt?"Votação de Roadmap":"Roadmap Voting")+'</h2><p>'+(pt?"Escolha o que você gostaria de ver primeiro. Seu voto fica salvo neste dispositivo (sem contagens inventadas).":"Pick what you want to see first. Your vote is saved on this device (no invented vote counts).")+'</p></div></div>'
-      +'<div class="rv-roadmap" id="rvRoadmap">'+ROADMAP_ITEMS.map(function(it){
-        var on = votes.indexOf(it.id) >= 0;
-        return '<div class="panel rv-rm-item'+(on?' on':'')+'"><div><h3>'+esc(pt?it.pt:it.en)+'</h3><p class="kv" style="margin:4px 0 0">'+esc(pt?it.descPt:it.descEn)+'</p></div>'
-          +'<button type="button" class="btn '+(on?'':'ghost ')+'sm" data-rm-vote="'+it.id+'">'+(on?(pt?"✓ Voto salvo":"✓ Vote saved"):(pt?"Votar":"Vote"))+'</button></div>';
-      }).join("")+'</div>'
-    +'</section>'
+    // Roadmap + Devlog
+    +'<div class="grid g-2" style="margin-top:18px">'
+      +'<div class="panel"><p class="eyebrow">'+(pt?"Votação de Roadmap":"Roadmap Voting")+'</p>'
+        +'<div class="rv-rm-list">' + ROADMAP_ITEMS.map(function(rm){
+          var voted = votes.indexOf(rm.id) >= 0;
+          return '<div class="rv-rm-item"><div><b>'+esc(pt?rm.pt:rm.en)+'</b><p class="rv-muted" style="margin:3px 0 0">'+esc(pt?rm.descPt:rm.descEn)+'</p></div>'
+            +'<button type="button" class="btn sm '+(voted?"":"ghost")+'" data-rm-vote="'+rm.id+'">'+(voted?(pt?"✓ Votado":"✓ Voted"):(pt?"Votar":"Vote"))+'</button></div>';
+        }).join("") + '</div></div>'
+      +'<div class="panel"><p class="eyebrow">Devlog</p>'
+        +'<div class="rv-devlog">' + DEVLOG_ENTRIES.map(function(d){
+          return '<div class="rv-dl-item"><span>'+esc(d.date)+'</span><p>'+esc(pt?d.pt:d.en)+'</p></div>';
+        }).join("") + '</div></div>'
+    +'</div>'
 
-    +'<section class="blk no-print" style="padding-top:10px">'
-      +'<div class="sec-h"><div><h2>'+(pt?"Devlog Exclusivo":"Exclusive Devlog")+'</h2><p>'+(pt?"Registro cronológico real do que foi entregue na ROCKET.DEV.":"Real chronological log of what has been shipped at ROCKET.DEV.")+'</p></div></div>'
-      +'<div class="rv-devlog">'+DEVLOG_ENTRIES.map(function(d){
-        return '<article class="panel"><span class="tag">'+esc(d.date)+'</span><h3 style="margin:8px 0 6px">'+esc(pt?d.titlePt:d.titleEn)+'</h3><p class="kv" style="margin:0">'+esc(pt?d.bodyPt:d.bodyEn)+'</p></article>';
-      }).join("")+'</div>'
-    +'</section>'
-    +'</div>';
+    // History + Ranking
+    +'<div class="panel" style="margin-top:18px"><p class="eyebrow">'+(pt?"Extrato de Rocket Coins & Ranking":"Rocket Coins History & Leaderboard")+'</p>'
+      +(coins.history.length ? '<ul class="rv-score-list">'+coins.history.slice(0,8).map(function(h){
+        return '<li><b style="color:'+(h.amount>=0?"#34D399":"#F97316")+'">'+(h.amount>=0?"+":"")+h.amount+' RC</b> — '+esc(h.reason)+' <span class="rv-muted">('+esc((h.date||"").slice(0,10))+')</span></li>';
+      }).join("")+'</ul>' : '<p class="rv-muted">'+(pt?"Nenhuma movimentação registrada ainda. Visite o Planeta Base para minerar!":"No transactions yet. Visit the Base Planet to mine!")+'</p>')
+    +'</div>'
+  +'</div>';
 }
 
 function renderPrivacy(ctx){
   var pt = ctx.lang === "pt";
-  return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+(pt?"Política de Privacidade":"Privacy Policy")+'</h1>'
-    +'<p>'+(pt?"Última atualização: 21/12/2026":"Last updated: Dec 21, 2026")+'</p></div>'
-    +'<div class="panel"><ul class="kv">'
-    +'<li><b>'+(pt?"Armazenamento local":"Local storage")+':</b> '+(pt?"Este site é 100% estático. Suas preferências de idioma, perfil do ROCKET.VERSO (<code>rocketverso_profile</code>), votos de roadmap, pontuações e lista de avisos ficam armazenados somente no <code>localStorage</code> do seu navegador.":"This site is 100% static. Your language preference, ROCKET.VERSO profile (<code>rocketverso_profile</code>), roadmap votes, scores and newsletter draft are stored only in your browser's <code>localStorage</code>.")+'</li>'
-    +'<li><b>'+(pt?"Sem rastreadores invasivos":"No invasive trackers")+':</b> '+(pt?"Não utilizamos scripts de rastreamento publicitário nem vendemos dados pessoais.":"We do not use advertising trackers or sell personal data.")+'</li>'
-    +'<li><b>'+(pt?"Links externos e checkout":"External links & checkout")+':</b> '+(pt?"Ao clicar em botões de aquisição ou cursos parceiros, você é direcionado para a plataforma de pagamento/parceiro externa, sujeita à política de privacidade própria daquela plataforma.":"When clicking purchase or partner course buttons, you are directed to the external payment/partner platform, governed by its own privacy policy.")+'</li>'
-    +'<li><b>'+(pt?"Ferramentas desktop e PWA":"Desktop & PWA tools")+':</b> '+(pt?"As ferramentas ROCKET.DEV para Windows e o PWA OS Mobile funcionam localmente e offline; os dados permanecem no seu dispositivo.":"ROCKET.DEV Windows tools and the OS Mobile PWA run locally and offline; data stays on your device.")+'</li>'
-    +'<li><b>'+(pt?"Contato":"Contact")+':</b> <a href="mailto:abirsotnas2014@gmail.com">abirsotnas2014@gmail.com</a></li>'
-    +'</ul></div></div>';
+  return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+(pt?"Política de Privacidade":"Privacy Policy")+'</h1></div>'
+    +'<div class="panel"><p>'+(pt?"O site ROCKET.DEV e o ROCKET.VERSO funcionam 100% no navegador do usuário (HTML5/CSS/JS estático). Seu perfil, Rocket Coins, upgrades, votos de roadmap e mensagens locais do chat ficam armazenados apenas no localStorage do seu dispositivo.":"The ROCKET.DEV website and ROCKET.VERSO run 100% in your browser (static HTML5/CSS/JS). Your profile, Rocket Coins, upgrades, roadmap votes and local chat messages are stored only in your device localStorage.")+'</p>'
+    +'<p>'+(pt?"Você pode exportar seu Pacote do Viajante ou limpar seus dados a qualquer momento pelo Cofre. Contato: abirsotnas2014@gmail.com.":"You can export your Traveler Pack or clear your data anytime from the Vault. Contact: abirsotnas2014@gmail.com.")+'</p></div></div>';
 }
-
 function renderTerms(ctx){
   var pt = ctx.lang === "pt";
-  return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+(pt?"Termos de Uso":"Terms of Use")+'</h1>'
-    +'<p>'+(pt?"Última atualização: 21/12/2026":"Last updated: Dec 21, 2026")+'</p></div>'
-    +'<div class="panel"><ul class="kv">'
-    +'<li><b>'+(pt?"Produtos digitais prontos":"Ready-made digital products")+':</b> '+(pt?"A ROCKET.DEV disponibiliza ferramentas, aplicativos, templates e produtos digitais prontos para uso, no modelo amostra gratuita + versão completa ou planos de apoio.":"ROCKET.DEV offers ready-to-use tools, applications, templates and digital products under a free sample + full version or membership model.")+'</li>'
-    +'<li><b>'+(pt?"Licença de uso":"Usage license")+':</b> '+(pt?"As ferramentas adquiridas destinam-se ao uso pessoal ou empresarial do comprador, sendo vedada a revenda ou redistribuição não autorizada das versões completas.":"Purchased tools are licensed for the buyer's personal or business use; unauthorized resale or redistribution of full versions is prohibited.")+'</li>'
-    +'<li><b>'+(pt?"ROCKET.VERSO":"ROCKET.VERSO")+':</b> '+(pt?"As Chaves de Relíquia, Identidades Cósmicas SVG e certificados são benefícios digitais de comunidade e apoio, sem caráter financeiro ou especulativo.":"Relic Keys, SVG Cosmic Identities and certificates are digital community & support perks, with no financial or speculative nature.")+'</li>'
-    +'<li><b>'+(pt?"Responsabilidade":"Responsibility")+':</b> '+(pt?"Recomendamos sempre testar a amostra gratuita e manter backups regulares antes de aplicar alterações em ambiente de produção.":"We always recommend testing the free sample and keeping regular backups before applying changes in production.")+'</li>'
-    +'<li><b>'+(pt?"Contato":"Contact")+':</b> <a href="mailto:abirsotnas2014@gmail.com">abirsotnas2014@gmail.com</a></li>'
-    +'</ul></div></div>';
+  return '<div class="wrap"><div class="page-h"><p class="eyebrow">ROCKET.DEV</p><h1>'+(pt?"Termos de Uso":"Terms of Use")+'</h1></div>'
+    +'<div class="panel"><p>'+(pt?"As ferramentas gratuitas e o acesso Viajante ao ROCKET.VERSO são fornecidos como estão, sem custo. Os planos pagos oferecem licenças completas, bônus digitais de Rocket Coins e relíquias dentro do ecossistema ROCKET.DEV, sem caráter financeiro ou de investimento.":"Free tools and Traveler access to ROCKET.VERSO are provided as-is at no cost. Paid plans offer full software licenses, digital Rocket Coin bonuses and relics inside the ROCKET.DEV ecosystem, with no financial or investment nature.")+'</p></div></div>';
 }
 
-/* ---------- download helper ---------- */
-function triggerDownload(filename, content, mime){
-  var blob = new Blob([content], { type: mime || "image/svg+xml;charset=utf-8" });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement("a");
-  a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click();
-  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 250);
+/* ---------- Event binding ---------- */
+function bindPlanetLaunch(pt){
+  document.querySelectorAll("[data-launch-planet]").forEach(function(btn){
+    btn.onclick = function(){
+      var id = btn.getAttribute("data-launch-planet");
+      var pl = PLANETS.filter(function(p){ return p.id === id; })[0];
+      if(!pl) return;
+      var alertBox = document.getElementById("rvFuelAlert");
+      if(pl.fuel > 0){
+        var sp = spendCoins(pl.fuel, (pt?"Combustível: ":"Fuel: ") + (pt?pl.namePt:pl.nameEn), "travel");
+        if(!sp.ok){
+          if(alertBox){
+            var basePl = PLANETS[0];
+            alertBox.style.display = "block";
+            alertBox.innerHTML = '<b>'+(pt
+              ? "Combustível insuficiente: faltam "+sp.missing+" RC para viajar ao "+esc(pl.namePt)+". Minere no Planeta Base gratuitamente!"
+              : "Insufficient fuel: you need "+sp.missing+" more RC to travel to "+esc(pl.nameEn)+". Mine on the Base Planet for free!")+'</b> '
+              +'<a class="btn sm" style="margin-left:8px" href="'+esc(travelUrl(basePl,""))+'">🌿 '+(pt?"Ir ao Planeta Base (0 RC)":"Go to Base Planet (0 RC)")+'</a>';
+            alertBox.scrollIntoView({ behavior:"smooth", block:"nearest" });
+          }
+          return;
+        }
+        var rcEl = document.getElementById("rvMapRcVal");
+        if(rcEl) rcEl.textContent = String(sp.balance);
+      }
+      markPlanetVisited(pl.id);
+      location.href = travelUrl(pl, "");
+    };
+  });
 }
 
-/* ---------- event binding ---------- */
-function bindVerso(routeName, ctx){
+function bindImportPack(pt, ctx){
+  var imp = document.getElementById("rvImportInput");
+  if(!imp) return;
+  imp.onchange = function(){
+    var f = imp.files && imp.files[0];
+    if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      var msg = document.getElementById("rvImportMsg");
+      try{
+        var txt = String(r.result || "");
+        var data = null;
+        var m = txt.match(/<script[^>]+id=["']rocketverso-backup["'][^>]*>([\s\S]*?)<\/script>/i);
+        if(m) data = JSON.parse(m[1].replace(/<\\\//g, "</"));
+        else data = JSON.parse(txt);
+        if(!data || !data.profile || !data.profile.name) throw new Error("invalid");
+        setJSON("rocketverso_profile", data.profile);
+        if(data.coins) setJSON("rocketverso_coins", data.coins);
+        if(data.upgrades) setJSON("rocketverso_upgrades", data.upgrades);
+        if(Array.isArray(data.roadmapVotes)) setJSON("rocketverso_roadmap_votes", data.roadmapVotes);
+        if(msg) msg.textContent = pt ? "✓ Pacote restaurado com sucesso! Recarregando..." : "✓ Pack restored successfully! Reloading...";
+        setTimeout(function(){ if(ctx.rerender) ctx.rerender(); else location.reload(); }, 400);
+      }catch(e){
+        if(msg) msg.textContent = pt ? "Arquivo inválido. Selecione o arquivo .html do Pacote do Viajante ou .json." : "Invalid file. Select your Traveler Pack .html or .json file.";
+      }
+    };
+    r.readAsText(f);
+  };
+}
+
+function bindVerso(page, ctx){
   var pt = ctx.lang === "pt";
 
-  // Newsletter forms (Home & Apoiar)
+  // Newsletter forms
   document.querySelectorAll("[data-nl-form]").forEach(function(form){
     form.onsubmit = function(ev){
       ev.preventDefault();
-      var inp = form.querySelector('input[type="email"]');
-      var email = (inp.value || "").trim();
+      var inp = form.querySelector("input[type=email]");
+      var email = inp ? inp.value.trim() : "";
       if(!email) return;
       var sid = form.getAttribute("data-nl-form");
       var box = document.querySelector('[data-nl-msg="'+sid+'"]');
@@ -780,17 +914,17 @@ function bindVerso(routeName, ctx){
       setJSON("rocketverso_newsletter", payload);
       if(ctx.newsletterEndpoint){
         fetch(ctx.newsletterEndpoint, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) })
-          .then(function(){ if(box) box.innerHTML = pt ? "✓ E-mail registrado com sucesso!" : "✓ Email registered successfully!"; })
-          .catch(function(){ if(box) box.innerHTML = pt ? "✓ Salvo neste dispositivo. Envio remoto indisponível no momento." : "✓ Saved on this device. Remote endpoint currently unavailable."; });
+          .then(function(){ if(box) box.innerHTML = pt ? "✓ E-mail registrado com sucesso!" : "✓ Email registered!"; })
+          .catch(function(){ if(box) box.innerHTML = pt ? "✓ Salvo neste dispositivo." : "✓ Saved on this device."; });
       } else if(box){
         box.innerHTML = pt
-          ? '✓ E-mail salvo neste dispositivo (<b>'+esc(email)+'</b>). Ainda não enviamos para um servidor externo — se quiser confirmar agora direto com o Guardião: <a href="mailto:abirsotnas2014@gmail.com?subject=Lista%20de%20avisos%20ROCKET.DEV&body=Quero%20receber%20avisos%20no%20e-mail%20'+encodeURIComponent(email)+'">enviar confirmação por e-mail</a>.'
-          : '✓ Email saved on this device (<b>'+esc(email)+'</b>). Nothing was sent to an external server yet — to confirm directly with the Guardian now: <a href="mailto:abirsotnas2014@gmail.com?subject=ROCKET.DEV%20Updates%20List&body=Please%20add%20'+encodeURIComponent(email)+'">send email confirmation</a>.';
+          ? '✓ Salvo neste dispositivo (<b>'+esc(email)+'</b>). <a href="mailto:abirsotnas2014@gmail.com?subject=Lista%20ROCKET.DEV&body=Email:%20'+encodeURIComponent(email)+'">Confirmar por e-mail</a>'
+          : '✓ Saved on this device (<b>'+esc(email)+'</b>). <a href="mailto:abirsotnas2014@gmail.com?subject=ROCKET.DEV%20List&body=Email:%20'+encodeURIComponent(email)+'">Confirm via email</a>';
       }
     };
   });
 
-  // Plan modal on Apoiar / Membros
+  // Plan modal
   var modal = document.getElementById("rvPlanModal");
   if(modal){
     var closeM = function(){ modal.classList.remove("on"); modal.setAttribute("aria-hidden","true"); };
@@ -800,247 +934,255 @@ function bindVerso(routeName, ctx){
       btn.onclick = function(){
         var k = btn.getAttribute("data-plan-modal");
         var t = TIERS[k] || TIERS.membro;
-        var titleEl = document.getElementById("rvPlanModalTitle");
-        var textEl = document.getElementById("rvPlanModalText");
-        var mailEl = document.getElementById("rvPlanMail");
-        titleEl.textContent = pt ? ("Pré-inscrição — " + t.pt + " (" + t.price + ")") : ("Pre-registration — " + t.en + " (" + t.priceEn + ")");
-        textEl.textContent = pt
-          ? "As assinaturas recorrentes estão em fase final de ativação. Você pode reservar sua vaga agora por e-mail ou entrar na lista de avisos abaixo — e já testar todo o ROCKET.VERSO com a chave RK-DEMO-0001."
-          : "Recurring memberships are in final activation. You can reserve your spot by email or join the updates list below — and preview the full ROCKET.VERSO right now with key RK-DEMO-0001.";
-        mailEl.href = "mailto:abirsotnas2014@gmail.com?subject=" + encodeURIComponent("Reserva ROCKET.VERSO — " + (pt?t.pt:t.en));
+        var mEl = document.getElementById("rvPlanModalMsg");
+        if(mEl) mEl.textContent = pt
+          ? "O checkout recorrente do plano "+t.pt+" ("+t.price+") está sendo ativado. Você já pode entrar gratuitamente como Viajante ou reservar sua vaga por e-mail."
+          : "Recurring checkout for "+t.en+" ("+t.priceEn+") is being activated. You can already join free as a Traveler or reserve by email.";
         modal.classList.add("on"); modal.setAttribute("aria-hidden","false");
       };
     });
   }
 
-  // Star map interactions (#/mural)
-  if(routeName === "mural"){
-    var profile = getProfile();
-    var stars = buildStarMapData(profile);
-    var starById = {};
-    stars.forEach(function(s){ starById[s.id] = s; });
+  // Mural interactions
+  if(page === "mural"){
+    var prof = getProfile();
+    var stars = buildStarMapData(prof);
     var insp = document.getElementById("rvInspector");
-
-    function showStar(id){
-      var s = starById[id];
-      if(!s || !insp) return;
-      var el = ELEMENTS[s.element] || ELEMENTS.eter;
-      if(s.occupied){
-        var tr = TIERS[s.tier] || TIERS.preview;
-        insp.innerHTML = '<p class="eyebrow" style="color:'+el.color+'">'+esc(pt?el.pt:el.en)+'</p>'
-          +'<h3 style="margin-bottom:6px">'+esc(s.name)+'</h3>'
-          +'<div class="tags" style="margin-bottom:10px"><span class="tag" style="color:'+tr.color+';border-color:'+tr.color+'">'+esc(pt?tr.pt:tr.en)+'</span><span class="tag">'+esc(s.serial)+'</span></div>'
-          +(s.rolePt ? '<p class="kv" style="margin:0 0 12px">'+esc(pt?s.rolePt:s.roleEn)+'</p>' : '')
-          +'<div class="rv-svg-pair" style="justify-content:center;margin:10px 0">'+cosmicFingerprintSVG(s.key||s.serial, s.element, 120)+cosmicGlyphSVG(s.key||s.serial, s.element, 110)+'</div>'
-          +(s.isLocal ? '<a class="btn sm block" href="#/cofre">'+(pt?"Abrir meu Cofre":"Open my Vault")+'</a>' : '<a class="btn ghost sm block" href="#/apoiar">'+(pt?"Tornar-se Fundador":"Become a Founder")+'</a>');
-      } else {
-        insp.innerHTML = '<p class="eyebrow" style="color:'+el.color+'">'+esc(pt?el.pt:el.en)+'</p>'
-          +'<h3 style="margin-bottom:6px">'+(pt?"Vaga "+s.serial+" disponível":"Slot "+s.serial+" available")+'</h3>'
-          +'<p class="kv">'+(pt?"Esta estrela dourada de Fundador ainda está livre na constelação "+el.pt+". Ao garantir sua relíquia, seu nome e número de série perpétuo ficam gravados aqui.":"This golden Founder star is still open in the "+el.en+" constellation. Claiming your relic engraves your name and perpetual serial number here.")+'</p>'
-          +'<div class="cta-row"><a class="btn sm block" href="#/apoiar">'+(pt?"Garantir Relíquia":"Claim Relic")+' →</a></div>';
-      }
-    }
-
-    document.querySelectorAll("[data-star-id]").forEach(function(g){
-      g.onclick = function(){ showStar(g.getAttribute("data-star-id")); };
-      g.onkeydown = function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); showStar(g.getAttribute("data-star-id")); } };
-    });
-    document.querySelectorAll("[data-inspect-id]").forEach(function(b){
-      b.onclick = function(){ showStar(b.getAttribute("data-inspect-id")); };
-    });
-
-    var fWrap = document.getElementById("rvMapFilters");
-    if(fWrap){
-      fWrap.querySelectorAll("[data-filter]").forEach(function(btn){
-        btn.onclick = function(){
-          var f = btn.getAttribute("data-filter");
-          fWrap.querySelectorAll("[data-filter]").forEach(function(x){ x.classList.toggle("on", x===btn); });
+    var filters = document.getElementById("rvMapFilters");
+    if(filters){
+      filters.querySelectorAll("button").forEach(function(b){
+        b.onclick = function(){
+          var ek = b.getAttribute("data-el");
+          filters.querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x===b); });
           document.querySelectorAll("#rvStarMap [data-el]").forEach(function(node){
-            var ok = (f === "all" || node.getAttribute("data-el") === f);
-            node.style.opacity = ok ? "" : "0.12";
+            node.style.opacity = (ek === "all" || node.getAttribute("data-el") === ek) ? "" : "0.1";
           });
         };
       });
     }
-  }
-
-  // Portal ritual (#/portal)
-  if(routeName === "portal"){
-    var state = { parsed:null, element:"fogo" };
-    var keyInp = document.getElementById("rvKeyInput");
-    var keyErr = document.getElementById("rvKeyErr");
-    var step2Err = document.getElementById("rvStep2Err");
-    var nameInp = document.getElementById("rvNameInput");
-
-    function goStep(n){
-      document.querySelectorAll(".rv-step").forEach(function(s){ s.classList.toggle("on", s.getAttribute("data-step")===String(n)); });
-      document.querySelectorAll(".rv-steps-ind [data-st]").forEach(function(s){ s.classList.toggle("on", Number(s.getAttribute("data-st"))<=n); });
-    }
-    function updatePreview(){
-      var box = document.getElementById("rvPreviewSvgs");
-      if(!box || !state.parsed) return;
-      box.innerHTML = cosmicFingerprintSVG(state.parsed.key, state.element, 136) + cosmicGlyphSVG(state.parsed.key, state.element, 120);
-    }
-    function validateAndAdvance(){
-      var p = parseRelicKey(keyInp.value);
-      if(!p){
-        keyErr.textContent = pt ? "Chave inválida. Use o formato RK-XXXX-XXXX (ex.: RK-DEMO-0001)." : "Invalid key. Use format RK-XXXX-XXXX (e.g. RK-DEMO-0001).";
-        return;
-      }
-      keyErr.textContent = "";
-      state.parsed = p;
-      var tr = TIERS[p.tier] || TIERS.preview;
-      document.getElementById("rvParsedInfo").textContent = (pt?tr.pt:tr.en) + " · " + p.serial + " · " + p.key;
-      updatePreview();
-      goStep(2);
-      if(nameInp) nameInp.focus();
-    }
-
-    var vBtn = document.getElementById("rvValidateKey");
-    if(vBtn) vBtn.onclick = validateAndAdvance;
-    if(keyInp) keyInp.onkeydown = function(e){ if(e.key==="Enter"){ e.preventDefault(); validateAndAdvance(); } };
-    var dBtn = document.getElementById("rvDemoBtn");
-    if(dBtn) dBtn.onclick = function(){ keyInp.value = "RK-DEMO-0001"; validateAndAdvance(); };
-    var b1 = document.getElementById("rvBack1");
-    if(b1) b1.onclick = function(){ goStep(1); };
-
-    document.querySelectorAll("[data-pick-el]").forEach(function(btn){
-      btn.onclick = function(){
-        state.element = btn.getAttribute("data-pick-el");
-        document.querySelectorAll("[data-pick-el]").forEach(function(x){ x.classList.toggle("on", x===btn); });
-        updatePreview();
+    document.querySelectorAll("#rvStarMap .rv-star").forEach(function(g){
+      var openStar = function(){
+        var id = g.getAttribute("data-star-id");
+        var s = stars.filter(function(x){ return x.id === id; })[0];
+        if(!s || !insp) return;
+        var el = ELEMENTS[s.element] || ELEMENTS.eter;
+        if(s.occupied){
+          var t = TIERS[s.tier] || TIERS.viajante;
+          insp.innerHTML = '<p class="eyebrow" style="color:'+el.color+'">'+esc((pt?el.pt:el.en).toUpperCase())+'</p>'
+            +'<h3>'+esc(s.name)+' <span class="tag">'+esc(pt?t.pt:t.en)+' '+esc(s.serial)+'</span></h3>'
+            +(s.isFounderOne ? '<p class="rv-muted">'+esc(pt?s.rolePt:s.roleEn)+'</p>' : '')
+            +'<div class="rv-insp-svgs">'+cosmicFingerprintSVG(s.key||s.serial, s.element, 104)+cosmicGlyphSVG(s.key||s.serial, s.element, 104)+'</div>'
+            +'<div class="cta-row"><a class="btn sm" href="#/apoiar">'+(pt?"Tornar-se Fundador":"Become a Founder")+'</a></div>';
+        } else {
+          insp.innerHTML = '<p class="eyebrow" style="color:'+el.color+'">'+esc((pt?el.pt:el.en).toUpperCase())+'</p>'
+            +'<h3>'+(pt?"Vaga "+esc(s.serial)+" disponível":"Slot "+esc(s.serial)+" available")+'</h3>'
+            +'<p class="rv-muted">'+(pt?"Esta estrela dourada de Fundador ainda está livre na constelação "+esc(el.pt)+".":"This golden Founder star is still open in the "+esc(el.en)+" constellation.")+'</p>'
+            +'<a class="btn sm" href="#/apoiar">'+(pt?"Garantir Relíquia":"Claim Relic")+' →</a>';
+        }
       };
+      g.onclick = openStar;
+      g.onkeydown = function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openStar(); } };
     });
 
-    var fBtn = document.getElementById("rvForgeBtn");
-    if(fBtn) fBtn.onclick = function(){
-      var nm = (nameInp.value || "").trim();
-      if(nm.length < 2){
-        step2Err.textContent = pt ? "Informe seu nome (mínimo 2 caracteres)." : "Enter your name (at least 2 characters).";
+    document.querySelectorAll("[data-planet-id]").forEach(function(node){
+      var showPlanet = function(){
+        var id = node.getAttribute("data-planet-id");
+        var pl = PLANETS.filter(function(p){ return p.id === id; })[0];
+        if(!pl || !insp) return;
+        var cur = getCoins().balance;
+        insp.innerHTML = '<p class="eyebrow" style="color:'+pl.color+'">'+esc(pt?pl.levelPt:pl.levelEn)+'</p>'
+          +'<h3>🪐 '+esc(pt?pl.namePt:pl.nameEn)+'</h3>'
+          +'<p class="rv-muted">'+esc(pt?pl.descPt:pl.descEn)+'</p>'
+          +'<p><b>'+(pt?"Combustível: ":"Fuel: ")+'</b><span style="color:#FBBF24">'+pl.fuel+' RC</span> · <span class="rv-muted">'+(pt?"Seu saldo: ":"Your balance: ")+cur+' RC</span></p>'
+          +'<div class="cta-row"><button type="button" class="btn sm" data-launch-planet="'+pl.id+'">🚀 '+(pt?"Viajar para o Planeta":"Travel to Planet")+'</button>'
+          +'<a class="btn ghost sm" href="'+esc(pl.dest)+'">'+(pt?"Acesso direto":"Direct access")+'</a></div>';
+        bindPlanetLaunch(pt);
+      };
+      if(node.tagName.toLowerCase() === "g"){
+        node.onclick = showPlanet;
+        node.onkeydown = function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); showPlanet(); } };
+      }
+    });
+    bindPlanetLaunch(pt);
+  }
+
+  // Portal interactions (Freemium + 5-Question Quiz + Live Avatar/Relics Preview)
+  if(page === "portal"){
+    var ritual = document.getElementById("rvRitual");
+    if(!ritual) return;
+    var state = { key:"", tier:"viajante", serial:"", element:"fogo" };
+    function goStep(n){
+      ritual.querySelectorAll(".rv-step").forEach(function(s){ s.classList.toggle("on", Number(s.getAttribute("data-step"))===n); });
+      ritual.querySelectorAll("[data-st]").forEach(function(s){ s.classList.toggle("on", Number(s.getAttribute("data-st"))<=n); });
+    }
+    function paintPreview(){
+      var box = document.getElementById("rvLivePreview");
+      if(!box) return;
+      var nm = (document.getElementById("rvNameInput")||{}).value || "Viajante";
+      var seed = state.key || (nm + ":" + state.element);
+      var rk = (TIERS[state.tier]||TIERS.viajante).minRank || "viajante";
+      box.innerHTML = '<div class="rv-prev-item">'+renderAvatarSVG(seed, state.element, rk, 108)+'<span>'+(pt?"Seu Avatar":"Your Avatar")+'</span></div>'
+        +'<div class="rv-prev-item">'+cosmicFingerprintSVG(seed, state.element, 108)+'<span>'+(pt?"Impressão Cósmica":"Cosmic Fingerprint")+'</span></div>'
+        +'<div class="rv-prev-item">'+cosmicGlyphSVG(seed, state.element, 108)+'<span>'+(pt?"Glifo Único":"Unique Glyph")+'</span></div>';
+    }
+    var freeBtn = document.getElementById("rvFreeStart");
+    if(freeBtn) freeBtn.onclick = function(){
+      state.tier = "viajante";
+      state.key = "FREE-" + Math.random().toString(36).slice(2,6).toUpperCase();
+      state.serial = "VJ-" + String(hashFNV1a(state.key) % 9000 + 1000);
+      goStep(2); paintPreview();
+    };
+    var demoBtn = document.getElementById("rvDemoBtn");
+    var keyInp = document.getElementById("rvKeyInput");
+    var keyErr = document.getElementById("rvKeyErr");
+    if(demoBtn && keyInp) demoBtn.onclick = function(){ keyInp.value = "RK-DEMO-0001"; if(keyErr) keyErr.textContent = ""; };
+    var valBtn = document.getElementById("rvValidateKey");
+    if(valBtn && keyInp) valBtn.onclick = function(){
+      var res = parseRelicKey(keyInp.value);
+      if(!res.valid){
+        if(keyErr) keyErr.textContent = pt ? "Formato inválido. Use RK-XXXX-XXXX ou clique em Prévia." : "Invalid format. Use RK-XXXX-XXXX or click Preview.";
         return;
       }
-      step2Err.textContent = "";
-      var el = ELEMENTS[state.element] || ELEMENTS.fogo;
-      var vis = document.getElementById("rvForgeVisual");
-      if(vis) vis.innerHTML = cosmicGlyphSVG(state.parsed.key, state.element, 130);
-      goStep(3);
-      var prof = {
-        name: nm,
-        serial: state.parsed.serial,
-        tier: state.parsed.tier,
-        element: el.key,
-        key: state.parsed.key,
-        createdAt: new Date().toISOString().slice(0,10)
+      if(keyErr) keyErr.textContent = "";
+      state.key = res.key; state.tier = res.tier; state.serial = res.serial;
+      goStep(2); paintPreview();
+    };
+    var back1 = document.getElementById("rvBack1");
+    if(back1) back1.onclick = function(){ goStep(1); };
+
+    // Quiz auto-selects element
+    var quizBox = document.getElementById("rvQuizBox");
+    if(quizBox){
+      quizBox.onchange = function(){
+        var tally = { fogo:0, agua:0, terra:0, ar:0, eter:0 };
+        quizBox.querySelectorAll("input[type=radio]:checked").forEach(function(inp){ tally[inp.value] = (tally[inp.value]||0) + 1; });
+        var best = state.element, max = 0;
+        ELEMENT_KEYS.forEach(function(ek){ if(tally[ek] > max){ max = tally[ek]; best = ek; } });
+        if(max > 0){
+          state.element = best;
+          document.querySelectorAll("#rvElGrid .rv-el-btn").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-el")===best); });
+          paintPreview();
+        }
       };
-      saveProfile(prof);
-      setTimeout(function(){ location.hash = "#/cofre"; }, 1350);
+    }
+    var elGrid = document.getElementById("rvElGrid");
+    if(elGrid){
+      elGrid.querySelectorAll(".rv-el-btn").forEach(function(b){
+        b.onclick = function(){
+          state.element = b.getAttribute("data-el");
+          elGrid.querySelectorAll(".rv-el-btn").forEach(function(x){ x.classList.toggle("on", x===b); });
+          paintPreview();
+        };
+      });
+    }
+    var nmInp = document.getElementById("rvNameInput");
+    if(nmInp) nmInp.oninput = paintPreview;
+
+    var forgeBtn = document.getElementById("rvForgeBtn");
+    if(forgeBtn) forgeBtn.onclick = function(){
+      var name = (nmInp ? nmInp.value : "").trim();
+      var nErr = document.getElementById("rvNameErr");
+      if(name.length < 2){
+        if(nErr) nErr.textContent = pt ? "Informe seu nome (mínimo 2 letras)." : "Enter your name (min 2 letters).";
+        return;
+      }
+      if(nErr) nErr.textContent = "";
+      goStep(3);
+      var t = TIERS[state.tier] || TIERS.viajante;
+      var seed = state.key + ":" + name;
+      var startRC = t.startRC;
+      var coins = {
+        balance: startRC,
+        totalEarned: startRC,
+        multiplier: t.mult,
+        history: [{ amount: startRC, reason: (pt?"Bônus inicial · ":"Starting bonus · ") + (pt?t.pt:t.en), source:"portal", date:new Date().toISOString() }]
+      };
+      var prof = {
+        name: name,
+        serial: state.serial || ("VJ-" + String(hashFNV1a(seed) % 9000 + 1000)),
+        tier: state.tier,
+        element: state.element,
+        key: state.key,
+        createdAt: todayISO(),
+        avatarSeed: seed,
+        rank: t.minRank || "viajante",
+        coins: startRC
+      };
+      setJSON("rocketverso_profile", prof);
+      setJSON("rocketverso_coins", coins);
+      if(!getJSON("rocketverso_upgrades", null)) saveUpgrades({ weapon:1, shield:1, badges:[], visited:[] });
+      if(window.ROCKETVERSO_CHAT) window.ROCKETVERSO_CHAT.refresh();
+      setTimeout(function(){ location.hash = "#/cofre"; }, 1100);
     };
   }
 
-  // Cofre (#/cofre)
-  if(routeName === "cofre"){
-    var qd = document.getElementById("rvQuickDemo");
-    if(qd) qd.onclick = function(){ location.hash = "#/portal"; };
+  // Cofre interactions
+  if(page === "cofre"){
+    bindImportPack(pt, ctx);
+    bindPlanetLaunch(pt);
     var prof = getProfile();
     if(!prof) return;
 
-    var dlG = document.getElementById("rvDlGlyph");
-    if(dlG) dlG.onclick = function(){ triggerDownload("rocketverso-glifo-"+prof.serial.replace(/[^a-z0-9-]/gi,"")+".svg", cosmicGlyphSVG(prof.key||prof.serial, prof.element, 400)); };
-    var dlF = document.getElementById("rvDlFp");
-    if(dlF) dlF.onclick = function(){ triggerDownload("rocketverso-impressao-"+prof.serial.replace(/[^a-z0-9-]/gi,"")+".svg", cosmicFingerprintSVG(prof.key||prof.serial, prof.element, 400)); };
-    var dlC = document.getElementById("rvDlCert");
-    if(dlC) dlC.onclick = function(){ triggerDownload("rocketverso-certificado-"+prof.serial.replace(/[^a-z0-9-]/gi,"")+".svg", certificateSVG(prof, ctx.lang)); };
-    var prC = document.getElementById("rvPrintCert");
-    if(prC) prC.onclick = function(){ window.print(); };
-    var so = document.getElementById("rvSignOut");
-    if(so) so.onclick = function(){ clearProfile(); ctx.rerender(); };
+    var dlBtn = document.getElementById("rvDownloadPack");
+    if(dlBtn) dlBtn.onclick = function(){
+      var html = buildTravelerPackHTML(prof, getCoins(prof), getUpgrades(), getRoadmapVotes(), ctx.lang);
+      var blob = new Blob([html], { type:"text/html;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ROCKETVERSO-Viajante-" + String(prof.serial||"pack").replace(/[^A-Za-z0-9-]/g,"") + ".html";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    };
+    var prBtn = document.getElementById("rvPrintCert");
+    if(prBtn) prBtn.onclick = function(){ window.print(); };
 
-    // Roadmap votes
+    var loBtn = document.getElementById("rvLogoutBtn");
+    if(loBtn) loBtn.onclick = function(){
+      try{ localStorage.removeItem("rocketverso_profile"); }catch(e){}
+      if(window.ROCKETVERSO_CHAT) window.ROCKETVERSO_CHAT.refresh();
+      location.hash = "#/portal";
+    };
+
+    // Hangar upgrades
+    document.querySelectorAll("[data-buy-up]").forEach(function(btn){
+      btn.onclick = function(){
+        var kind = btn.getAttribute("data-buy-up");
+        var res = buyUpgrade(kind);
+        var msg = document.getElementById("rvUpMsg");
+        if(!res.ok){
+          if(msg) msg.innerHTML = res.reason === "coins"
+            ? (pt ? "Saldo insuficiente: faltam "+res.missing+" RC. Minere gratuitamente no Planeta Base!" : "Insufficient RC: need "+res.missing+" more RC. Mine free on Base Planet!")
+            : (pt ? "Já está no nível máximo." : "Already at max level.");
+          return;
+        }
+        if(ctx.rerender) ctx.rerender();
+      };
+    });
+
+    // Roadmap voting
     document.querySelectorAll("[data-rm-vote]").forEach(function(btn){
       btn.onclick = function(){
         toggleRoadmapVote(btn.getAttribute("data-rm-vote"));
-        ctx.rerender();
+        if(ctx.rerender) ctx.rerender();
       };
     });
-
-    // Exclusive games launcher (graceful check on click, no 404 on load)
-    var stage = document.getElementById("rvGameStage");
-    document.querySelectorAll("[data-open-vgame]").forEach(function(btn){
-      btn.onclick = function(){
-        var url = btn.getAttribute("data-open-vgame");
-        var title = btn.getAttribute("data-vg-title");
-        fetch(url, { method:"HEAD" }).then(function(res){
-          if(res.ok){
-            stage.innerHTML = '<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>'+esc(title)+'</b><button type="button" class="btn ghost sm" id="rvCloseGame">'+(pt?"Fechar":"Close")+'</button></div><div class="player"><iframe src="'+esc(url)+'" title="'+esc(title)+'" allow="fullscreen; autoplay"></iframe></div></div>';
-            document.getElementById("rvCloseGame").onclick = function(){ stage.innerHTML = ""; };
-          } else {
-            stage.innerHTML = '<div class="panel"><p class="kv" style="margin:0">'+(pt?"<b>"+esc(title)+"</b> está em integração final e será liberado neste mesmo endereço em breve.":"<b>"+esc(title)+"</b> is in final integration and will be available at this exact path soon.")+'</p></div>';
-          }
-        }).catch(function(){
-          stage.innerHTML = '<div class="panel"><p class="kv" style="margin:0">'+(pt?"<b>"+esc(title)+"</b> está em integração final.":"<b>"+esc(title)+"</b> is in final integration.")+'</p></div>';
-        });
-      };
-    });
-
-    // Leaderboard
-    var rankGame = "orbita", rankTier = "all";
-    var rBody = document.getElementById("rvRankBody");
-    function paintRank(){
-      if(!rBody) return;
-      var sc = getScores()[rankGame] || [];
-      if(rankTier !== "all"){
-        sc = sc.filter(function(r){ return String(r.tier||"").toLowerCase() === rankTier; });
-      }
-      sc = sc.slice().sort(function(a,b){ return (b.score||0) - (a.score||0); });
-      if(!sc.length){
-        rBody.innerHTML = '<p class="kv" style="margin:0">'+(pt?"Ainda não há partidas salvas para este filtro neste dispositivo. Jogue um dos títulos exclusivos do ROCKET.VERSO para registrar sua pontuação.":"No saved runs for this filter on this device yet. Play one of the exclusive ROCKET.VERSO titles to record your score.")+'</p>';
-        return;
-      }
-      rBody.innerHTML = '<div class="rv-table-wrap"><table class="rv-table"><thead><tr><th>#</th><th>'+(pt?"Viajante":"Traveler")+'</th><th>'+(pt?"Série":"Serial")+'</th><th>Tier</th><th>'+(pt?"Pontos":"Score")+'</th></tr></thead><tbody>'
-        +sc.slice(0,20).map(function(r,idx){
-          var trObj = TIERS[String(r.tier||"").toLowerCase()] || TIERS.preview;
-          return '<tr><td>'+(idx+1)+'</td><td>'+esc(r.name||"—")+'</td><td>'+esc(r.serial||"—")+'</td><td>'+esc(pt?trObj.pt:trObj.en)+'</td><td><b>'+esc(r.score)+'</b></td></tr>';
-        }).join("")+'</tbody></table></div>';
-    }
-    paintRank();
-    var rf = document.getElementById("rvRankFilters");
-    if(rf){
-      rf.querySelectorAll("[data-rg]").forEach(function(b){
-        b.onclick = function(){
-          rankGame = b.getAttribute("data-rg");
-          rf.querySelectorAll("[data-rg]").forEach(function(x){ x.classList.toggle("on", x===b); });
-          paintRank();
-        };
-      });
-      rf.querySelectorAll("[data-rt]").forEach(function(b){
-        b.onclick = function(){
-          rankTier = b.getAttribute("data-rt");
-          rf.querySelectorAll("[data-rt]").forEach(function(x){ x.classList.toggle("on", x===b); });
-          paintRank();
-        };
-      });
-    }
   }
 }
 
-window.ROCKET_VERSO = {
-  ELEMENTS: ELEMENTS,
-  TIERS: TIERS,
-  FOUNDER_ONE: FOUNDER_ONE,
-  cosmicFingerprintSVG: cosmicFingerprintSVG,
-  cosmicGlyphSVG: cosmicGlyphSVG,
-  certificateSVG: certificateSVG,
-  parseRelicKey: parseRelicKey,
-  getProfile: getProfile,
-  renderBehind: renderBehind,
-  renderNewsletter: renderNewsletter,
-  renderVersoTeaser: renderVersoTeaser,
-  renderApoiar: renderApoiar,
-  renderMural: renderMural,
-  renderPortal: renderPortal,
-  renderCofre: renderCofre,
-  renderPrivacy: renderPrivacy,
-  renderTerms: renderTerms,
-  bindVerso: bindVerso
+var api = {
+  ELEMENTS: ELEMENTS, TIERS: TIERS, RANKS: RANKS, PLANETS: PLANETS, FOUNDER_ONE: FOUNDER_ONE, UPGRADE_COSTS: UPGRADE_COSTS,
+  cosmicFingerprintSVG: cosmicFingerprintSVG, cosmicGlyphSVG: cosmicGlyphSVG, renderAvatarSVG: renderAvatarSVG,
+  parseRelicKey: parseRelicKey, getProfile: getProfile, getCoins: getCoins, addCoins: addCoins, spendCoins: spendCoins,
+  getRank: getRank, getUpgrades: getUpgrades, buyUpgrade: buyUpgrade, markPlanetVisited: markPlanetVisited, travelUrl: travelUrl,
+  renderBehind: renderBehind, renderNewsletter: renderNewsletter, renderVersoTeaser: renderVersoTeaser,
+  renderApoiar: renderApoiar, renderMural: renderMural, renderPortal: renderPortal, renderCofre: renderCofre,
+  renderPrivacy: renderPrivacy, renderTerms: renderTerms, bindVerso: bindVerso
+};
+
+window.ROCKET_VERSO = api;
+window.ROCKETVERSO = {
+  getProfile: getProfile, getCoins: getCoins, addCoins: addCoins, spendCoins: spendCoins,
+  getRank: getRank, getUpgrades: getUpgrades, buyUpgrade: buyUpgrade, renderAvatarSVG: renderAvatarSVG,
+  PLANETS: PLANETS, RANKS: RANKS, ELEMENTS: ELEMENTS
 };
 })();
