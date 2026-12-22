@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tabuada do Foguete — ROCKET.DEV</title>
+<meta name="description" content="Jogo educativo para aprender a tabuada brincando, para crianças de 6 a 10 anos.">
+<style>
+:root{--bg1:#0b1240;--bg2:#2a1b6b;--y:#ffd23f;--p:#ff5fa2;--g:#3ddc97;--b:#4cc9f0;--o:#ff8c42}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 120%,#6b2f96 0%,var(--bg2) 38%,var(--bg1) 82%);user-select:none;-webkit-user-select:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#top{position:fixed;top:0;left:0;right:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;z-index:6;pointer-events:none}
+#top>*{pointer-events:auto}
+.ib{width:48px;height:48px;border-radius:16px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:24px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.ib:active{transform:scale(.93)}
+.ib.off{opacity:.45}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:66px 14px 22px;overflow-y:auto;z-index:1}
+.screen.on{display:flex}
+h1{font-size:clamp(34px,8vw,64px);margin:6px 0 2px;text-align:center;line-height:1;color:var(--y);text-shadow:0 4px 0 #b5651d,0 8px 18px rgba(0,0,0,.4);letter-spacing:1px}
+h1 small{display:block;font-size:.42em;color:#fff;text-shadow:0 3px 0 #7a2f8f;margin-top:8px}
+h2{margin:4px 0 12px;font-size:clamp(24px,5vw,36px);text-align:center;color:var(--y);text-shadow:0 3px 0 #8a4b12}
+.btn{border:0;border-radius:22px;padding:16px 28px;font:inherit;font-size:clamp(20px,4.5vw,26px);font-weight:bold;color:#2b1650;background:var(--y);box-shadow:0 6px 0 #c48a00;cursor:pointer;min-width:220px;margin:8px;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c48a00}
+.btn.p{background:var(--p);color:#fff;box-shadow:0 6px 0 #b8326d}.btn.b{background:var(--b);box-shadow:0 6px 0 #1f8fb5}.btn.g{background:var(--g);box-shadow:0 6px 0 #1f9a64}
+.btn.sm{min-width:0;padding:12px 20px;font-size:19px}
+.hero{font-size:clamp(90px,22vw,150px);margin:6px 0;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(255,140,66,.55))}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-14px) rotate(6deg)}}
+.menu{display:flex;flex-direction:column;align-items:center}
+.foot{opacity:.6;font-size:13px;margin-top:auto;padding-top:14px}
+/* map */
+.world{width:min(760px,100%);background:rgba(255,255,255,.08);border-radius:24px;padding:12px 14px 14px;margin-bottom:14px;border:2px solid rgba(255,255,255,.12)}
+.world h3{margin:0 0 10px;font-size:21px;display:flex;align-items:center;gap:8px}
+.world h3 .tr{margin-left:auto;font-size:24px;filter:grayscale(1);opacity:.35}.world h3 .tr.on{filter:none;opacity:1}
+.lvs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lv{border:0;border-radius:20px;min-height:96px;padding:8px;font:inherit;color:#2b1650;background:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.lv b{font-size:16px;line-height:1.1}.lv .st{font-size:20px;letter-spacing:2px;color:#ccc}.lv .st i{font-style:normal;color:#f5a400}
+.lv.lock{background:rgba(255,255,255,.25);color:#fff;cursor:default}
+.lv:not(.lock):active{transform:translateY(3px)}
+/* play */
+#sPlay{padding-top:62px}
+.ptop{width:min(820px,100%);display:flex;align-items:center;gap:10px}
+.ptop .ttl{font-weight:bold;font-size:clamp(17px,3.8vw,22px);flex:1;text-align:center}
+.track{position:relative;width:min(820px,100%);height:46px;margin:6px 0 4px;background:rgba(255,255,255,.1);border-radius:23px}
+.track .dots{position:absolute;left:54px;right:54px;top:50%;display:flex;justify-content:space-between;transform:translateY(-50%)}
+.track .dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3)}.track .dots i.ok{background:var(--g);box-shadow:0 0 8px var(--g)}
+.track .e1,.track .e2{position:absolute;top:50%;transform:translateY(-50%);font-size:30px}.track .e1{left:10px}.track .e2{right:10px}
+#rk{position:absolute;top:50%;left:66px;font-size:32px;transform:translate(-50%,-50%) rotate(45deg);transition:left .7s cubic-bezier(.3,1.4,.5,1)}
+.bub{display:flex;align-items:flex-start;gap:10px;width:min(820px,100%);margin:8px 0}
+.bub .zk{font-size:44px;line-height:1;animation:bob 2.4s ease-in-out infinite}
+#btext{flex:1;background:#fff;color:#2b1650;border-radius:20px;padding:12px 16px;font-size:clamp(17px,3.8vw,21px);line-height:1.3;position:relative;min-height:52px}
+#btext:before{content:"";position:absolute;left:-10px;top:16px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+#qtext{font-size:clamp(44px,12vw,86px);font-weight:bold;margin:6px 0;text-shadow:0 5px 0 rgba(0,0,0,.3);letter-spacing:2px;text-align:center}
+#qtext.sm{font-size:clamp(30px,8vw,54px)}
+#vis{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:820px;margin:2px 0 8px}
+.grp{background:rgba(255,255,255,.14);border:3px dashed rgba(255,255,255,.4);border-radius:18px;padding:6px 8px;display:flex;flex-wrap:wrap;justify-content:center;max-width:120px;gap:2px;font-size:28px;animation:pop .35s both}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+#answers{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(560px,100%);margin-top:6px}
+.opt{border:0;border-radius:24px;min-height:84px;font:inherit;font-size:clamp(30px,8vw,44px);font-weight:bold;color:#2b1650;background:#fff;box-shadow:0 7px 0 #9a8cc9;cursor:pointer}
+.opt:nth-child(1){background:#ffe27a}.opt:nth-child(2){background:#a6ecff}.opt:nth-child(3){background:#ffc2dd}.opt:nth-child(4){background:#b9f5d6}
+.opt:active{transform:translateY(4px);box-shadow:0 3px 0 #9a8cc9}
+.opt.bad{opacity:.35;animation:shake .4s}.opt.good{outline:6px solid var(--g);transform:scale(1.06)}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#pad{width:min(380px,100%);display:none;flex-direction:column;align-items:center}
+#padv{width:100%;height:76px;border-radius:20px;background:#fff;color:#2b1650;font-size:52px;font-weight:bold;display:flex;align-items:center;justify-content:center;margin-bottom:10px;letter-spacing:4px}
+#padv.bad{animation:shake .4s;background:#ffd0d0}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.key{border:0;border-radius:18px;height:64px;font:inherit;font-size:32px;font-weight:bold;background:#e9e3ff;color:#2b1650;box-shadow:0 5px 0 #8f82c4;cursor:pointer}
+.key:active{transform:translateY(3px);box-shadow:0 2px 0 #8f82c4}
+.key.ok{background:var(--g);color:#fff;box-shadow:0 5px 0 #1f9a64}.key.del{background:#ffc2dd}
+/* result */
+#rstars{font-size:70px;letter-spacing:8px;margin:6px 0}#rstars span{color:rgba(255,255,255,.25)}#rstars span.on{color:var(--y);text-shadow:0 0 18px #ffb300;display:inline-block;animation:pop .5s both}
+#rstk{font-size:96px;animation:bob 2.4s ease-in-out infinite}
+#rmsg{font-size:22px;text-align:center;max-width:560px;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;justify-content:center}
+.cf{position:fixed;top:-20px;width:12px;height:16px;z-index:9;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* album / table / parents */
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:min(620px,100%)}
+.stk{aspect-ratio:1;border-radius:18px;background:rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(30px,8vw,48px)}
+.stk small{font-size:11px;opacity:.8;text-align:center;padding:0 3px}.stk.lock{opacity:.35}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:12px}
+.tab{border:0;border-radius:14px;width:52px;height:52px;font:inherit;font-size:22px;font-weight:bold;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}.tab.on{background:var(--y);color:#2b1650}
+.tbl{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(520px,100%)}
+.tr1{border:0;border-radius:16px;padding:10px;font:inherit;font-size:clamp(22px,5vw,28px);font-weight:bold;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+.tr1 b{color:var(--y)}
+.card{width:min(760px,100%);background:rgba(255,255,255,.95);color:#2b1650;border-radius:22px;padding:16px 20px;line-height:1.5;font-size:17px}
+.card h3{margin:12px 0 4px;color:#6b2f96}.card ul{margin:4px 0;padding-left:22px}
+@media (max-height:700px){#qtext{font-size:clamp(36px,9vw,64px);margin:2px 0}.opt{min-height:66px}.key{height:54px}#padv{height:62px}.bub .zk{font-size:36px}.grp{font-size:22px}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div id="top"><button class="ib" id="bHome" aria-label="Início" style="visibility:hidden">🏠</button><div><button class="ib" id="bVoice" aria-label="Leitura em voz alta">🗣️</button> <button class="ib" id="bMute" aria-label="Som">🔊</button></div></div>
+
+<section class="screen on" id="sHome">
+ <h1>Tabuada do Foguete<small>Aprenda a multiplicar viajando pelo espaço!</small></h1>
+ <div class="hero">🚀</div>
+ <div class="menu">
+  <button class="btn" id="bPlay">▶ Jogar</button>
+  <button class="btn b sm" id="bTable">📋 Tabela da tabuada</button>
+  <button class="btn p sm" id="bAlbum">🪐 Meu álbum</button>
+  <button class="btn g sm" id="bParents">👪 Para os pais</button>
+ </div>
+ <div class="foot">ROCKET.DEV · sem anúncios · funciona offline</div>
+</section>
+
+<section class="screen" id="sMap"><h2>Escolha sua missão</h2><div id="mapList" style="width:100%;display:flex;flex-direction:column;align-items:center"></div></section>
+
+<section class="screen" id="sPlay">
+ <div class="ptop"><div class="ttl" id="ptitle"></div></div>
+ <div class="track"><span class="e1">🌍</span><div class="dots" id="dots"></div><span id="rk">🚀</span><span class="e2" id="goal">🪐</span></div>
+ <div class="bub"><div class="zk">👨‍🚀</div><div id="btext"></div></div>
+ <div id="qtext"></div>
+ <div id="vis"></div>
+ <div id="answers"></div>
+ <div id="pad"><div id="padv"></div><div class="keys" id="keys"></div></div>
+</section>
+
+<section class="screen" id="sResult">
+ <h2 id="rtitle">Missão cumprida!</h2>
+ <div id="rstars"><span>★</span><span>★</span><span>★</span></div>
+ <div id="rstk"></div>
+ <div id="rmsg"></div>
+ <div class="row"><button class="btn g" id="bNext">Próxima missão ▶</button></div>
+ <div class="row"><button class="btn b sm" id="bAgain">↻ Jogar de novo</button><button class="btn p sm" id="bMap">🗺️ Mapa</button></div>
+</section>
+
+<section class="screen" id="sAlbum"><h2>Meu álbum do espaço</h2><div class="grid5" id="albumGrid"></div><h2 style="margin-top:18px">Troféus</h2><div class="grid5" id="trophyGrid"></div></section>
+
+<section class="screen" id="sTable"><h2>Tabela da tabuada</h2><p style="margin:0 0 10px;text-align:center">Toque em uma conta para ouvir.</p><div class="tabs" id="tabs"></div><div class="tbl" id="tbl"></div></section>
+
+<section class="screen" id="sParents">
+ <h2>Para os pais</h2>
+ <div class="card">
+  <p><b>Tabuada do Foguete</b> ensina multiplicação para crianças de <b>6 a 10 anos</b> passo a passo: primeiro a ideia (grupos iguais e soma repetida), depois cada tabuada do 2 ao 10 e, por fim, desafios que treinam a memória e o raciocínio.</p>
+  <h3>O que cada galáxia ensina</h3>
+  <ul>
+   <li><b>Planeta dos Grupos:</b> multiplicar é juntar grupos iguais; 4 + 4 + 4 é o mesmo que 3 × 4.</li>
+   <li><b>Lua do 2, 5 e 10:</b> as tabuadas mais fáceis, que dão confiança (contar de 2 em 2, de 5 em 5, de 10 em 10).</li>
+   <li><b>Planeta do 3 e do 4:</b> novas tabuadas e a primeira fase de digitar a resposta.</li>
+   <li><b>Anéis do 6 ao 9:</b> as tabuadas mais difíceis, com dicas de contagem.</li>
+   <li><b>Galáxia Desafio:</b> número escondido (4 × ? = 20, a base da divisão), digitação sem alternativas e missão final misturada.</li>
+  </ul>
+  <h3>Como o jogo ajuda</h3>
+  <ul>
+   <li>Erro não pune: o astronauta dá uma dica (por exemplo, “conte de 4 em 4: 4, 8, 12…”) e a criança tenta de novo.</li>
+   <li>Estrelas (1 a 3), figurinhas e troféus motivam a repetir até acertar tudo.</li>
+   <li>As falas podem ser lidas em voz alta pelo aparelho (botão 🗣️), quando o navegador tem voz em português.</li>
+   <li>Alinhado à BNCC: multiplicação como soma de parcelas iguais e ideia de proporcionalidade (2º ano) e construção dos fatos da multiplicação (3º e 4º anos).</li>
+  </ul>
+  <h3>Dicas para casa</h3>
+  <ul>
+   <li>10 minutos por dia funcionam melhor do que 1 hora no fim de semana.</li>
+   <li>Use a <b>Tabela da tabuada</b> para ler em voz alta junto com a criança antes de jogar.</li>
+   <li>No dia a dia, pergunte: “3 pacotes com 6 biscoitos, quantos biscoitos?”</li>
+  </ul>
+  <p>Sem anúncios, sem links externos, sem cadastro e sem coleta de dados. O progresso fica salvo só neste aparelho.</p>
+  <div class="row"><button class="btn b sm" id="bUnlock">🔓 Liberar todas as fases</button><button class="btn p sm" id="bReset">🗑️ Apagar progresso</button></div>
+ </div>
+</section>
+
+<script>
+(function(){
+'use strict';
+var KEY='roketdev_tabuada_foguete_v1';
+var WORLDS=[{n:'Planeta dos Grupos',e:'🟣'},{n:'Lua do 2, 5 e 10',e:'🌙'},{n:'Planeta do 3 e do 4',e:'🟠'},{n:'Anéis do 6 ao 9',e:'🪐'},{n:'Galáxia Desafio',e:'🌌'}];
+var LV=[
+ {w:0,n:'Grupos de 2',k:'groups',t:[2]},
+ {w:0,n:'Grupos de 3',k:'groups',t:[3]},
+ {w:0,n:'Soma vira vezes',k:'repeat',t:[2,3,4,5]},
+ {w:1,n:'Tabuada do 2',k:'choice',t:[2]},
+ {w:1,n:'Tabuada do 5',k:'choice',t:[5]},
+ {w:1,n:'Tabuada do 10',k:'choice',t:[10]},
+ {w:2,n:'Tabuada do 3',k:'choice',t:[3]},
+ {w:2,n:'Tabuada do 4',k:'choice',t:[4]},
+ {w:2,n:'Digite: 2 a 5',k:'pad',t:[2,3,4,5]},
+ {w:3,n:'Tabuada do 6',k:'choice',t:[6]},
+ {w:3,n:'Tabuada do 7',k:'choice',t:[7]},
+ {w:3,n:'Tabuada do 8 e 9',k:'choice',t:[8,9]},
+ {w:4,n:'Número escondido',k:'missing',t:[2,3,4,5,6,7,8,9]},
+ {w:4,n:'Digite: 6 a 9',k:'pad',t:[6,7,8,9]},
+ {w:4,n:'Missão final',k:'mix',t:[2,3,4,5,6,7,8,9,10]}
+];
+var STK=['🪐','🌍','🌕','☄️','🛸','🌟','👽','🛰️','🌠','🌞','🌎','🚀','💫','🌌','👑'];
+var STKN=['Saturno','Terra','Lua cheia','Cometa','Disco voador','Estrela','Amigo ET','Satélite','Estrela cadente','Sol','Planeta azul','Foguete','Poeira mágica','Galáxia','Coroa do espaço'];
+var ITEMS=['⭐','🍎','🐟','🌸','⚽','🍪','🐞','🍓'];
+var PRAISE=['Muito bem!','Isso aí!','Acertou! 🚀','Show de bola!','Mandou bem!','Que astronauta!','Perfeito!','Incrível!'];
+var NQ=8;
+var S=load();
+function load(){var d={stars:LV.map(function(){return 0}),unlock:false,mute:false,voice:true};try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.stars)){for(var i=0;i<LV.length;i++)d.stars[i]=+s.stars[i]||0;d.unlock=!!s.unlock;d.mute=!!s.mute;d.voice=s.voice!==false}}catch(e){}return d}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+
+/* ---- sky ---- */
+var sky=$('sky');
+function drawSky(){var c=sky,d=window.devicePixelRatio||1;c.width=innerWidth*d;c.height=innerHeight*d;var x=c.getContext('2d');x.scale(d,d);var n=Math.round(innerWidth*innerHeight/5000);for(var i=0;i<n;i++){x.globalAlpha=.3+Math.random()*.7;x.fillStyle=Math.random()<.15?'#ffe9a8':'#fff';var r=Math.random()*1.6+.3;x.beginPath();x.arc(Math.random()*innerWidth,Math.random()*innerHeight,r,0,7);x.fill()}}
+drawSky();var rsT;addEventListener('resize',function(){clearTimeout(rsT);rsT=setTimeout(drawSky,150)});
+
+/* ---- sound ---- */
+var AC=null;
+function ac(){if(!AC){try{var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}catch(e){AC=null}}if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}return AC}
+function tone(f,d,type,v,when){if(S.mute)return;var a=ac();if(!a)return;var t=a.currentTime+(when||0);var o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var SFX={
+ click:function(){tone(700,.07,'triangle',.09)},
+ ok:function(){[523,659,784,1047].forEach(function(f,i){tone(f,.18,'triangle',.13,i*.07)})},
+ bad:function(){tone(240,.2,'sine',.12);tone(200,.26,'sine',.1,.12)},
+ key:function(){tone(520,.05,'square',.04)},
+ win:function(){[523,659,784,659,784,1047,1319].forEach(function(f,i){tone(f,.26,'square',.06,i*.12)})}
+};
+
+/* ---- voice ---- */
+var voices=[];
+function loadV(){try{voices=window.speechSynthesis?speechSynthesis.getVoices():[]}catch(e){voices=[]}}
+loadV();try{if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadV}catch(e){}
+function speak(s){if(!S.voice||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;try{speechSynthesis.cancel();var txt=s.replace(/×/g,' vezes ').replace(/\?/g,' quanto ').replace(/[🚀⭐🪐🌟👏]/g,'');var u=new SpeechSynthesisUtterance(txt);u.lang='pt-BR';var v=null;for(var i=0;i<voices.length;i++){if(/pt[-_]BR/i.test(voices[i].lang)){v=voices[i];break}}if(!v)for(i=0;i<voices.length;i++){if(/^pt/i.test(voices[i].lang)){v=voices[i];break}}if(v)u.voice=v;u.rate=.95;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
+function stopSpeak(){try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+function say(txt,voiceTxt){$('btext').textContent=txt;speak(voiceTxt||txt)}
+
+/* ---- screens ---- */
+var cur='home';
+function show(name){cur=name;var ids={home:'sHome',map:'sMap',play:'sPlay',result:'sResult',album:'sAlbum',table:'sTable',parents:'sParents'};for(var k in ids)$(ids[k]).classList.toggle('on',k===name);$('bHome').style.visibility=name==='home'?'hidden':'visible';if(name!=='play')stopSpeak()}
+function updToggles(){$('bMute').textContent=S.mute?'🔇':'🔊';$('bMute').classList.toggle('off',S.mute);$('bVoice').classList.toggle('off',!S.voice)}
+$('bMute').onclick=function(){S.mute=!S.mute;save();updToggles();SFX.click()};
+$('bVoice').onclick=function(){S.voice=!S.voice;save();updToggles();SFX.click();if(!S.voice)stopSpeak();else speak('Leitura em voz alta ligada')};
+$('bHome').onclick=function(){SFX.click();if(cur==='play'||cur==='result')openMap();else show('home')};
+$('bPlay').onclick=function(){ac();SFX.click();openMap()};
+$('bAlbum').onclick=function(){SFX.click();openAlbum()};
+$('bTable').onclick=function(){SFX.click();openTable(2)};
+$('bParents').onclick=function(){SFX.click();resetArm=false;$('bReset').textContent='🗑️ Apagar progresso';show('parents')};
+updToggles();
+
+function unlocked(i){return S.unlock||i===0||S.stars[i-1]>0}
+function worldDone(w){for(var i=0;i<LV.length;i++)if(LV[i].w===w&&!S.stars[i])return false;return true}
+function openMap(){
+ var box=$('mapList');box.innerHTML='';
+ WORLDS.forEach(function(W,w){
+  var d=el('div','world');d.appendChild(el('h3','', W.e+' '+W.n+'<span class="tr'+(worldDone(w)?' on':'')+'">🏆</span>'));
+  var g=el('div','lvs');
+  LV.forEach(function(L,i){if(L.w!==w)return;var ok=unlocked(i);var b=el('button','lv'+(ok?'':' lock'));b.dataset.lv=i;
+   var st='';for(var s=0;s<3;s++)st+=s<S.stars[i]?'<i>★</i>':'★';
+   b.innerHTML=ok?'<b>'+(i+1)+'. '+L.n+'</b><span class="st">'+st+'</span>':'<span style="font-size:30px">🔒</span><b>'+(i+1)+'. '+L.n+'</b>';
+   if(ok)b.onclick=function(){SFX.click();startLevel(i)};g.appendChild(b)});
+  d.appendChild(g);box.appendChild(d)});
+ show('map');
+}
+
+/* ---- questions ---- */
+function distract(ans,t,b){var c=[ans];var cand=shuffle([t*(b+1),t*(b-1),(t+1)*b,(t-1)*b,ans+1,ans-1,ans+2,ans+10,ans-10,t+b]);for(var i=0;i<cand.length&&c.length<4;i++){var x=cand[i];if(x>0&&c.indexOf(x)<0)c.push(x)}var n=1;while(c.length<4){var y=ans+n*3;if(c.indexOf(y)<0)c.push(y);n++}return shuffle(c).map(String)}
+function buildQ(k,t,b){
+ var ans=t*b;
+ if(k==='groups')return{kind:'groups',t:t,b:b,answer:String(ans),opts:distract(ans,t,b),text:b+' grupos de '+t,say:b+' grupos com '+t+' em cada um. Quantos são ao todo?'};
+ if(k==='repeat'){var right=b+' × '+t;var o=[right];var cs=shuffle([t+' × '+t,(b+1)+' × '+t,b+' + '+t,Math.max(1,b-1)+' × '+t,b+' × '+(t+1)]);for(var i=0;i<cs.length&&o.length<4;i++)if(o.indexOf(cs[i])<0)o.push(cs[i]);var parts=[];for(i=0;i<b;i++)parts.push(t);return{kind:'repeat',t:t,b:b,answer:right,opts:shuffle(o),text:parts.join(' + '),say:parts.join(' + ')+'. Qual multiplicação é igual a essa soma?'}}
+ if(k==='missing'){var m=[b];var cm=shuffle([b+1,b-1,b+2,b-2,t,(b+5)%10||7]);for(var j=0;j<cm.length&&m.length<4;j++){var x=cm[j];if(x>0&&x<=12&&m.indexOf(x)<0)m.push(x)}var n=1;while(m.length<4){if(m.indexOf(n)<0)m.push(n);n++}return{kind:'missing',t:t,b:b,answer:String(b),opts:shuffle(m).map(String),text:t+' × ? = '+ans,say:t+' vezes quanto dá '+ans+'?'}}
+ if(k==='pad')return{kind:'pad',t:t,b:b,answer:String(ans),text:t+' × '+b+' = ?',say:'Digite: quanto é '+t+' vezes '+b+'?'};
+ return{kind:'choice',t:t,b:b,answer:String(ans),opts:distract(ans,t,b),text:t+' × '+b+' = ?',say:'Quanto é '+t+' vezes '+b+'?'};
+}
+function makeQs(L){var qs=[],used={},guard=0;
+ while(qs.length<NQ&&guard++<600){var k=L.k==='mix'?rnd(['choice','missing','pad','choice']):L.k;var t=rnd(L.t);var b;
+  if(L.k==='groups')b=2+Math.floor(Math.random()*5);else if(L.k==='repeat')b=2+Math.floor(Math.random()*4);else b=1+Math.floor(Math.random()*10);
+  if(L.k!=='groups'&&L.k!=='repeat'&&b===1&&Math.random()<.6)continue;
+  var id=t+'x'+b;if(used[id]&&guard<400)continue;used[id]=1;qs.push(buildQ(k,t,b))}
+ return qs}
+function seq(t,b){var a=[];for(var i=1;i<b;i++)a.push(t*i);return a.join(', ')+(a.length?', …':'')}
+function hint(q){
+ if(q.kind==='groups')return'Conte grupo por grupo, de '+q.t+' em '+q.t+': '+seq(q.t,q.b)+(q.b>1?'':'');
+ if(q.kind==='repeat')return'Conte quantas vezes o '+q.t+' aparece na soma. Cada vez é um grupo!';
+ if(q.kind==='missing')return'Conte de '+q.t+' em '+q.t+' até chegar no '+(q.t*q.b)+'. Quantos pulos você deu?';
+ if(q.b===1)return'Dica: qualquer número vezes 1 é ele mesmo!';
+ if(q.t===10)return'Dica: vezes 10 é só colocar um zero no final do número!';
+ if(q.b===10)return'Dica: vezes 10 é só colocar um zero no final do '+q.t+'!';
+ return'Quase! Conte de '+q.t+' em '+q.t+': '+seq(q.t,q.b);
+}
+
+/* ---- play ---- */
+var lvI=0,qs=[],qi=0,errs=0,busy=false,q=null,padStr='';
+function startLevel(i){document.querySelectorAll('.cf').forEach(function(c){c.remove()});lvI=i;var L=LV[i];qs=makeQs(L);qi=0;errs=0;busy=false;
+ $('ptitle').textContent=WORLDS[L.w].e+' Missão '+(i+1)+': '+L.n;$('goal').textContent=STK[i];
+ var d=$('dots');d.innerHTML='';for(var k=0;k<NQ;k++)d.appendChild(el('i'));
+ show('play');moveRocket();
+ var intro={groups:'Multiplicar é juntar grupos iguais! Conte quantos tem ao todo.',repeat:'Somar o mesmo número várias vezes é multiplicar! Ache a conta certa.',pad:'Agora é com você: digite a resposta no teclado!',missing:'Um número sumiu! Descubra qual é.',mix:'Missão final! Vale tudo o que você aprendeu.',choice:'Vamos treinar a '+L.n.toLowerCase()+'!'}[L.k];
+ nextQ(intro)}
+function moveRocket(){var track=document.querySelector('.track');var w=track.clientWidth;var x=66+(w-110)*(qi/NQ);$('rk').style.left=x+'px'}
+function nextQ(pre){q=qs[qi];busy=false;padStr='';
+ var qt=$('qtext');qt.textContent=q.text;qt.classList.toggle('sm',q.kind==='repeat'||q.kind==='groups');
+ var vis=$('vis');vis.innerHTML='';
+ if(q.kind==='groups'||q.kind==='repeat'){var it=rnd(ITEMS);for(var g=0;g<q.b;g++){var G=el('div','grp');G.style.animationDelay=(g*.08)+'s';var s='';for(var j=0;j<q.t;j++)s+='<span>'+it+'</span>';G.innerHTML=s;vis.appendChild(G)}}
+ var A=$('answers'),P=$('pad');A.innerHTML='';
+ if(q.kind==='pad'){A.style.display='none';P.style.display='flex';$('padv').textContent='?';$('padv').classList.remove('bad')}
+ else{P.style.display='none';A.style.display='grid';q.opts.forEach(function(o){var b=el('button','opt');b.textContent=o;b.dataset.key=o;b.onclick=function(){answer(o,b)};A.appendChild(b)})}
+ say((pre?pre+' ':'')+(q.kind==='groups'?q.b+' grupos de '+q.t+'. Quantos ao todo?':q.kind==='repeat'?'Qual multiplicação é igual a essa soma?':q.kind==='missing'?'Qual número está escondido?':'Quanto é '+q.t+' × '+q.b+'?'),(pre?pre+' ':'')+q.say)}
+function answer(v,btn){if(busy)return;
+ if(String(v)===q.answer){busy=true;SFX.ok();if(btn)btn.classList.add('good');
+  document.querySelectorAll('#dots i')[qi].classList.add('ok');qi++;moveRocket();
+  var full=q.kind==='missing'?q.t+' × '+q.b+' = '+(q.t*q.b):q.kind==='repeat'?q.text+' = '+q.answer+' = '+(q.t*q.b):q.kind==='groups'?q.b+' × '+q.t+' = '+(q.t*q.b):q.t+' × '+q.b+' = '+(q.t*q.b);
+  $('qtext').textContent=full;$('qtext').classList.add('sm');
+  say(rnd(PRAISE)+' '+full,rnd(PRAISE)+' '+full);
+  setTimeout(function(){if(cur!=='play')return;if(qi>=NQ)finish();else nextQ()},1500)}
+ else{errs++;SFX.bad();if(btn){btn.classList.add('bad');btn.disabled=true}else{var pv=$('padv');pv.classList.remove('bad');void pv.offsetWidth;pv.classList.add('bad');padStr='';setTimeout(function(){if(!padStr)pv.textContent='?'},400)}
+  say(hint(q))}}
+var KEYS=['1','2','3','4','5','6','7','8','9','⌫','0','✔'];
+KEYS.forEach(function(k){var b=el('button','key'+(k==='✔'?' ok':k==='⌫'?' del':''));b.textContent=k;b.dataset.k=k;if(k==='✔')b.id='bOk';
+ b.onclick=function(){if(busy)return;if(k==='⌫'){padStr=padStr.slice(0,-1);SFX.key()}else if(k==='✔'){if(padStr)answer(padStr,null);return}else if(padStr.length<3){padStr=(padStr==='0'?'':padStr)+k;SFX.key()}$('padv').textContent=padStr||'?';$('padv').classList.remove('bad')};$('keys').appendChild(b)});
+addEventListener('keydown',function(e){if(cur!=='play'||!q)return;if(q.kind==='pad'){var m={Backspace:'⌫',Enter:'✔'};var k=m[e.key]||(/^[0-9]$/.test(e.key)?e.key:null);if(k){var b=document.querySelector('.key[data-k="'+k+'"]');if(b)b.click()}}else if(/^[1-4]$/.test(e.key)){var o=document.querySelectorAll('#answers .opt')[+e.key-1];if(o&&!o.disabled)o.click()}});
+
+function finish(){var stars=errs===0?3:errs<=2?2:1;var wasDone=worldDone(LV[lvI].w);var prev=S.stars[lvI];if(stars>prev)S.stars[lvI]=stars;save();
+ var sp=$('rstars').children;for(var i=0;i<3;i++){sp[i].classList.toggle('on',i<stars);sp[i].style.animationDelay=(i*.25)+'s'}
+ $('rstk').textContent=STK[lvI];
+ var msg=(stars===3?'Perfeito, nenhum erro! ':stars===2?'Muito bem! ':'Você conseguiu! Jogue de novo para ganhar mais estrelas. ')+'Você ganhou a figurinha “'+STKN[lvI]+'”!';
+ if(!wasDone&&worldDone(LV[lvI].w))msg+=' 🏆 E também o troféu “'+WORLDS[LV[lvI].w].n+'”!';
+ if(lvI===LV.length-1)msg+=' Você completou a Tabuada do Foguete! 👑';
+ $('rmsg').textContent=msg;$('bNext').style.display=lvI<LV.length-1?'':'none';
+ show('result');SFX.win();speak('Missão cumprida! '+msg);confetti()}
+$('bNext').onclick=function(){SFX.click();if(lvI<LV.length-1)startLevel(lvI+1)};
+$('bAgain').onclick=function(){SFX.click();startLevel(lvI)};
+$('bMap').onclick=function(){SFX.click();openMap()};
+function confetti(){var cols=['#ffd23f','#ff5fa2','#4cc9f0','#3ddc97','#ff8c42'];for(var i=0;i<40;i++){var c=el('div','cf');c.style.left=Math.random()*100+'vw';c.style.background=rnd(cols);c.style.animationDuration=(1.6+Math.random()*1.6)+'s';c.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(c);(function(c){setTimeout(function(){c.remove()},3800)})(c)}}
+
+/* ---- album / table / parents ---- */
+function openAlbum(){var g=$('albumGrid');g.innerHTML='';LV.forEach(function(L,i){var on=S.stars[i]>0;var d=el('div','stk'+(on?'':' lock'),(on?STK[i]:'❔')+'<small>'+(on?STKN[i]:'Missão '+(i+1))+'</small>');g.appendChild(d)});
+ var t=$('trophyGrid');t.innerHTML='';WORLDS.forEach(function(W,w){var on=worldDone(w);t.appendChild(el('div','stk'+(on?'':' lock'),'🏆<small>'+W.n+'</small>'))});show('album')}
+function openTable(n){var tb=$('tabs');tb.innerHTML='';for(var i=1;i<=10;i++){(function(i){var b=el('button','tab'+(i===n?' on':''),String(i));b.onclick=function(){SFX.click();openTable(i)};tb.appendChild(b)})(i)}
+ var t=$('tbl');t.innerHTML='';for(var k=1;k<=10;k++){(function(k){var b=el('button','tr1',n+' × '+k+' = <b>'+(n*k)+'</b>');b.onclick=function(){SFX.click();speak(n+' vezes '+k+' é igual a '+(n*k))};t.appendChild(b)})(k)}
+ if(cur!=='table')show('table')}
+$('bUnlock').onclick=function(){S.unlock=true;save();SFX.ok();this.textContent='✅ Todas liberadas'};
+var resetArm=false;
+$('bReset').onclick=function(){if(!resetArm){resetArm=true;this.textContent='Toque de novo para confirmar';return}S.stars=LV.map(function(){return 0});S.unlock=false;save();resetArm=false;this.textContent='✅ Progresso apagado';$('bUnlock').textContent='🔓 Liberar todas as fases'};
+
+window.__tab={get screen(){return cur},get current(){return q?{kind:q.kind,answer:q.answer,busy:busy,qi:qi,errs:errs}:null},start:startLevel,get stars(){return S.stars.slice()}};
+})();
+</script>
+</body>
+</html>
