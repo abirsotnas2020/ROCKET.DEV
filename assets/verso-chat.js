@@ -1,5 +1,5 @@
 /* ROCKET.VERSO — Chat Universal dos Membros (salas públicas + DMs privados)
-   100% estático: localStorage + BroadcastChannel. Mostra Avatar SVG cósmico, Patente e Insígnias.
+   100% estático: localStorage + BroadcastChannel + WebRTC P2P (assets/roket-p2p.js, salas roket-chat-hub-1..4). Mostra Avatar SVG cósmico, Patente e Insígnias.
    Pronto para backend realtime (Firebase) via window.RV_REALTIME_CONFIG. */
 (function(){
 "use strict";
@@ -134,7 +134,9 @@ function myIdentity(){
   return {
     name: prof.name, serial: prof.serial || "", element: prof.element || "eter",
     seed: prof.avatarSeed || prof.key || (prof.name + ":" + prof.serial),
-    tier: prof.tier || "viajante", rankKey: rk.key, badges: badges
+    tier: prof.tier || "viajante", rankKey: rk.key, badges: badges,
+    avatarMode: (prof.avatarMode === "photo" && safePhoto(prof.photoDataUrl)) ? "photo" : "svg",
+    photoDataUrl: safePhoto(prof.photoDataUrl)
   };
 }
 function identityOfMessage(m){
@@ -142,7 +144,8 @@ function identityOfMessage(m){
   return {
     name: m.name || "Viajante", serial: m.serial || "", element: m.element || "eter",
     seed: m.seed || m.avatarSeed || ((m.name || "Viajante") + ":" + (m.serial || "")),
-    rankKey: rk.key, badges: Array.isArray(m.badges) ? m.badges : []
+    rankKey: rk.key, badges: Array.isArray(m.badges) ? m.badges : [],
+    avatarMode: m.avatarMode === "photo" ? "photo" : "svg", photoDataUrl: safePhoto(m.photoDataUrl)
   };
 }
 function identityOfContact(c){
@@ -150,11 +153,22 @@ function identityOfContact(c){
   return {
     name: c.name, serial: c.serial || "", element: c.element || "eter",
     seed: c.seed || (c.serial === "#0001" ? "RK-F001-ABIR" : (c.name + ":" + (c.serial || ""))),
-    rankKey: rk.key, badges: Array.isArray(c.badges) ? c.badges : (c.serial === "#0001" ? ["rank-comandante"] : [])
+    rankKey: rk.key, badges: Array.isArray(c.badges) ? c.badges : (c.serial === "#0001" ? ["rank-comandante"] : []),
+    avatarMode: c.avatarMode === "photo" ? "photo" : "svg", photoDataUrl: safePhoto(c.photoDataUrl)
   };
 }
+function safePhoto(u){
+  u = String(u || "");
+  return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u) && u.length < 60000 ? u : "";
+}
 function avatarHTML(idn, size, cls){
-  return '<span class="rvc-av '+(cls||"")+'" title="'+esc(idn.name)+'">'+renderAvatarSVG(idn.seed, idn.element, idn.rankKey, size)+'</span>';
+  var photo = idn && idn.avatarMode === "photo" ? safePhoto(idn.photoDataUrl) : "";
+  if(!photo && idn && window.ROCKETVERSO && typeof window.ROCKETVERSO.renderAvatar === "function" && idn.avatarMode === "photo"){
+    return '<span class="rvc-av '+(cls||"")+'" title="'+esc(idn.name)+'">'+window.ROCKETVERSO.renderAvatar(idn, size)+'</span>';
+  }
+  return '<span class="rvc-av '+(cls||"")+'" title="'+esc(idn.name)+'">'+(photo
+    ? '<img src="'+photo+'" width="'+size+'" height="'+size+'" alt="">'
+    : renderAvatarSVG(idn.seed, idn.element, idn.rankKey, size))+'</span>';
 }
 function rankPill(idn, pt){
   var rk = rankByKey(idn.rankKey) || RANKS[0];
@@ -182,9 +196,21 @@ function loadData(){
       delete d.rooms[old];
     }
   });
+  Object.keys(d.rooms).forEach(function(rid){ if(Array.isArray(d.rooms[rid])) d.rooms[rid] = dedupeList(d.rooms[rid]); });
+  Object.keys(d.dms).forEach(function(dk){ if(Array.isArray(d.dms[dk])) d.dms[dk] = dedupeList(d.dms[dk]); });
   ROOMS.forEach(function(r){ if(!Array.isArray(d.rooms[r.id])) d.rooms[r.id] = []; });
   if(!Array.isArray(d.contacts)) d.contacts = [];
   return d;
+}
+function dedupeList(arr){
+  var seen = {}, out = [];
+  for(var i=0;i<arr.length;i++){
+    var m = arr[i];
+    if(!m || typeof m !== "object") continue;
+    if(m.id){ if(seen[m.id]) continue; seen[m.id] = 1; }
+    out.push(m);
+  }
+  return out;
 }
 function saveData(d){ try { localStorage.setItem(STORE_KEY, JSON.stringify(d)); } catch(e){} }
 function nowTime(){ var d = new Date(); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); }
@@ -223,7 +249,7 @@ function injectCSS(){
     ".rvc-fab:hover{transform:translateY(-2px);border-color:#FBBF24}",
     ".rvc-dot{width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 8px #34D399}",
     ".rvc-badge{background:#F97316;color:#0B0E17;font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px}",
-    ".rvc-panel{position:fixed;right:16px;bottom:70px;width:min(400px,calc(100vw - 24px));height:min(560px,calc(100vh - 100px));background:#0E1422;border:1px solid #24304A;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.6);display:none;flex-direction:column;overflow:hidden}",
+    ".rvc-panel{position:fixed;right:16px;bottom:70px;width:min(340px,calc(100vw - 24px));height:min(400px,calc(100vh - 100px));background:#0E1422;border:1px solid #24304A;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.6);display:none;flex-direction:column;overflow:hidden}",
     ".rvc-panel.open{display:flex}",
     ".rvc-head{padding:9px 12px;background:linear-gradient(135deg,#131B2E,#0E1422);border-bottom:1px solid #24304A;display:flex;align-items:center;justify-content:space-between;gap:8px}",
     ".rvc-title{font-size:14px;font-weight:800;display:flex;align-items:center;gap:7px}",
@@ -268,7 +294,14 @@ function injectCSS(){
     ".rvc-gate{padding:24px 18px;text-align:center;margin:auto}",
     ".rvc-gate p{font-size:13px;color:#A3ADC2;line-height:1.5;margin:0 0 14px}",
     ".rvc-gate a{display:inline-block;padding:9px 16px;border-radius:10px;background:#38BDF8;color:#0B0E17;font-weight:800;font-size:13px;text-decoration:none}",
-    "@media(max-width:480px){#rvc-root{right:10px;bottom:10px}.rvc-panel{right:10px;bottom:62px;width:calc(100vw - 20px);height:min(520px,calc(100vh - 84px))}}"
+    ".rvc-p2p{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;border:1px solid #24304A;color:#94A3B8;background:#0B101C;white-space:nowrap}",
+    ".rvc-p2p.on{color:#34D399;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.1)}",
+    ".rvc-p2p i{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}",
+    "@media(max-width:480px){#rvc-root{right:10px;bottom:10px}.rvc-panel{right:10px;bottom:62px;width:min(320px,86vw);height:min(340px,46vh)}}",
+    ".rvc-min{background:none;border:1px solid #24304A;color:#A3ADC2;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:15px;flex:0 0 28px;line-height:1}",
+    ".rvc-photo-btn{background:none;border:1px solid #24304A;border-radius:999px;color:#CBD5E1;font-size:10px;padding:1px 6px;cursor:pointer;white-space:nowrap}",
+    ".rvc-photo-btn:hover{border-color:#FBBF24;color:#EEF2F8}",
+    ".rvc-av img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}"
   ].join("");
   document.head.appendChild(st);
 }
@@ -347,11 +380,16 @@ function render(){
     ? (pt ? "Conectado: " + window.RV_REALTIME_CONFIG.provider : "Connected: " + window.RV_REALTIME_CONFIG.provider)
     : (pt ? "Modo local (sincronizado entre abas)" : "Local mode (synced across tabs)");
 
-  var headMe = me ? '<div class="rvc-me">'+avatarHTML(me, 32)+'<div class="rvc-me-txt"><span class="rvc-me-name">'+esc(me.name)+' '+esc(me.serial)+'</span><span class="rvc-me-line">'+rankPill(me, pt)+badgePills(me, pt)+'</span></div></div>' : '';
+  var headMe = me ? '<div class="rvc-me">'+avatarHTML(me, 32)+'<div class="rvc-me-txt"><span class="rvc-me-name">'+esc(me.name)+' '+esc(me.serial)+'</span><span class="rvc-me-line">'+rankPill(me, pt)+badgePills(me, pt)
+      +'<label class="rvc-photo-btn" title="'+(pt?"Enviar foto de perfil (opcional)":"Upload profile photo (optional)")+'">📷<input type="file" id="rvcPhotoInput" accept="image/*" hidden></label>'
+      +(me.photoDataUrl ? '<button type="button" class="rvc-photo-btn" id="rvcAvatarToggle" title="'+(pt?"Alternar Avatar SVG / Foto":"Toggle SVG Avatar / Photo")+'">'+(me.avatarMode === "photo" ? "SVG" : "📷")+'</button>' : '')
+      +'</span></div></div>' : '';
 
   root.innerHTML =
     '<div class="rvc-panel'+(state.open?" open":"")+'" id="rvcPanel" role="dialog" aria-label="Chat ROCKET.VERSO">'
       +'<div class="rvc-head"><div class="rvc-title"><span class="rvc-dot"></span>Chat</div>'+headMe
+      +'<span class="rvc-p2p'+(p2pOnline()?" on":"")+'" id="rvcP2P" title="'+(pt?"Sincronização entre dispositivos via WebRTC P2P":"Cross-device sync via WebRTC P2P")+'"><i></i>'+esc(p2pLabel(pt))+'</span>'
+      +'<button type="button" class="rvc-min" id="rvcMin" aria-label="'+(pt?"Recolher":"Collapse")+'" title="'+(pt?"Recolher":"Collapse")+'">–</button>'
       +'<button type="button" class="rvc-close" id="rvcClose" aria-label="Fechar">×</button></div>'
       + bodyHTML
       +'<div class="rvc-foot"><span>'+esc(modeNote)+'</span><span>'+(me ? esc(me.serial) : "VERSO")+'</span></div>'
@@ -371,6 +409,26 @@ function bindEvents(){
   if(fab) fab.onclick = function(){ state.open = !state.open; if(state.open) state.unread = 0; render(); };
   var cl = document.getElementById("rvcClose");
   if(cl) cl.onclick = function(){ state.open = false; render(); };
+  var mn = document.getElementById("rvcMin");
+  if(mn) mn.onclick = function(){ state.open = false; render(); };
+  var ph = document.getElementById("rvcPhotoInput");
+  if(ph) ph.onchange = function(){
+    var f = ph.files && ph.files[0];
+    if(!f || !/^image\//.test(f.type || "")) return;
+    resizePhotoLocal(f, function(url){
+      if(!url || !safePhoto(url)) return;
+      saveProfilePhotoLocal({ photoDataUrl: url, avatarMode: "photo" });
+      p2pAnnounce();
+      render();
+    });
+  };
+  var tg = document.getElementById("rvcAvatarToggle");
+  if(tg) tg.onclick = function(){
+    var m = myIdentity();
+    saveProfilePhotoLocal({ avatarMode: m && m.avatarMode === "photo" ? "svg" : "photo" });
+    p2pAnnounce();
+    render();
+  };
 
   root.querySelectorAll("[data-rvc-tab]").forEach(function(b){
     b.onclick = function(){ state.tab = b.getAttribute("data-rvc-tab"); render(); };
@@ -413,9 +471,11 @@ function bindEvents(){
         id: Date.now() + "-" + Math.random().toString(36).slice(2,6),
         name: me.name, serial: me.serial, element: me.element,
         seed: me.seed, rankKey: me.rankKey, rank: pt ? rk.pt : rk.en, badges: me.badges,
-        text: txt, time: nowTime()
+        avatarMode: me.avatarMode, photoDataUrl: me.avatarMode === "photo" ? me.photoDataUrl : "",
+        text: txt, time: nowTime(), ts: Date.now()
       };
       var d = loadData();
+      var outKind = state.tab === "public" ? "public" : "dm", outRoom = state.room;
       if(state.tab === "public"){
         d.rooms[state.room].push(msg);
         if(d.rooms[state.room].length > 80) d.rooms[state.room] = d.rooms[state.room].slice(-80);
@@ -427,11 +487,269 @@ function bindEvents(){
       }
       saveData(d);
       if(bc) try { bc.postMessage({ type:"sync", tab: state.tab, room: state.room }); } catch(e2){}
+      p2pSendMessage(outKind, outRoom, state.dmTarget, msg, me);
       render();
       var nextInp = document.getElementById("rvcInput");
       if(nextInp) nextInp.focus();
     };
   }
+}
+
+/* ---------- P2P (WebRTC via assets/roket-p2p.js) ----------
+   Cada aba entra na malha compartilhada roket-chat-hub-1..4 (hub-and-spoke, com promoção automática
+   se o Host sair). Mensagens públicas e DMs são replicadas entre dispositivos diferentes.
+   localStorage + BroadcastChannel + RV_REALTIME_CONFIG continuam como fallback. */
+var P2P_ROOM = "chat-hub";
+var p2p = { session: null, state: "off", peers: 0, loading: false, tries: 0, seen: {}, started: false };
+
+function chatScriptBase(){
+  var list = document.getElementsByTagName("script");
+  for(var i=0;i<list.length;i++){
+    var src = list[i].getAttribute("src") || "";
+    var m = src.match(/^(.*\/)?verso-chat\.js(\?.*)?$/);
+    if(m) return m[1] || "";
+  }
+  var p = location.pathname || "";
+  return (p.indexOf("/games/") >= 0 || p.indexOf("/apps/") >= 0) ? "../../assets/" : "assets/";
+}
+function loadP2PEngine(cb){
+  if(window.RoketP2P){ cb(true); return; }
+  if(p2p.loading){ return; }
+  p2p.loading = true;
+  var s = document.createElement("script");
+  s.src = chatScriptBase() + "roket-p2p.js";
+  s.async = true;
+  s.onload = function(){ p2p.loading = false; cb(!!window.RoketP2P); };
+  s.onerror = function(){ p2p.loading = false; cb(false); };
+  (document.head || document.documentElement).appendChild(s);
+}
+function p2pOnline(){ return p2p.state === "online" && p2p.peers > 0; }
+function p2pLabel(pt){
+  if(p2pOnline()) return "P2P Online (" + p2p.peers + ")";
+  if(p2p.state === "connecting") return pt ? "P2P conectando…" : "P2P connecting…";
+  return "Local";
+}
+function p2pRefreshPeers(){
+  var s = p2p.session;
+  if(!s || s.closed){ p2p.peers = 0; return; }
+  var n = 0;
+  try {
+    if(s.role === "host") n = s.peerCount();
+    else if(s.role === "client" && s.hostConn) n = 1 + Object.keys(s.profiles || {}).filter(function(id){ return id !== s.hostId; }).length;
+  } catch(e){}
+  p2p.peers = n;
+  p2p.state = s.role ? "online" : "connecting";
+}
+function p2pIdentityPayload(me){
+  return me ? { name: me.name, serial: me.serial, element: me.element, seed: me.seed, rankKey: me.rankKey, badges: me.badges,
+    avatarMode: me.avatarMode || "svg", photoDataUrl: me.avatarMode === "photo" ? (me.photoDataUrl || "") : "" } : null;
+}
+function myLabels(me){
+  var out = [];
+  if(!me) return out;
+  out.push((me.name + (me.serial ? " (" + me.serial + ")" : "")).toLowerCase());
+  out.push(String(me.name || "").toLowerCase());
+  if(me.serial) out.push(String(me.serial).toLowerCase());
+  return out;
+}
+function labelMatches(label, me){
+  label = String(label || "").trim().toLowerCase();
+  if(!label) return false;
+  var ls = myLabels(me);
+  if(ls.indexOf(label) >= 0) return true;
+  var m = label.match(/^(.*?)\s*\((#?\w+)\)\s*$/);
+  if(m && me && me.serial && m[2] === String(me.serial).toLowerCase()) return true;
+  return false;
+}
+function cleanIncomingMsg(m){
+  if(!m || typeof m !== "object") return null;
+  var text = String(m.text == null ? "" : m.text).slice(0, 280);
+  if(!m.id || !text) return null;
+  return {
+    id: String(m.id).slice(0, 64),
+    name: String(m.name || "Viajante").slice(0, 40), serial: String(m.serial || "").slice(0, 16),
+    element: ELEMENTS[m.element] ? m.element : "eter",
+    seed: String(m.seed || "").slice(0, 80), rankKey: rankByKey(m.rankKey) ? m.rankKey : undefined,
+    rank: String(m.rank || "").slice(0, 32),
+    badges: Array.isArray(m.badges) ? m.badges.slice(0, 8).map(function(b){ return String(b).slice(0, 32); }) : [],
+    avatarMode: m.avatarMode === "photo" ? "photo" : "svg", photoDataUrl: m.avatarMode === "photo" ? safePhoto(m.photoDataUrl) : "",
+    text: text, time: String(m.time || "").slice(0, 8), ts: Number(m.ts) || 0
+  };
+}
+function sortByTs(a, b){ return (a.ts && b.ts) ? a.ts - b.ts : 0; }
+function addContactFromP2P(d, idn, me){
+  if(!idn || !idn.name || labelMatches(idn.name + (idn.serial ? " ("+idn.serial+")" : ""), me)) return;
+  var label = idn.name + (idn.serial ? " ("+idn.serial+")" : "");
+  var exists = d.contacts.some(function(c){ return contactLabel(c).toLowerCase() === label.toLowerCase() || (idn.serial && c.serial === idn.serial); });
+  if(!exists) d.contacts.push({ name: idn.name, serial: idn.serial || "", element: idn.element || "eter", rankKey: idn.rankKey, seed: idn.seed, badges: idn.badges || [], avatarMode: idn.avatarMode === "photo" ? "photo" : "svg", photoDataUrl: safePhoto(idn.photoDataUrl) });
+  else d.contacts.forEach(function(c){
+    if((idn.serial && c.serial === idn.serial) || contactLabel(c).toLowerCase() === label.toLowerCase()){
+      if(idn.avatarMode) c.avatarMode = idn.avatarMode === "photo" ? "photo" : "svg";
+      if(idn.photoDataUrl !== undefined) c.photoDataUrl = safePhoto(idn.photoDataUrl);
+    }
+  });
+}
+
+/* Mescla mensagens recebidas (P2P) com deduplicação por id. Retorna quantas eram novas. */
+function mergeRemote(kind, room, dm, list){
+  var me = myIdentity();
+  var d = loadData();
+  var added = 0;
+  (list || []).forEach(function(raw){
+    var m = cleanIncomingMsg(raw);
+    if(!m) return;
+    if(kind === "public"){
+      var rid = ROOM_ALIAS[room] || room;
+      if(!ROOMS.some(function(r){ return r.id === rid; })) return;
+      var arr = d.rooms[rid];
+      if(arr.some(function(x){ return x.id === m.id; })) return;
+      arr.push(m); added++;
+      if(arr.length > 80) d.rooms[rid] = arr.slice(-80);
+    } else if(kind === "dm" && dm) {
+      if(!me) return;
+      // só guarda DMs em que eu sou remetente ou destinatário
+      if(!labelMatches(dm.to, me) && !labelMatches(dm.from, me)) return;
+      var other = labelMatches(dm.to, me) ? dm.from : dm.to;
+      if(!other) return;
+      var k = dmKey(me.name + " (" + me.serial + ")", other);
+      d.dms[k] = d.dms[k] || [];
+      if(d.dms[k].some(function(x){ return x.id === m.id; })) return;
+      d.dms[k].push(m); added++;
+      if(d.dms[k].length > 80) d.dms[k] = d.dms[k].slice(-80);
+      var sm = String(other).match(/^(.*?)\s*\((#?\w+)\)\s*$/);
+      addContactFromP2P(d, { name: sm ? sm[1] : other, serial: sm ? sm[2] : "", element: m.element, rankKey: m.rankKey, seed: m.seed, badges: m.badges }, me);
+    }
+  });
+  if(added){
+    Object.keys(d.rooms).forEach(function(r){ if(Array.isArray(d.rooms[r])) d.rooms[r].sort(sortByTs); });
+    saveData(d);
+    if(!state.open) state.unread += added;
+    render();
+  }
+  return added;
+}
+function historySnapshot(){
+  var d = loadData();
+  var rooms = {};
+  ROOMS.forEach(function(r){ rooms[r.id] = (d.rooms[r.id] || []).slice(-40); });
+  return { rooms: rooms };
+}
+function p2pSend(type, payload, target){
+  var s = p2p.session;
+  if(!s || s.closed || !s.role) return 0;
+  try { return s.send(type, payload, target); } catch(e){ return 0; }
+}
+function p2pSendMessage(kind, room, dmTarget, msg, me){
+  var from = me.name + " (" + me.serial + ")";
+  if(kind === "public") p2pSend("rvc-msg", { kind: "public", room: room, msg: msg });
+  else p2pSend("rvc-msg", { kind: "dm", dm: { from: from, to: dmTarget }, msg: msg });
+}
+function p2pAnnounce(){
+  var me = myIdentity();
+  if(me) p2pSend("rvc-presence", { profile: p2pIdentityPayload(me) });
+}
+function p2pAddPresence(prof){
+  if(!prof || !prof.name) return;
+  var me = myIdentity();
+  var d = loadData();
+  var before = JSON.stringify(d.contacts);
+  addContactFromP2P(d, prof, me);
+  if(JSON.stringify(d.contacts) !== before){ saveData(d); render(); }
+}
+function p2pHandle(env){
+  var raw = env && env.raw ? env.raw : env;
+  if(!raw || typeof raw !== "object") return;
+  var type = raw.type, pl = raw.payload || {};
+  var fromPeer = env && env.from;
+  if(type === "rvc-msg"){
+    if(pl.msg && pl.msg.id){ if(p2p.seen[pl.msg.id]) return; p2p.seen[pl.msg.id] = 1; }
+    mergeRemote(pl.kind, pl.room, pl.dm, [pl.msg]);
+  } else if(type === "rvc-hello"){
+    if(pl.profile) p2pAddPresence(pl.profile);
+    // responde com histórico público + presença (direto ao solicitante)
+    var s = p2p.session;
+    if(s && fromPeer){
+      var snap = historySnapshot();
+      snap.profile = p2pIdentityPayload(myIdentity());
+      try { s.send("rvc-history", snap, fromPeer); } catch(e){}
+    }
+  } else if(type === "rvc-history"){
+    if(pl.profile) p2pAddPresence(pl.profile);
+    if(pl.rooms) Object.keys(pl.rooms).forEach(function(rid){ if(Array.isArray(pl.rooms[rid])) mergeRemote("public", rid, null, pl.rooms[rid]); });
+  } else if(type === "rvc-presence"){
+    if(pl.profile) p2pAddPresence(pl.profile);
+  }
+}
+function p2pOnJoined(){
+  p2pRefreshPeers();
+  var me = myIdentity();
+  p2pSend("rvc-hello", { profile: p2pIdentityPayload(me) });
+  render();
+}
+function startP2P(){
+  if(p2p.started) return;
+  if(navigator.onLine === false && p2p.tries > 0){ p2p.state = "off"; return; }
+  p2p.state = "connecting";
+  loadP2PEngine(function(ok){
+    if(!ok || !window.RoketP2P || typeof window.RoketP2P.joinMeshRoom !== "function"){
+      p2p.state = "off"; p2p.tries++;
+      if(p2p.tries < 3) setTimeout(startP2P, 20000);
+      render();
+      return;
+    }
+    p2p.started = true;
+    var s;
+    try {
+      s = window.RoketP2P.joinMeshRoom(P2P_ROOM, { slots: 4, maxPeers: 16, profile: p2pIdentityPayload(myIdentity()), probeTimeoutMs: 3500 });
+    } catch(e){ p2p.state = "off"; p2p.started = false; return; }
+    p2p.session = s;
+    s.on("ready", function(){ p2pRefreshPeers(); p2pOnJoined(); });
+    s.on("promoted", function(){ p2pRefreshPeers(); p2pOnJoined(); });
+    s.on("reconnected", function(){ p2pRefreshPeers(); p2pOnJoined(); });
+    s.on("peer-join", function(){ p2pRefreshPeers(); render(); });
+    s.on("peer-leave", function(){ p2pRefreshPeers(); render(); });
+    s.on("status", function(){ p2pRefreshPeers(); render(); });
+    s.on("data", p2pHandle);
+    s.on("offline", function(){ p2p.state = "off"; p2p.peers = 0; p2p.started = false; render();
+      p2p.tries++; if(p2p.tries < 4) setTimeout(startP2P, 30000); });
+    s.on("error", function(){ /* mantém fallback local */ });
+    // se a malha não ficar pronta em ~25s, mostra "Local" (fallback) e segue tentando em segundo plano
+    p2p.since = Date.now();
+    setTimeout(function(){ if(p2p.session === s && !s.role && !s.closed){ p2p.state = "off"; render(); } }, 25000);
+    s.readyPromise && s.readyPromise.catch(function(){});
+  });
+}
+
+/* ---------- foto de perfil opcional (96x96, salva no rocketverso_profile) ---------- */
+function saveProfilePhotoLocal(patch){
+  var p = getJSON("rocketverso_profile", null);
+  if(!p) return;
+  for(var k in patch) p[k] = patch[k];
+  try { localStorage.setItem("rocketverso_profile", JSON.stringify(p)); } catch(e){}
+  try { window.dispatchEvent(new CustomEvent("rocketverso:avatar", { detail: { avatarMode: p.avatarMode || "svg" } })); } catch(e){}
+}
+function resizePhotoLocal(file, cb){
+  var rd = new FileReader();
+  rd.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      try {
+        var c = document.createElement("canvas"); c.width = 96; c.height = 96;
+        var ctx = c.getContext("2d");
+        var side = Math.min(img.width, img.height);
+        ctx.fillStyle = "#0B0E17"; ctx.fillRect(0, 0, 96, 96);
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 96, 96);
+        var url = "";
+        try { url = c.toDataURL("image/webp", 0.82); } catch(e){}
+        if(!url || url.indexOf("data:image/webp") !== 0) url = c.toDataURL("image/jpeg", 0.82);
+        cb(url);
+      } catch(e){ cb(""); }
+    };
+    img.onerror = function(){ cb(""); };
+    img.src = String(rd.result || "");
+  };
+  rd.onerror = function(){ cb(""); };
+  rd.readAsDataURL(file);
 }
 
 function init(){
@@ -444,6 +762,7 @@ function init(){
   }
   render();
   window.addEventListener("hashchange", render);
+  window.addEventListener("rocketverso:avatar", render);
   window.addEventListener("rvcoins", render);
   window.addEventListener("storage", function(e){
     if(e.key === STORE_KEY || e.key === "rocketverso_profile" || e.key === "rocketverso_coins" || e.key === "rocketverso_upgrades" || e.key === "roket_lang"){
@@ -457,13 +776,27 @@ function init(){
       render();
     };
   }
+  window.addEventListener("online", function(){ if(!p2p.started) startP2P(); });
+  window.addEventListener("offline", function(){ p2p.state = "off"; p2p.peers = 0; render(); });
+  // inicia o P2P só quando o chat pode aparecer (evita conexões desnecessárias)
+  if(shouldShowFab()) startP2P();
+  window.addEventListener("hashchange", function(){ if(!p2p.started && shouldShowFab()) startP2P(); });
+  setInterval(function(){
+    if(!p2p.session) return;
+    var before = p2p.peers + "|" + p2p.state;
+    p2pRefreshPeers();
+    if(before !== p2p.peers + "|" + p2p.state) render();
+  }, 5000);
 }
 
 window.ROCKETVERSO_CHAT = {
   open: function(){ state.open = true; state.unread = 0; render(); },
   close: function(){ state.open = false; render(); },
   refresh: render,
-  renderAvatarSVG: renderAvatarSVG
+  renderAvatarSVG: renderAvatarSVG,
+  rooms: ROOMS.map(function(r){ return r.id; }),
+  p2pStatus: function(){ p2pRefreshPeers(); return { state: p2p.state, peers: p2p.peers, online: p2pOnline(), role: p2p.session ? p2p.session.role : null, slot: p2p.session ? p2p.session.slot : null }; },
+  connectP2P: startP2P
 };
 
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

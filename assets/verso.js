@@ -409,6 +409,8 @@ function buildTravelerPackHTML(prof, coins, upgrades, votes, lang){
     version: 3,
     exportedAt: new Date().toISOString(),
     profile: prof,
+    photoDataUrl: prof.photoDataUrl || null,
+    avatarMode: prof.avatarMode || "svg",
     coins: coins,
     upgrades: upgrades,
     inventory: getInventory(),
@@ -509,6 +511,103 @@ function renderVersoTeaser(ctx){
 }
 
 /* ---------- Views ---------- */
+
+/* ---------- promessa de membros (PVP online) ---------- */
+function memberPromiseBanner(pt, short){
+  var txt = short
+    ? (pt ? "Modo solo/amostra livre para conhecer; PVP Online com amigos + jogos completos exclusivos para membros — Torne-se membro e divirta-se com seus amigos no ROCKET.VERSO"
+          : "Solo/sample mode free to explore; Online PVP with friends + full games exclusive to members — Become a member and have fun with your friends in ROCKET.VERSO")
+    : (pt ? "Torne-se um membro e divirta-se com seus amigos no ROCKET.VERSO — Modo PVP online e jogos completos exclusivos para membros."
+          : "Become a member and have fun with your friends in ROCKET.VERSO — Online PVP mode and full games exclusive to members.");
+  return '<div class="panel rv-member-promise" style="margin:0 0 18px;border-color:#FBBF24;background:linear-gradient(135deg,rgba(251,191,36,.12),rgba(249,115,22,.08));display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">'
+    +'<p style="margin:0;font-weight:700;flex:1;min-width:220px">⭐ '+txt+'</p>'
+    +(short ? '<a class="btn sm" href="#/apoiar">'+(pt?"Torne-se membro":"Become a member")+'</a>' : '')
+    +'</div>';
+}
+
+/* ---------- foto de perfil opcional + alternância Avatar SVG / Foto ---------- */
+function safePhotoUrl(u){
+  u = String(u || "");
+  return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u) && u.length < 60000 ? u : "";
+}
+function renderAvatar(profile, size){
+  var p = profile || getProfile() || {};
+  var sz = size || 40;
+  var photo = safePhotoUrl(p.photoDataUrl);
+  if(p.avatarMode === "photo" && photo){
+    var rk = RANKS.filter(function(r){ return r.key === p.rank; })[0] || RANKS[0];
+    return '<img class="rv-photo-av" src="'+photo+'" width="'+sz+'" height="'+sz+'" alt="'+esc(p.name || "Avatar")+'" style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;object-fit:cover;display:block;border:2px solid '+rk.color+';background:#0B0E17">';
+  }
+  var seed = p.avatarSeed || p.seed || p.key || ((p.name || "viajante") + ":" + (p.serial || ""));
+  return renderAvatarSVG(seed, p.element || "eter", p.rankKey || p.rank || "viajante", sz);
+}
+function resizePhotoFile(file, cb){
+  var rd = new FileReader();
+  rd.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var c = document.createElement("canvas"); c.width = 96; c.height = 96;
+        var ctx = c.getContext("2d");
+        var side = Math.min(img.width, img.height);
+        var sx = (img.width - side) / 2, sy = (img.height - side) / 2;
+        ctx.fillStyle = "#0B0E17"; ctx.fillRect(0, 0, 96, 96);
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, 96, 96);
+        var url = "";
+        try { url = c.toDataURL("image/webp", 0.82); } catch(e){}
+        if(!url || url.indexOf("data:image/webp") !== 0) url = c.toDataURL("image/jpeg", 0.82);
+        cb(null, url);
+      }catch(e){ cb(e); }
+    };
+    img.onerror = function(){ cb(new Error("image")); };
+    img.src = String(rd.result || "");
+  };
+  rd.onerror = function(){ cb(new Error("read")); };
+  rd.readAsDataURL(file);
+}
+function saveProfilePhoto(patch){
+  var p = getJSON("rocketverso_profile", null);
+  if(!p) return null;
+  for(var k in patch) { if(patch[k] === null) delete p[k]; else p[k] = patch[k]; }
+  setJSON("rocketverso_profile", p);
+  try { window.dispatchEvent(new CustomEvent("rocketverso:avatar", { detail: { avatarMode: p.avatarMode || "svg" } })); } catch(e){}
+  return p;
+}
+function photoControlsHTML(prof, pt){
+  var hasPhoto = !!safePhotoUrl(prof.photoDataUrl);
+  var mode = (prof.avatarMode === "photo" && hasPhoto) ? "photo" : "svg";
+  return '<div class="rv-photo-ctl" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center">'
+    +'<label class="btn ghost sm" style="cursor:pointer">📷 '+(hasPhoto ? (pt?"Trocar foto":"Change photo") : (pt?"Enviar foto (opcional)":"Upload photo (optional)"))
+    +'<input type="file" id="rvPhotoInput" accept="image/*" hidden></label>'
+    +(hasPhoto ? '<button type="button" class="btn ghost sm" id="rvAvatarToggle">'+(mode === "photo" ? (pt?"Usar Avatar SVG":"Use SVG Avatar") : (pt?"Usar Foto de Perfil":"Use Profile Photo"))+'</button>'
+      +'<button type="button" class="btn ghost sm" id="rvPhotoRemove" title="'+(pt?"Remover foto":"Remove photo")+'">🗑</button>' : '')
+    +'<span class="rv-muted" id="rvPhotoMsg" style="font-size:12px">'+(pt?"Exibindo: ":"Showing: ")+(mode === "photo" ? (pt?"Foto de Perfil":"Profile Photo") : "Avatar SVG")+'</span>'
+    +'</div>';
+}
+function bindPhotoControls(pt, ctx){
+  var inp = document.getElementById("rvPhotoInput");
+  function refresh(){ if(ctx && ctx.rerender) ctx.rerender(); else location.reload(); }
+  if(inp) inp.onchange = function(){
+    var f = inp.files && inp.files[0];
+    if(!f) return;
+    var msg = document.getElementById("rvPhotoMsg");
+    if(!/^image\//.test(f.type || "")){ if(msg) msg.textContent = pt ? "Escolha um arquivo de imagem." : "Choose an image file."; return; }
+    resizePhotoFile(f, function(err, url){
+      if(err || !safePhotoUrl(url)){ if(msg) msg.textContent = pt ? "Não foi possível ler essa imagem." : "Could not read this image."; return; }
+      saveProfilePhoto({ photoDataUrl: url, avatarMode: "photo" });
+      refresh();
+    });
+  };
+  var tg = document.getElementById("rvAvatarToggle");
+  if(tg) tg.onclick = function(){
+    var p = getProfile() || {};
+    saveProfilePhoto({ avatarMode: p.avatarMode === "photo" ? "svg" : "photo" });
+    refresh();
+  };
+  var rm = document.getElementById("rvPhotoRemove");
+  if(rm) rm.onclick = function(){ saveProfilePhoto({ photoDataUrl: null, avatarMode: "svg" }); refresh(); };
+}
+
 function renderApoiar(ctx){
   var pt = ctx.lang === "pt";
   var plans = ctx.checkoutPlans || {};
@@ -522,6 +621,7 @@ function renderApoiar(ctx){
     +'<h1>'+(pt?"Entre grátis ou apoie para acelerar sua jornada":"Join free or support to accelerate your journey")+'</h1>'
     +'<p>'+(pt?"O ROCKET.VERSO é aberto a todos no modo Viajante Gratuito (50 RC, Avatar, Salão de Jogos e Chat). Os planos pagos financiam o desenvolvimento independente das ferramentas ROCKET.DEV e desbloqueiam bônus iniciais de Rocket Coins, multiplicadores de mineração e versões completas dos softwares.":"ROCKET.VERSO is open to everyone in Free Traveler mode (50 RC, Avatar, Game Hall and Chat). Paid plans fund independent ROCKET.DEV software development and unlock starting Rocket Coin bonuses, mining multipliers and full software versions.")+'</p>'
     +'<div class="cta-row"><a class="btn" href="#/portal">'+(pt?"Entrar grátis agora (50 RC)":"Join free now (50 RC)")+' →</a><a class="btn ghost" href="#/mural">'+(pt?"Ver Mapa Estelar":"View Star Map")+'</a></div></div>'
+    + memberPromiseBanner(pt, false)
 
     +'<div class="rv-tiers">'
       +'<article class="panel rv-tier"><span class="tag">'+(pt?"Entrada Livre":"Free Entry")+'</span><h3>'+(pt?"Viajante":"Traveler")+'</h3><p class="rv-price">R$ 0</p>'
@@ -622,6 +722,7 @@ function renderMural(ctx){
     +'<div class="cta-row" style="margin-top:14px"><a class="btn" href="games/malandragem/index.html">🃏 '+(pt?"Jogar Malandragem (Cartas)":"Play Malandragem (Cards)")+'</a>'
     +'<a class="btn ghost" href="#/portal">✨ '+(pt?"Criar / Editar Avatar":"Create / Edit Avatar")+'</a>'
     +'<a class="btn ghost" href="#/cofre">🔐 '+(pt?"Cofre do Viajante":"Traveler Vault")+'</a></div></div>'
+    + memberPromiseBanner(pt, true)
 
     +'<div class="rv-mural-bar">'
       +'<div class="rv-filters" id="rvMapFilters"><button type="button" class="on" data-el="all">'+(pt?"Todas":"All")+'</button>'
@@ -661,6 +762,7 @@ function renderPortal(ctx){
     +'<h1>'+(pt?"Entre no ROCKET.VERSO gratuitamente":"Enter ROCKET.VERSO for free")+'</h1>'
     +'<p>'+(pt?"Comece agora como Viajante Gratuito (50 RC, Avatar Curupira, Salão de Jogos e Chat) ou ative uma Chave de Relíquia para desbloquear bônus e patentes mais altas.":"Start now as a Free Traveler (50 RC, Curupira Avatar, Game Hall and Chat) or activate a Relic Key to unlock bonuses and higher ranks.")+'</p></div>'
 
+    + memberPromiseBanner(pt, false)
     +(prof ? '<div class="panel" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b>'+(pt?"Identidade ativa: ":"Active identity: ")+esc(prof.name)+' ('+esc(prof.serial)+')</b></div><a class="btn sm" href="#/cofre">'+(pt?"Ir para o Cofre":"Go to Vault")+' →</a></div>' : '')
 
     +'<div class="rv-ritual panel" id="rvRitual">'
@@ -772,7 +874,7 @@ function renderCofre(ctx){
 
     // Identity + Coins + Consolidated Pack Card
     +'<div class="panel rv-id-card">'
-      +'<div class="rv-id-av">'+renderAvatarSVG(seed, prof.element, rk.key, 132)+'</div>'
+      +'<div class="rv-id-av">'+renderAvatar(prof, 132)+photoControlsHTML(prof, pt)+'</div>'
       +'<div class="rv-id-info">'
         +'<div class="rv-badges-row"><span class="tag" style="color:'+rk.color+'">'+esc(pt?rk.pt:rk.en)+'</span>'
         +'<span class="tag" style="color:'+el.color+'">'+esc(pt?el.pt:el.en)+'</span>'
@@ -883,6 +985,9 @@ function bindImportPack(pt, ctx){
         if(m) data = JSON.parse(m[1].replace(/<\\\//g, "</"));
         else data = JSON.parse(txt);
         if(!data || !data.profile || !data.profile.name) throw new Error("invalid");
+        if(data.photoDataUrl && !data.profile.photoDataUrl) data.profile.photoDataUrl = data.photoDataUrl;
+        if(data.avatarMode && !data.profile.avatarMode) data.profile.avatarMode = data.avatarMode;
+        if(data.profile.photoDataUrl && !safePhotoUrl(data.profile.photoDataUrl)) delete data.profile.photoDataUrl;
         setJSON("rocketverso_profile", data.profile);
         if(data.coins) setJSON("rocketverso_coins", data.coins);
         if(data.upgrades) setJSON("rocketverso_upgrades", data.upgrades);
@@ -1099,6 +1204,8 @@ function bindVerso(page, ctx){
         key: state.key,
         createdAt: todayISO(),
         avatarSeed: seed,
+        photoDataUrl: (getJSON("rocketverso_profile", null) || {}).photoDataUrl,
+        avatarMode: (getJSON("rocketverso_profile", null) || {}).avatarMode,
         rank: t.minRank || "viajante",
         coins: startRC
       };
@@ -1115,6 +1222,7 @@ function bindVerso(page, ctx){
     bindImportPack(pt, ctx);
     var prof = getProfile();
     if(!prof) return;
+    bindPhotoControls(pt, ctx);
 
     var dlBtn = document.getElementById("rvDownloadPack");
     if(dlBtn) dlBtn.onclick = function(){
@@ -1175,7 +1283,7 @@ var api = {
 window.ROCKET_VERSO = api;
 window.ROCKETVERSO = {
   getProfile: getProfile, getCoins: getCoins, addCoins: addCoins, spendCoins: spendCoins,
-  getRank: getRank, getUpgrades: getUpgrades, buyUpgrade: buyUpgrade, renderAvatarSVG: renderAvatarSVG,
+  getRank: getRank, getUpgrades: getUpgrades, buyUpgrade: buyUpgrade, renderAvatarSVG: renderAvatarSVG, renderAvatar: renderAvatar,
   GAMES: VERSO_GAMES, RANKS: RANKS, ELEMENTS: ELEMENTS, getInventory: getInventory, saveInventory: saveInventory
 };
 })();
